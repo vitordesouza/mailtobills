@@ -1,6 +1,12 @@
 # MailToBills · Arquivo
 
-O Arquivo usa o **Gemini 3.1 Flash-Lite** como leitor opcional. Recebe PDFs por email através do Resend ou por importação manual. O mês do arquivo é o da receção em Lisboa, mesmo quando a emissão é de outro mês. Cada PDF pode ter zero, um ou vários registos. O QR fiscal e o texto incorporado ajudam a conferir as sugestões.
+**As tuas despesas, prontas para o contabilista.**
+
+Reencaminha as faturas e os recibos à medida que chegam. No fim do mês, descarrega um único ZIP com os PDFs e os dados que confirmaste.
+
+O Arquivo é a área privada do MailToBills. Podes guardar só os originais, preencher os dados à mão ou, se a tua conta tiver acesso, pedir ao Gemini que sugira os dados do PDF. Tu decides o que entra na entrega ao contabilista.
+
+Para a landing page, demonstrações e conversas com clientes, consulta o [posicionamento do MailToBills](POSICIONAMENTO.md).
 
 ## Entrar online
 
@@ -50,6 +56,8 @@ O servidor consulta a [lista de emails recebidos](https://resend.com/docs/api-re
 O servidor escuta apenas em `127.0.0.1`. Podes mudar a porta com `PORT`. A sessão usa um cookie HTTP local, HttpOnly e SameSite Strict. Usa apenas num computador de confiança. Não exponhas o servidor na rede ou por túnel. A pasta `~/.local/share/mailtobills-arquivo` contém SQLite e os originais. Também podes definir `MTB_HOME` para uma pasta privada fora do Git. O acesso aos ficheiros pelo sistema operativo é independente da sessão do navegador. As cópias da aplicação são independentes da amostra experimental e não existem cópias de segurança automáticas.
 
 ### Trabalhar no arquivo
+
+O mês do arquivo é o da receção em Lisboa, mesmo quando a emissão é de outro mês. Cada PDF pode ter zero, um ou vários registos. A leitura opcional usa o **Gemini 3.1 Flash-Lite**. O QR fiscal e o texto incorporado ajudam a conferir as sugestões.
 
 1. **Adicionar PDF** guarda um original localmente, até 15 MB e 50 páginas. A data de receção determina a pasta. A nova importação de um ficheiro idêntico abre o existente.
 2. **Ler com Gemini** pede autorização antes de enviar o PDF completo à Google. A [chave](#chave-do-gemini) fica no servidor. Também podes preencher os registos manualmente. A falha da leitura mantém o original disponível.
