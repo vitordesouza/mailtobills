@@ -9,7 +9,17 @@ O modo alojado exige `MTB_PUBLIC_ORIGIN` com HTTPS, Host correspondente e o prot
 - `data/` contém SQLite e os originais, fora da imagem e dos diretórios de versões. O Compose recusa arrancar se faltar a pasta. O diretório pertence ao uid 1000, com modo 700. Os ficheiros usam 600.
 - `config/app/correio.env` contém `RESEND_API_KEY`, `MTB_OWNER`, o remetente adicional verificado em `MTB_OWNER_SENDER` e, durante a transição, `MTB_PREVIOUS_DOMAIN` com o antigo subdomínio do Resend. `config/app/gemini.env` contém `GEMINI_API_KEY`. O conector recebe apenas `config/connector`, com o token do túnel. Fornece os ficheiros por SSH e monta-os em modo de leitura. Nunca coloques as chaves na imagem, no controlo de versões ou na linha de comandos.
 - O Resend usa o subdomínio `in.mailtobills.com` para envio e receção. Os registos de email desse subdomínio seguem os valores do painel do Resend. Mantém o MX de `mailtobills.com` inalterado. A consulta inclui o endereço anterior do titular quando configurado. A verificação do remetente e do destinatário também se aplica a esse endereço.
-- A instalação não cria backups externos automáticos. A cópia no Mac corresponde ao momento da migração. Para uma cópia posterior, com uma única conta, usa o procedimento abaixo antes de operações sobre os dados.
+- A instalação não cria backups externos automáticos. A cópia no Mac corresponde ao momento da migração. O utilitário desta versão inclui todas as contas. A ativação externa é separada da publicação do site.
+
+## Preparar a beta privada
+
+Esta versão mantém a autenticação em `/` e `/#conta`. Acrescenta `/exemplo` e `/privacidade` no mesmo serviço, com a diretiva de não indexação. Não alterar o domínio principal, o site anterior, a sua caixa de correio nem os registos de DNS. A receção automática não constitui uma autorização de leitura.
+
+Antes de admitir documentos reais de convidados, validar no ambiente de destino os pontos seguintes.
+
+- **Dados pessoais.** Rever [o texto público](src/web/privacy.html), a identificação e o contacto do responsável, finalidades e fundamentos jurídicos, direitos, condições de subcontratação, transferências, locais de tratamento, prazos e eliminação. Confirmar o plano, a retenção e o modo de receção do [Resend](https://resend.com/security/gdpr). Usamos a API [Receiving](https://resend.com/docs/api-reference/emails/retrieve-received-email). O produto Inboxes tem regras próprias. Rever também o alojamento e a [Cloudflare](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/). Um pedido de leitura na interface não resolve por si só estas questões. Consultar os artigos 13.º e 14.º do [RGPD](https://eur-lex.europa.eu/legal-content/PT/TXT/?uri=CELEX%3A32016R0679). Só publicar um endereço de contacto confirmado e adicionar pedidos de convite com um canal acompanhado.
+- **Google.** Para disponibilizar o Gemini a convidados em Portugal, confirmar o projeto da chave com faturação ativa, as condições de utilização profissional por adultos, o tratamento de dados e a política de registos. Ver [termos da API](https://ai.google.dev/gemini-api/terms) e [monitorização de abusos](https://ai.google.dev/gemini-api/docs/usage-policies). Só depois autorizar os endereços conforme o [README](README.md). A declaração de faturação é administrativa. Sem confirmação, deixar a lista vazia. Ensaiar primeiro com contas fictícias e respostas simuladas. Um teste real à Google requer autorização própria. Nunca usar os documentos do titular para demonstrar a funcionalidade.
+- **Recuperação.** Ativar o destino privado aprovado, ensaiar o restauro isoladamente, verificar o alarme de falha e atualizar a secção sobre cópias na página de privacidade antes de abrir o acesso. Confirmar que os pedidos de eliminação são reaplicados em caso de restauro. Retirar o email das listas só suspende o acesso. Não existe eliminação automática de uma conta.
 
 ## Publicar uma versão
 
@@ -20,8 +30,8 @@ set -eo pipefail
 pnpm install --frozen-lockfile
 pnpm test
 rev=$(git rev-parse HEAD)
-git diff --exit-code HEAD -- src poc/fields.ts poc/pdf.ts design/resources design/tokens scripts package.json pnpm-lock.yaml pnpm-workspace.yaml Dockerfile .dockerignore compose.yaml
-COPYFILE_DISABLE=1 tar --no-xattrs -cf - Dockerfile .dockerignore compose.yaml package.json pnpm-lock.yaml pnpm-workspace.yaml src/*.ts src/web/*.html poc/fields.ts poc/pdf.ts scripts/snapshot.ts design/resources/assets/*.{png,svg,txt} design/resources/fonts/*.{woff2,txt} dist/app.js dist/login.js dist/app.css |
+git diff --exit-code HEAD -- src poc/fields.ts poc/pdf.ts design/resources design/tokens scripts ops package.json pnpm-lock.yaml pnpm-workspace.yaml Dockerfile .dockerignore compose.yaml
+COPYFILE_DISABLE=1 tar --no-xattrs -cf - Dockerfile .dockerignore compose.yaml package.json pnpm-lock.yaml pnpm-workspace.yaml src/*.ts src/web/*.html poc/fields.ts poc/pdf.ts scripts/snapshot.ts scripts/backup.ts ops/mailtobills-*.{service,timer} design/resources/assets/*.{png,svg,txt} design/resources/fonts/*.{woff2,txt} dist/app.js dist/login.js dist/app.css dist/example/{index.html,tour.js,folheto.pdf,fatura.jpg,2026-01-001.pdf,2026-01-002.pdf,2026-01.zip} |
   ssh "$DEPLOY_HOST" "set -eu; cd /opt/mailtobills/releases; mkdir -m700 $rev; cd $rev; tar -xf -; export GIT_SHA=$rev; docker compose config --quiet; docker compose build arquivo"
 ```
 
@@ -34,14 +44,16 @@ export GIT_SHA="$rev"
 docker compose up -d --wait --wait-timeout 90
 docker compose ps
 curl -fsS https://arquivo.mailtobills.com/ | grep 'Entrar no Arquivo'
+curl -fsS https://arquivo.mailtobills.com/exemplo | grep 'Ver um exemplo'
+curl -fsS https://arquivo.mailtobills.com/privacidade | grep 'Privacidade no Arquivo'
 ln -sfn "releases/$rev" /opt/mailtobills/current
 ```
 
 Para suspender o acesso público, para apenas o serviço `connector` neste projeto. Confirmar sempre a página de entrada, a rejeição de um pedido sem sessão, a receção e os dados da conta. Não imprimir sessões, emails, códigos ou PDFs nos relatórios.
 
-## Cópia e restauro do titular
+## Cópia local de todas as contas
 
-Com a imagem em execução, cria um diretório de cópia privado, fora da pasta de dados, e executa o utilitário da mesma imagem. Para uma mudança definitiva, para as escritas na origem antes da cópia. O utilitário usa a API de backup do SQLite, remove sessões na cópia, verifica integridade, referências e bytes de todos os originais e calcula um resumo dos registos. Recusa arquivos com convidados e destinos que já existam.
+Com a imagem em execução, cria um diretório de cópia privado, fora da pasta de dados, e executa o utilitário da mesma imagem. Para uma mudança definitiva, para as escritas na origem antes da cópia. O utilitário usa a API de backup do SQLite, remove sessões na cópia, verifica integridade, referências e bytes de todos os originais e calcula um resumo dos registos. O registo do titular determina quais as pastas de convidados, mesmo de contas suspensas. A consistência é por base. Para um corte simultâneo, suspende as escritas em todas. O destino tem de ser novo. Uma cópia local contém dados em claro. Protege-a e elimina-a quando deixar de ser necessária.
 
 ```sh
 cd /opt/mailtobills
@@ -54,3 +66,60 @@ docker run --rm --network none --read-only --cap-drop=ALL \
 ```
 
 Guarda a cópia em armazenamento privado. Para restaurar, valida a pasta candidata com a mesma imagem, montando-a em `/data:ro` e executando `node scripts/snapshot.ts` sem argumento com `MTB_HOME=/data`. Confere contagens, resumo e zero sessões. Para a aplicação e o conector, conserva a pasta atual sob outro nome, move a candidata para `data` e reativa os serviços. Usa o mesmo titular e chave de domínio do Resend. O restauro não reativa sessões anteriores.
+
+## Cópia externa automática
+
+A solução preparada usa um [repositório Restic por SFTP](https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html), dedicado ao Arquivo e fora da VPS. A infraestrutura existente prevê SFTP e B2, com cópias desligadas por omissão. O plano existente para outras aplicações não inclui este diretório. A ligação local do Mac ao OneDrive não confirma disponibilidade, contrato ou permissão para o usar com documentos de clientes. Não foram usados destinos reais. Este utilitário aceita apenas SFTP. Não reutilizar credenciais de sincronização pessoal na VPS.
+
+### Ensaio sem rede nem contas reais
+
+Com Node 24, Restic (ensaiado com 0.20.0) e o servidor SFTP do OpenSSH disponíveis, executar na raiz.
+
+```sh
+MTB_TEST_RESTIC=1 pnpm test
+```
+
+O teste cria um repositório descartável e substitui apenas o transporte SSH pelo processo local `sftp-server`. Guarda e recupera três contas fictícias, compara PDFs byte a byte, mensagens, registos e sessões, testa retenção, permissões, falta de originais, chave errada e atraso. Não valida o par de chaves SSH, a rede externa, o calendário do sistema nem o espaço disponível na VPS.
+
+### Ativação pelo operador após aprovação
+
+1. Confirmar destino, localização, retenção, possibilidade de eliminação e acesso de recuperação. Criar uma conta SFTP exclusiva, limitada ao repositório, e verificar a chave pública do servidor por um segundo canal. A conta de escrita pode apagar cópias. Avaliar proteção contra eliminação no destino e guardar as credenciais de recuperação fora da VPS.
+2. Instalar no anfitrião Linux Node 24.22.2 em `/usr/bin/node`, Restic, OpenSSH e systemd. O serviço de cópias lê SQLite com Node, sem carregar a aplicação nem depender de módulos npm. Verificar sob o uid 1000 a travessia das pastas da versão, a leitura de `data` e das credenciais. Manter a configuração externa em `/opt/mailtobills/config/backup` (700), separada de `config/app` e do conector. A chave SSH, a palavra-passe aleatória do Restic e a configuração usam 600. As credenciais do correio, da Google e do túnel não entram na cópia. Conservar ou recriar essas credenciais em separado.
+3. Definir o alias `mtb-copias` num ficheiro de configuração do cliente SSH em `/etc/ssh/ssh_config.d/` com HostName, User e Port aprovados, `BatchMode yes`, `IdentitiesOnly yes`, `StrictHostKeyChecking yes`, `IdentityFile` e `UserKnownHostsFile` absolutos sob a pasta privada. O serviço não tem acesso a pastas pessoais. Confirmar a ligação sem interação antes da instalação.
+4. Criar `restic.env` com as duas linhas seguintes, ajustando o caminho remoto. A palavra-passe fica num ficheiro próprio, sem argumentos ou valores secretos na unidade.
+
+```dotenv
+RESTIC_REPOSITORY=sftp:mtb-copias:/arquivo
+RESTIC_PASSWORD_FILE=/opt/mailtobills/config/backup/password
+```
+
+5. Como utilizador da cópia, carregar as duas variáveis numa sessão privada. Executar `restic init` **só num destino novo**. Para um repositório existente, confirmar primeiro a identidade e o acesso com `restic snapshots`. As unidades criam pastas privadas em `/var/lib` para o estado e em `/run` para a cópia e o restauro temporários. Verificar espaço para pelo menos duas vezes o arquivo e a margem necessária ao SQLite. Se a memória temporária for insuficiente, adaptar o armazenamento de trabalho privado e a sua limpeza antes da ativação.
+6. Com a versão validada em `current`, instalar e ensaiar as unidades na VPS. Usar privilégios administrativos apenas para instalar e gerir as unidades.
+
+```sh
+cd /opt/mailtobills/current
+install -m 644 ops/mailtobills-*.service ops/mailtobills-*.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl start mailtobills-backup.service
+systemctl start mailtobills-status.service
+systemctl enable --now mailtobills-backup.timer mailtobills-status.timer
+systemctl list-timers 'mailtobills-*'
+```
+
+Às 05:30 UTC, o serviço copia as bases e os originais referenciados, elimina as sessões da cópia e verifica integridade, referências e resumos. O Restic cifra o conteúdo antes de o transferir. O serviço recupera o identificador exato recebido, compara o resultado, lê o repositório com `check --read-data` e só então aplica a [retenção](https://restic.readthedocs.io/en/stable/060_forget.html) das últimas 14 cópias do grupo dedicado. São 14 execuções, não um prazo garantido de 14 dias. A leitura completa consome tráfego. Rever custos, tempo e capacidade antes da ativação.
+
+Às 09:00 UTC, a segunda unidade falha se a última tentativa ficou por verificar ou se não houve sucesso nas últimas 30 horas. Inspecionar `systemctl --failed` e `journalctl -u mailtobills-backup -u mailtobills-status`. Ligar estas falhas à monitorização do operador e verificar a ausência de sinal fora da VPS. Não há notificações externas configuradas. Numa falha, preservar o repositório e inspecionar acesso, espaço, última etapa e integridade antes de repetir. Não inicializar de novo nem executar limpeza manual para contornar erros.
+
+### Recuperação externa
+
+Num anfitrião isolado, disponibilizar a mesma versão de código, o acesso SFTP e a palavra-passe guardada fora da VPS. Carregar as duas variáveis de `restic.env`. Escolher o identificador completo de um ponto anterior ao incidente. Não usar uma pasta que contenha dados.
+
+```sh
+umask 077
+export MTB_BACKUP_STATE="$(mktemp -d)"
+restic snapshots --host mailtobills --tag arquivo --json
+node scripts/backup.ts restore "$ID_COMPLETO" "$DESTINO_NOVO"
+MTB_HOME="$DESTINO_NOVO/data" node scripts/snapshot.ts
+```
+
+Conferir a impressão digital com `summary.json`, as contagens, zero sessões, os PDFs e os registos de cada conta. As instruções de eliminação posteriores à cópia devem ficar num registo operacional separado e ser reaplicadas antes da abertura. Confirmar as listas de acesso vigentes e nunca arrancar outra instância com o mesmo correio. Na VPS, suspender os temporizadores e as escritas, parar conector e aplicação, reservar a pasta anterior para reversão e trocar apenas `data` pela candidata verificada. Confirmar proprietário e permissões, reiniciar, exigir códigos novos e testar o isolamento. Validar o próximo ciclo de cópia e remover as pastas temporárias privadas. A recuperação de mensagens posteriores depende da disponibilidade no Resend e da origem dos documentos.

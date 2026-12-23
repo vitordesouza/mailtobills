@@ -64,7 +64,7 @@ Usa dados fictícios. Começa pela pergunta «Onde está a fatura de 24,90 € d
 | Tema | Critério para a comunicação |
 | --- | --- |
 | Receção | O cliente reencaminha emails com PDFs ou adiciona os ficheiros. A pasta corresponde ao mês de receção em Lisboa. Uma fatura de dezembro reencaminhada em janeiro fica em janeiro. |
-| Extração | As sugestões podem precisar de correção. A leitura depende de autorização por PDF e, nesta versão, está limitada ao titular. Só anunciar a funcionalidade aos convidados depois de a validar numa conta convidada. |
+| Extração | As sugestões podem precisar de correção. A leitura depende de autorização por PDF. Está limitada ao titular na instalação original. No rebuild pode ser ativada por convidado. Só anunciar depois de validar a configuração e o percurso na conta em causa. |
 | Exportação | O ZIP inclui os PDFs principais e os anexos adicionais selecionados, um índice em `manifest.csv` e apenas registos confirmados em `registos.csv`. O cliente faz o envio ao contabilista. |
 | Privacidade | Explicar que o Resend recebe o email completo e que a leitura opcional envia o PDF à Google. A antiga promessa de nunca ler documentos é incompatível com esta versão. |
 | Acesso e preço | Acesso privado por convite. Os 9 €/mês são uma hipótese para entrevistas e testes de compra. A oferta comercial do Arquivo está por validar. |

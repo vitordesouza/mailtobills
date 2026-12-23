@@ -8,6 +8,12 @@ O Arquivo é a área privada do MailToBills. Podes guardar só os originais, pre
 
 Para a landing page, demonstrações e conversas com clientes, consulta o [posicionamento do MailToBills](POSICIONAMENTO.md).
 
+## Experimentar a entrega de janeiro
+
+Executa `pnpm exemplo` e abre `output/MailToBills/index.html` no navegador. A demonstração local usa só a Oficina Norte, funciona sem chaves nem servidor e não inicia a receção de emails. «Entrar no Arquivo» nessa cópia abre o serviço online. Os ficheiros gerados ficam fora do Git. O [percurso da beta](design/flows/beta.elyx) mostra as versões para computador e telemóvel.
+
+Na aplicação desta versão, a apresentação vive em `/exemplo` e a informação sobre os dados em `/privacidade`. A entrada continua em `/` e `/#conta`. O exemplo usa o exportador do Arquivo durante a compilação. O formulário compara as respostas localmente com a fatura fictícia. O ZIP descarregado é o exemplo fixo correspondente aos valores corretos. O servidor só disponibiliza os ficheiros públicos previstos.
+
 ## Entrar online
 
 Abre [arquivo.mailtobills.com](https://arquivo.mailtobills.com/#conta) e pede um código com o email autorizado. O remetente é `acesso@in.mailtobills.com`. Em **Email e conta** copia o endereço individual em `in.mailtobills.com`. A receção continua com o Mac desligado. O endereço de teste anterior do titular também continua a funcionar.
@@ -41,7 +47,9 @@ MTB_OWNER=clara@example.com
 
 - **Titular** — `MTB_OWNER` é o email da conta do Resend neste cenário. O primeiro arranque associa o arquivo já existente a esse email. O servidor recusa a troca de titular por edição da configuração. Não existe registo aberto.
 - **Outro remetente** — se o Gmail enviar por outro endereço, o administrador local pode definir `MTB_OWNER_SENDER` depois de verificar a titularidade na conta de correio. A autorização permite apenas encaminhar PDFs para o titular. Esse endereço não recebe códigos de acesso.
-- **Outras contas** — para testes com convidados, configura `MTB_FROM` com um endereço de um domínio de envio verificado e `MTB_GUESTS` com emails separados por vírgulas. Reinicia após alterações. Cada convidado tem endereço de receção, base de dados e pasta de PDFs independentes. Retirar o email da lista invalida o acesso após reinício e preserva os documentos. A chave do Gemini só está disponível para o titular.
+- **Outras contas** — para testes com convidados, configura `MTB_FROM` com um endereço de um domínio de envio verificado e `MTB_GUESTS` com emails separados por vírgulas. Reinicia após alterações. Cada convidado tem endereço de receção, base de dados e pasta de PDFs independentes. Retirar o email da lista invalida o acesso após reinício e preserva os documentos. Por omissão, só o titular pode pedir leituras se tiver chave configurada.
+- **Leitura de convidados** — depois de confirmar as [condições de ativação](DEPLOY.md), acrescenta em `correio.env` a declaração `MTB_GEMINI_PAID=1` e, em `MTB_GEMINI_GUESTS`, os emails autorizados separados por vírgulas. É necessária a interseção com `MTB_GUESTS`. Reinicia após alterações. A aplicação não consulta o estado da faturação na Google. O servidor lê a chave no arranque e não a entrega ao navegador. Um ficheiro de chave acessível a outros utilizadores desativa a leitura quando não houver uma variável de ambiente válida.
+- **Limites desta versão** — até 10 tentativas por conta e 50 no conjunto por dia de Lisboa, incluindo o titular. Uma leitura em curso por conta e duas no total, com um único processo de aplicação. A reserva é persistente e feita antes do pedido. Uma falha do fornecedor conta e não há repetição automática. Estes limites locais não garantem um custo máximo.
 
 ### O que acontece a cada email
 
@@ -53,7 +61,7 @@ O servidor consulta a [lista de emails recebidos](https://resend.com/docs/api-re
 
 ### Limites da versão local
 
-O servidor escuta apenas em `127.0.0.1`. Podes mudar a porta com `PORT`. A sessão usa um cookie HTTP local, HttpOnly e SameSite Strict. Usa apenas num computador de confiança. Não exponhas o servidor na rede ou por túnel. A pasta `~/.local/share/mailtobills-arquivo` contém SQLite e os originais. Também podes definir `MTB_HOME` para uma pasta privada fora do Git. O acesso aos ficheiros pelo sistema operativo é independente da sessão do navegador. As cópias da aplicação são independentes da amostra experimental e não existem cópias de segurança automáticas.
+O servidor escuta apenas em `127.0.0.1`. Podes mudar a porta com `PORT`. A sessão usa um cookie HTTP local, HttpOnly e SameSite Strict. Usa apenas num computador de confiança. Não exponhas o servidor na rede ou por túnel. A pasta `~/.local/share/mailtobills-arquivo` contém SQLite e os originais. Também podes definir `MTB_HOME` para uma pasta privada fora do Git. O acesso aos ficheiros pelo sistema operativo é independente da sessão do navegador. O arranque da aplicação não ativa as cópias externas. O [procedimento de operação](DEPLOY.md) explica como testar, ativar e recuperar todas as contas.
 
 ### Trabalhar no arquivo
 
@@ -101,6 +109,8 @@ Node 24.22.2, pnpm 12.30.1 e Elyx CLI 1.0.2. A CLI está nas dependências locai
 ```sh
 pnpm install --frozen-lockfile
 pnpm test
+# Para incluir o ensaio externo isolado, com restic e sftp-server instalados
+MTB_TEST_RESTIC=1 pnpm test
 ```
 
 Os documentos e os resultados contêm dados pessoais. Mantém o diretório com permissões 0700 e os ficheiros com 0600. Não publiques a página local, os originais, o índice das mensagens ou os resultados individuais.
