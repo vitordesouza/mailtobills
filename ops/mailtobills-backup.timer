@@ -1,0 +1,10 @@
+[Unit]
+Description=Cópia diária do Arquivo
+
+[Timer]
+OnCalendar=*-*-* 05:30:00 UTC
+Persistent=true
+Unit=mailtobills-backup.service
+
+[Install]
+WantedBy=timers.target

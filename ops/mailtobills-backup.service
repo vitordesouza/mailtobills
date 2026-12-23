@@ -1,0 +1,24 @@
+[Unit]
+Description=Cópia externa e ensaio de recuperação do Arquivo
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=1000
+Group=1000
+WorkingDirectory=/opt/mailtobills/current
+EnvironmentFile=/opt/mailtobills/config/backup/restic.env
+Environment=MTB_HOME=/opt/mailtobills/data
+Environment=MTB_BACKUP_STATE=/var/lib/mailtobills-backup
+StateDirectory=mailtobills-backup
+StateDirectoryMode=0700
+RuntimeDirectory=mailtobills-backup
+RuntimeDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/node scripts/backup.ts backup
+TimeoutStartSec=3h
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
