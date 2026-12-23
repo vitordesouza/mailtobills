@@ -1,0 +1,240 @@
+import "screens/apresentacao.elyx" as site
+import "tokens/typography.elyx" as typography
+import "blocks/demonstracao.elyx" as demo
+
+Computador = frame : site.desktop {
+  left: 0px,
+  top: 0px,
+
+  example {
+    viewer {
+      invoice {
+        connections[0].target: Conferir,
+        connections[0].label: "Escolher a fatura"
+      }
+    }
+  }
+
+  hero {
+    copy {
+      cta {
+        connections[0].target: Escolher,
+        connections[0].label: "Ver um exemplo"
+      }
+    }
+  }
+}
+
+Conferir = frame : demo.conferencia {
+  left: 1800px,
+  top: 680px,
+
+  confirm {
+    connections[0].target: Entregar
+  }
+}
+
+Entregar = frame : demo.entrega {
+  left: 2750px,
+  top: 680px
+}
+
+Telemovel = frame : site.desktop {
+  left: 3680px,
+  top: 0px,
+  width: 390px,
+
+  questions {
+    list {
+      width: 100%,
+
+      two {
+        width: 100%
+      }
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: 32px,
+
+    title {
+      font-size: 33
+    }
+
+    padding-top: 48px,
+    padding-left: 20px,
+    padding-bottom: 48px,
+    layout.stack.justify-content: .start,
+    padding-right: 20px
+  }
+
+  footer {
+    privacy {
+      font-size: typography.size.small
+    }
+
+    logo {
+      wordmark {
+        font-size: typography.size.lead
+      }
+    }
+
+    padding-top: 28px,
+    padding-left: 20px,
+    padding-bottom: 28px,
+    padding-right: 20px
+  }
+
+  example {
+    viewer {
+      invoice {
+        connections[0].target: ConferirTelemovel
+      }
+
+      width: 100%,
+      padding-top: 22px,
+      padding-left: 22px,
+      padding-bottom: 22px,
+      padding-right: 22px
+    }
+
+    intro {
+      width: 100%,
+
+      story {
+        width: 100%,
+        font-size: typography.size.row
+      }
+
+      layout.stack.item-gap: 20px,
+
+      question {
+        font-size: 40
+      }
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: 32px,
+    padding-top: 48px,
+    padding-left: 20px,
+    padding-bottom: 48px,
+    padding-right: 20px,
+    layout.stack.justify-content: .start
+  }
+
+  hero {
+    copy {
+      cta {
+        connections[0].target: EscolherTelemovel,
+        height: 50px
+      }
+
+      left: 20px,
+      top: 40px,
+      width: 350px,
+
+      description {
+        width: 100%,
+        font-size: typography.size.row
+      }
+
+      layout.stack.item-gap: 20px,
+
+      headline {
+        font-size: typography.size.title
+      }
+    }
+
+    photo {
+      top: 387px,
+      width: 390px,
+      height: 365px
+    }
+
+    height: 752px
+  }
+
+  nav {
+    height: 72px,
+
+    links {
+      display: .none
+    }
+
+    login {
+      title {
+        font-size: typography.size.small
+      }
+
+      padding-left: 12px,
+      padding-right: 12px
+    }
+
+    logo {
+      wordmark {
+        font-size: typography.size.intro
+      }
+    }
+
+    padding-left: 20px,
+    padding-right: 20px
+  }
+}
+
+ConferirTelemovel = frame : demo.conferencia {
+  left: 4270px,
+  top: 960px,
+  width: 350px,
+  padding-top: 22px,
+  padding-left: 22px,
+  padding-bottom: 22px,
+  padding-right: 22px,
+
+  confirm {
+    connections[0].target: EntregarTelemovel
+  }
+
+  title {
+    width: 100%
+  }
+
+  columns {
+    layout.stack.direction: .column
+  }
+}
+
+EntregarTelemovel = frame : demo.entrega {
+  left: 4820px,
+  top: 960px,
+  width: 350px,
+  padding-top: 22px,
+  padding-left: 22px,
+  padding-bottom: 22px,
+  padding-right: 22px,
+
+  link {
+    width: 100%
+  }
+}
+
+Escolher = frame : demo.arquivo {
+  left: 1800px,
+  top: 0px,
+
+  invoice {
+    connections[0].target: Conferir
+  }
+}
+
+EscolherTelemovel = frame : demo.arquivo {
+  left: 4270px,
+  top: 250px,
+  width: 350px,
+  padding-top: 22px,
+  padding-left: 22px,
+  padding-bottom: 22px,
+  padding-right: 22px,
+
+  invoice {
+    connections[0].target: ConferirTelemovel
+  }
+}

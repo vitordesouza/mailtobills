@@ -1,6 +1,6 @@
 # Arquivo
 
-Abre esta pasta no Elyx. O ficheiro de referência é [flows/system.elyx](flows/system.elyx). Segue o percurso de [flows/arquivo.elyx](flows/arquivo.elyx) e experimenta leituras em [flows/extraction.elyx](flows/extraction.elyx). Os cinco ecrãs originais medem 1440 px de largura. A direção Arquivo substitui o Carimbo apenas neste projeto novo.
+Abre esta pasta no Elyx. O ficheiro de referência é [flows/system.elyx](flows/system.elyx). Segue o percurso de [flows/arquivo.elyx](flows/arquivo.elyx) e experimenta leituras em [flows/extraction.elyx](flows/extraction.elyx). A apresentação em português e a demonstração da Oficina Norte vivem em [flows/beta.elyx](flows/beta.elyx), com instâncias de [screens/apresentacao.elyx](screens/apresentacao.elyx) e [blocks/demonstracao.elyx](blocks/demonstracao.elyx). Os cinco ecrãs originais medem 1440 px de largura. A direção Arquivo substitui o Carimbo apenas neste projeto novo.
 
 - Os tokens de cor, medidas e tipografia vivem em tokens/. O laranja indica a pasta selecionada ou uma ação prioritária. Reserva o bege para as pastas, a tinta para texto e a superfície branca para o papel. Mantém a densidade do índice mensal.
 - Inter serve a interface e IBM Plex Mono os identificadores. As famílias internas de alguns WOFF2 incluem o peso no nome. Public Sans, Archivo e Courier Prime pertencem ao exemplo de fatura. Mantém as licenças de Fontsource e Lucide junto dos recursos.

@@ -13,6 +13,8 @@ export type Account = {
 export type Access = {
   owner: string;
   guests?: string[];
+  readers?: string[];
+  paidGemini?: boolean;
   ownerSender?: string;
   domain: string;
   previousDomain?: string;

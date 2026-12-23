@@ -8,7 +8,8 @@ import {
   hashOf,
   type Archive,
 } from "./store.ts";
-import { analyze, configured, preview, upload } from "./pdf.ts";
+import { readings, geminiReader, type Reader } from "./readings.ts";
+import { preview, upload } from "./pdf.ts";
 import { exportMonth } from "./export.ts";
 import { accounts, sessionSeconds, type Access } from "./accounts.ts";
 import { inbox } from "./inbox.ts";
@@ -38,6 +39,7 @@ export function application(
   config: Omit<Access, "sendCode">,
   provider: Mailbox,
   publicOrigin?: string,
+  reader: Reader | null = null,
 ) {
   const siteURL = publicOrigin ? new URL(publicOrigin) : null;
   if (
@@ -47,6 +49,7 @@ export function application(
     throw Error("Indica apenas a origem HTTPS pública, sem caminhos.");
 
   const auth = accounts(home, { ...config, sendCode: provider.sendCode });
+  const reading = readings(home, config, reader);
   const boxes = new Map(
     Array.from(auth.members.values(), (account) => [
       account,
@@ -88,7 +91,10 @@ export function application(
           proto === "http" &&
           (req.method === "GET" || req.method === "HEAD")
         ) {
-          res.writeHead(308, { Location: origin + "/" });
+          const page = ["/exemplo", "/privacidade"].includes(req.url ?? "")
+            ? req.url
+            : "/";
+          res.writeHead(308, { Location: origin + page });
           res.end();
           return;
         }
@@ -101,7 +107,7 @@ export function application(
         (site &&
           site !== "same-origin" &&
           site !== "none" &&
-          req.url !== "/") ||
+          !["/", "/exemplo", "/privacidade"].includes(req.url ?? "")) ||
         (req.headers.origin && req.headers.origin !== origin)
       )
         throw new Problem("Origem não autorizada.", 403);
@@ -109,8 +115,38 @@ export function application(
       if (url.origin !== origin)
         throw new Problem("Pedido externo recusado.", 403);
       const path = url.pathname;
-      if (req.method === "HEAD" && path === "/")
+      if (
+        req.method === "HEAD" &&
+        ["/", "/exemplo", "/privacidade"].includes(path)
+      )
         return send("text/html; charset=utf-8", "");
+      if (req.method === "GET") {
+        if (path === "/privacidade")
+          return send(
+            "text/html; charset=utf-8",
+            readFileSync("src/web/privacy.html"),
+          );
+        if (path === "/exemplo")
+          return send(
+            "text/html; charset=utf-8",
+            readFileSync("dist/example/index.html"),
+          );
+        const sample =
+          /^\/exemplo\/(tour\.js|fatura\.jpg|2026-01\.zip|(?:2026-01-00[12]|folheto)\.pdf)$/.exec(
+            path,
+          );
+        if (sample) {
+          const file = sample[1];
+          const type = file.endsWith(".zip")
+            ? "application/zip"
+            : file.endsWith(".pdf")
+              ? "application/pdf"
+              : file.endsWith(".jpg")
+                ? "image/jpeg"
+                : "text/javascript";
+          return send(type, readFileSync("dist/example/" + file));
+        }
+      }
       const cookie = siteURL
         ? "__Host-arquivo="
         : "mtb_" + req.socket.localPort + "=";
@@ -254,7 +290,8 @@ export function application(
             scope,
             term,
           ),
-          configured: store === home && configured(),
+          configured: reading.allowed(user),
+          readsLeft: reading.remaining(user),
           inbox: box.status(),
         });
       }
@@ -279,11 +316,11 @@ export function application(
       } else if (path === "/confirm") {
         store.confirm(hash, integer(fields.version), fields.records);
       } else if (path === "/read" && fields.authorize === true) {
-        if (store !== home)
-          throw new Problem("Leitura indisponível nesta conta.", 403);
-        if (!configured())
-          throw new Problem("Configura a chave do Gemini no Arquivo.");
-        await analyze(store, hash, integer(fields.version));
+        try {
+          await reading.read(user, hash, integer(fields.version));
+        } finally {
+          res.setHeader("X-Reads-Left", String(reading.remaining(user)));
+        }
       } else throw new Problem("Ação inválida.");
       return json({ ok: true });
     } catch (error) {
@@ -325,6 +362,7 @@ if (import.meta.main) {
     config,
     resend(config.key, config.from),
     publicOrigin,
+    geminiReader(),
   ).listen(port, publicOrigin ? "0.0.0.0" : "127.0.0.1", () =>
     console.log("Arquivo em " + (publicOrigin ?? "http://127.0.0.1:" + port)),
   );

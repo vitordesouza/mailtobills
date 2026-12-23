@@ -39,6 +39,8 @@ export function mailConfig() {
     owner: address(env.MTB_OWNER),
     ownerSender: env.MTB_OWNER_SENDER,
     guests,
+    readers: env.MTB_GEMINI_GUESTS?.split(",").filter(Boolean).map(address),
+    paidGemini: env.MTB_GEMINI_PAID === "1",
     domain,
     previousDomain,
     key,

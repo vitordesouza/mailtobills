@@ -1,0 +1,213 @@
+import "controls/brand.elyx" as brand
+import "tokens/colors.elyx" as c
+import "tokens/typography.elyx" as typography
+import "controls/type.elyx" as t
+import "controls/actions.elyx" as a
+import "tokens/layout.elyx" as grid
+import "blocks/demonstracao.elyx" as demo
+import "resources/assets/dossier.png" as dossier
+
+export desktop = frame {
+  meta: {code: "src/web/example.ts#apresentacao"},
+  width: grid.layout.desktop,
+  layout: {stack: {direction: .column}},
+  fill: c.color.canvas,
+  overflow: .clip,
+  children: [nav, rule, hero, example, questions, footer],
+
+  nav = frame {
+    width: 100%,
+    height: 94px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    padding: [0px, 80px],
+    children: [logo, links, login],
+
+    logo = frame : brand.logo {}
+
+    links = frame {
+      layout: {stack: {item-gap: 36px}},
+      children: [how, faq, privacy],
+
+      how = text : t.body {
+        contents: "Como funciona",
+        fill[0].color: c.color.ink
+      }
+
+      faq = text : t.body {
+        contents: "Perguntas frequentes",
+        fill[0].color: c.color.ink
+      }
+
+      privacy = text : t.body {
+        contents: "Privacidade",
+        fill[0].color: c.color.ink
+      }
+    }
+
+    login = frame {
+      height: 44px,
+      layout: {stack: {align-items: .center}},
+      fill: c.color.ink,
+      corner-radius: grid.layout.radius,
+      padding: [0px, 18px],
+      children: title,
+
+      title = text : t.supplier {
+        contents: "Entrar no Arquivo",
+        font-size: typography.size.body,
+        fill[0].color: c.color.paper
+      }
+    }
+  }
+
+  rule = frame {
+    width: 100%,
+    height: 1px,
+    fill: c.color.rule
+  }
+
+  hero = frame {
+    width: 100%,
+    height: 704px,
+    children: [photo, copy],
+
+    photo = frame {
+      top: 0px,
+      right: 0px,
+      width: 755px,
+      height: 704px,
+      fill: {image: {ref: dossier}}
+    }
+
+    copy = frame {
+      left: 80px,
+      top: 87px,
+      width: 660px,
+      layout: {stack: {direction: .column, item-gap: 32px}},
+      children: [kicker, headline, description, cta],
+
+      kicker = frame {
+        layout: {stack: {align-items: .center, item-gap: 10px}},
+        children: [square, label],
+
+        square = frame {
+          width: 10px,
+          height: 10px,
+          fill: c.color.accent
+        }
+
+        label = text : t.label {
+          contents: "BETA PRIVADA  /  PORTUGAL",
+          fill[0].color: c.color.ink
+        }
+      }
+
+      headline = text : t.title {
+        contents: "As tuas despesas,\nprontas para o\ncontabilista.",
+        font-size: typography.size.hero
+      }
+
+      description = text : t.body {
+        width: 500px,
+        contents: "Reencaminha as faturas e os recibos à medida que chegam. No fim do mês, descarrega um único ZIP com os PDFs e os dados que confirmaste.",
+        font-size: typography.size.intro,
+        line-height: typography.leading.copy,
+        fill[0].color: c.color.ink
+      }
+
+      cta = frame : a.start {
+        startCollectingFree {
+          contents: "Ver um exemplo"
+        }
+      }
+    }
+  }
+
+  example = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: c.color.subtle,
+    padding: [96px, 80px],
+    children: [intro, viewer],
+
+    intro = frame {
+      width: 510px,
+      layout: {stack: {direction: .column, item-gap: 26px}},
+      children: [label, question, story],
+
+      label = text : t.label {
+        contents: "COMO FUNCIONA  /  EXEMPLO FICTÍCIO"
+      }
+
+      question = text : t.title {
+        width: 100%,
+        contents: "Onde está a fatura de 24,90 € do mês passado?",
+        font-size: typography.size.feature
+      }
+
+      story = text : t.body {
+        width: 93%,
+        contents: "A Oficina Norte reencaminhou os emails para o seu endereço privado. Os PDFs ficaram juntos no Arquivo, no mês em que chegaram. Prepara a entrega de janeiro.",
+        font-size: typography.size.lead,
+        line-height: typography.leading.copy
+      }
+    }
+
+    viewer = frame : demo.arquivo {}
+  }
+
+  questions = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .space-between}},
+    padding: [90px, 80px],
+    children: [title, list],
+
+    title = text : t.title {
+      contents: "Perguntas frequentes"
+    }
+
+    list = frame {
+      width: 676px,
+      layout: {stack: {direction: .column, item-gap: 22px}},
+      children: [one, line, two, rule, three],
+
+      one = text : t.supplier {
+        contents: "E se a fatura for de dezembro?"
+      }
+
+      line = frame {
+        width: 100%,
+        height: 1px,
+        fill: c.color.rule
+      }
+
+      two = text : t.supplier {
+        contents: "Tenho de preencher os dados dos PDFs?"
+      }
+
+      rule = frame {
+        width: 100%,
+        height: 1px,
+        fill: c.color.rule
+      }
+
+      three = text : t.supplier {
+        contents: "O contabilista precisa de uma conta?"
+      }
+    }
+  }
+
+  footer = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: c.color.accent,
+    padding: [36px, 80px],
+    children: [logo, privacy],
+
+    logo = frame : brand.logo {}
+
+    privacy = text : t.supplier {
+      contents: "Privacidade e contactos"
+    }
+  }
+}

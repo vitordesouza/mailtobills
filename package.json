@@ -26,7 +26,8 @@
     "holdout:score": "node poc/evaluate.ts",
     "extract": "node poc/extract.ts",
     "archive": "node poc/reconcile.ts",
-    "archive:score": "node poc/compare.ts"
+    "archive:score": "node poc/compare.ts",
+    "exemplo": "pnpm build && node scripts/preview.ts"
   },
   "devDependencies": {
     "@elyx-design/cli": "1.0.2",

@@ -16,7 +16,7 @@ COPY src/web/*.html ./src/web/
 COPY poc/fields.ts poc/pdf.ts ./poc/
 COPY scripts/snapshot.ts ./scripts/
 COPY design/resources/ ./design/resources/
-COPY dist/ ./dist/
+COPY --chown=1000:1000 dist/ ./dist/
 ARG GIT_SHA
 LABEL org.opencontainers.image.revision=$GIT_SHA
 ENV NODE_ENV=production HOME=/home/node MTB_HOME=/data PORT=4317

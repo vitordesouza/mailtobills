@@ -80,7 +80,11 @@ type Route = {
   focus?: string;
 };
 let route: Route = { month: "", mode: "month", term: "" };
-let data: Collection & { configured: boolean; inbox: MailStatus },
+let data: Collection & {
+    configured: boolean;
+    readsLeft: number;
+    inbox: MailStatus;
+  },
   current: Entry,
   file: Attachment;
 let dirty = false,
@@ -112,6 +116,15 @@ async function request(
     body: isFile ? payload : JSON.stringify(payload),
   });
   if (response.status === 401) leaveSession();
+  if (path === "read" && response.headers.has("X-Reads-Left")) {
+    data.readsLeft = Number(response.headers.get("X-Reads-Left"));
+    const counter = document.getElementById("reads-left");
+    if (counter) counter.textContent = count(data.readsLeft, "tentativa");
+    if (!data.readsLeft) {
+      const area = document.getElementById("read-action");
+      if (area) area.innerHTML = readingAction();
+    }
+  }
   if (!response.ok) throw Error((await response.json()).error);
   if (path === "export") return response.blob();
   return response.json();
@@ -418,12 +431,21 @@ function evidence(f: Attachment) {
     ${rows ? "<ul>" + rows + "</ul>" : ""}${notes}${qr && read.review ? "<b>QR fiscal</b>" : ""}${qr}</details>`;
 }
 
+function readingAction() {
+  if (!data.configured)
+    return "<p>A leitura automática está indisponível nesta conta. Podes preencher os dados à mão.</p>";
+  if (!data.readsLeft)
+    return "<p>Limite diário atingido. Podes preencher os dados à mão ou tentar amanhã.</p>";
+  return `<p>Podes preencher os dados ou pedir sugestões à Google.</p>
+    <button type="button" class="btn" data-act="analyze">Ler com Gemini</button>`;
+}
+
 function form(f: Attachment) {
   const rows = records(f);
   return `<form id="edit" autocomplete="off">
     <div class="section-title"><h2>${f.confirmed ? "Confirmado" : f.reading ? "Leitura do Gemini" : "Dados do PDF"}</h2>
     ${f.confirmed ? '<button type="button" data-act="reset">Repor</button>' : ""}</div>
-    ${!f.reading && !f.confirmed ? `<p>${data.configured ? "Podes preencher os dados ou enviar este PDF ao Gemini." : "A leitura automática está indisponível nesta conta. Podes preencher os dados à mão."}</p>${data.configured ? '<button type="button" class="btn" data-act="analyze">Ler com Gemini</button>' : ""}` : ""}
+    ${!f.reading && !f.confirmed ? `<div id="read-action">${readingAction()}</div>` : ""}
     ${evidence(f)}
     <div id="records">${rows.map(editor).join("")}</div>
     <p class="only-original">Sem registos. O PDF fica no arquivo.</p>
@@ -519,7 +541,8 @@ function showModal(
       error(err);
     } finally {
       busy = false;
-      button.disabled = false;
+      button.disabled =
+        !!document.getElementById("reads-left") && !data.readsLeft;
       button.textContent = label;
     }
   };
@@ -704,7 +727,7 @@ export function settings() {
   return `<section class="account wrap">
     <button data-act="return">${icon("arrow-left")} Voltar à coleção</button>
     <div class="heading"><h1>Email e conta</h1><button class="btn" data-act="logout">Terminar sessão</button></div>
-    <section><div><h2>Endereço de receção</h2><p>Encaminha as tuas faturas para este endereço privado. Guardamos os PDFs no mês em que chegam.</p></div>
+    <section><div><h2>Endereço de receção</h2><p>O Resend recebe o email completo. Guardamos os PDFs no mês em que chegam. Só enviamos um PDF à Google se autorizares a leitura desse ficheiro. <a class="policy-link" href="/privacidade">Privacidade e eliminação</a></p></div>
     <div>${mailbox()}<small>Até 20 PDFs por email, 15 MB e 50 páginas por PDF e 30 MB no total.</small></div></section>
     <section><div><h2>Remetentes autorizados</h2><p>Só aceitamos emails enviados a partir destes endereços. Envia diretamente para o Arquivo, sem outros destinatários no campo Para.</p></div>
     <div>${box.senders.map((email, i) => `<div class="sender"><strong>${esc(email)}</strong>${icon("circle-check")}<small>${i ? "Endereço de envio" : "Email de acesso"}</small></div>`).join("")}</div></section>
@@ -865,19 +888,22 @@ function action(b: HTMLButtonElement) {
     }
     case "analyze": {
       if (!canLeave()) return;
+      const { name, hash, version } = file;
       return showModal(
         "Ler com Gemini?",
-        "<p>O PDF completo será enviado à Google para extrair os dados. Pode conter dados pessoais. O pedido usa a chave configurada no Arquivo e pode ter custos.</p>",
-        "Enviar este PDF",
+        `<p>Ao autorizar, envias <strong>${esc(name)}</strong> por inteiro à Google, incluindo eventuais dados pessoais. O Gemini sugere dados que deves conferir junto ao original.</p>
+        <p>A Google indica 55 dias de conservação para deteção de abusos. <a class="policy-link" href="/privacidade#leitura" target="_blank" rel="noopener">Consultar privacidade</a></p>
+        <p>Até <span id="reads-left">${count(data.readsLeft, "tentativa")}</span> hoje. Mesmo uma falha pode consumir uma tentativa e ter custos. Se preferires, cancela e preenche à mão.</p>`,
+        "Autorizar e enviar este PDF",
         async () => {
-          await request("read", {
-            hash: file.hash,
-            version: file.version,
-            authorize: true,
-          });
+          await request("read", { hash, version, authorize: true });
           dirty = false;
           await navigate(route, true);
-          notify("Leitura concluída. Confere as sugestões.");
+          notify(
+            file.reading?.records.length
+              ? "Leitura concluída. Confere as sugestões."
+              : "Leitura concluída. Não foram sugeridos registos.",
+          );
         },
       );
     }

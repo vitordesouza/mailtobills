@@ -1,6 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import ts from "typescript";
+import { buildExample } from "./example.ts";
+import { apresentacao } from "../src/web/example.ts";
 
 function tokens() {
   const rules = ["colors", "layout", "typography"]
@@ -33,7 +35,7 @@ function tokens() {
   );
 }
 
-const css = tokens();
+const css = tokens() + readFileSync("src/web/public.css", "utf8");
 const compile = (name: string) =>
   ts.transpileModule(readFileSync("src/web/" + name + ".ts", "utf8"), {
     compilerOptions: {
@@ -48,3 +50,7 @@ mkdirSync("dist", { recursive: true });
 writeFileSync("dist/app.css", css);
 writeFileSync("dist/app.js", script);
 writeFileSync("dist/login.js", login);
+
+await buildExample();
+writeFileSync("dist/example/index.html", apresentacao());
+writeFileSync("dist/example/tour.js", compile("tour"));
