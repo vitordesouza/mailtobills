@@ -1,7 +1,5 @@
 const brand = `<a class="brand" href="/exemplo"><img src="/assets/postmark.svg" width="24" height="24" alt="">MailToBills</a>`;
 const arrow = `<img src="/assets/icon-arrow-right.svg" width="19" height="19" alt="">`;
-const open = (file: string, label: string) =>
-  `<a class="policy-link" href="/exemplo/${file}.pdf" target="_blank" rel="noopener">${label}</a>`;
 const step = (n: number) =>
   `<div class="phase">0${n} / 03 &nbsp; Oficina Norte</div>`;
 
@@ -14,8 +12,8 @@ export function arquivo() {
     <div class="file-list">
       <button data-step="conferencia"><strong>Fatura.pdf</strong><span>Escolher ${arrow}</span></button>
       <button id="brochure"><strong>Folheto.pdf</strong><span>Escolher ${arrow}</span></button>
-      <p hidden id="hint" role="status">O ${open("folheto", "folheto")} só anuncia novidades. Escolhe a fatura para a incluir no ZIP.</p>
-      <div>${open("2026-01-001", "Recibo.pdf")}<span>8,00 € · Só original</span></div>
+      <p hidden id="hint" role="status">O <button class="policy-link" data-reader="folheto" aria-haspopup="dialog">folheto</button> só anuncia novidades. Escolhe a fatura para a incluir no ZIP.</p>
+      <button data-reader="recibo" aria-haspopup="dialog"><strong class="policy-link">Recibo.pdf</strong><span>8,00 € · Só original</span></button>
     </div>
     <small>O recibo da Papelaria do Cais já está incluído, sem registos.</small>
     </section>`;
@@ -28,9 +26,9 @@ export function conferencia() {
     <h3 tabindex="-1">Confere os dados da fatura</h3>
     <form id="check" autocomplete="off">
       <div class="compare">
-        <a href="/exemplo/2026-01-002.pdf" target="_blank" rel="noopener">
+        <button type="button" data-reader="fatura" aria-haspopup="dialog">
           <img alt="Abrir fatura FT 26/001 da Nuvem Azul, de 12 de janeiro de 2026, no valor de 24,90 euros" width="400" height="440" src="/exemplo/fatura.jpg">
-        </a>
+        </button>
         <div>
           <label>Fornecedor<input id="supplier" required maxlength="40" value="Nuvem Azul"></label>
           <label>Emissão<input type="date" id="issued" required value="2026-01-12"></label>
@@ -56,12 +54,55 @@ export function entrega() {
       <div><strong>registos.csv</strong><span>1 registo</span></div>
     </div>
     <p>Abre o original pelo nome que aparece na folha de registos.</p>
-    <div class="sample-record">${open("2026-01-002", "2026-01-002.pdf")} <span>Nuvem Azul</span> <strong>24,90 €</strong></div>
+    <button class="sample-record" data-reader="fatura" aria-haspopup="dialog"><span class="policy-link">2026-01-002.pdf</span> <span>Nuvem Azul</span> <strong>24,90 €</strong></button>
     <div class="tour-actions">
       <button data-step="escolha">Recomeçar</button>
       <a class="btn dark" href="/exemplo/2026-01.zip" download>Descarregar ZIP <img src="/assets/icon-download.svg" width="17" height="17" alt=""></a>
     </div>
   </section>`;
+}
+
+// @elyx design/blocks/demonstracao.elyx#leitor
+export function leitor() {
+  const documents = [
+    [
+      "recibo",
+      "Recibo.pdf",
+      "2026-01-001",
+      "8",
+      "Recibo RC 26/002 da Papelaria do Cais, de 8 de janeiro de 2026, no valor de 8 euros",
+    ],
+    [
+      "fatura",
+      "Fatura.pdf",
+      "2026-01-002",
+      "13",
+      "Fatura FT 26/001 da Nuvem Azul, de 12 de janeiro de 2026, no valor de 24,90 euros",
+    ],
+    [
+      "folheto",
+      "Folheto.pdf",
+      "folheto",
+      "13",
+      "Nuvem Azul · Novidades de janeiro",
+    ],
+  ];
+  return `<dialog class="sample-reader" aria-labelledby="reader-name"></dialog>
+    ${documents
+      .map(
+        ([id, name, file, day, alt]) => `<template id="reader-${id}">
+      <div>
+        <div class="bar">
+          <strong id="reader-name">${name}</strong>
+          <a class="btn dark" href="/exemplo/${file}.pdf" download="${name}" aria-label="Descarregar ${name}">PDF <img src="/assets/icon-download.svg" width="17" height="17" alt=""></a>
+          <button type="button" autofocus aria-label="Fechar"><img src="/assets/icon-x.svg" width="20" height="20" alt=""></button>
+        </div>
+        <arquivo-reader data-src="/exemplo/${id}.jpg" data-alt="${alt}"></arquivo-reader>
+        <div class="meta">Por email · Recebido a ${day} de janeiro de 2026</div>
+      </div>
+    </template>`,
+      )
+      .join("")}`;
 }
 
 // @elyx design/screens/apresentacao.elyx#desktop
@@ -109,12 +150,13 @@ export function apresentacao() {
   <section class="public-columns wrap questions" id="perguntas">
     <h2>Perguntas frequentes</h2>
     <div>
-      <details><summary>E se a fatura for de dezembro?</summary><p>Se a reencaminhares em janeiro, fica na pasta de janeiro. Usamos a data de receção em Lisboa. A data de emissão mantém-se no documento.</p></details>
-      <details><summary>Tenho de preencher os dados dos PDFs?</summary><p>Podes entregar só os originais. Se preencheres os dados à mão, só os registos confirmados entram na folha. Guardar um PDF não o envia à Google. <a class="policy-link" href="/privacidade">Como tratamos os documentos</a></p></details>
-      <details><summary>O contabilista precisa de uma conta?</summary><p>Não. Tu descarregas o ZIP e envias pelo canal habitual. O contabilista pode abrir os PDFs e consultar o índice e a folha de registos em formato CSV.</p></details>
+      <details><summary>E se a fatura for de dezembro?</summary><div><p>Se a reencaminhares em janeiro, fica na pasta de janeiro. Usamos a data de receção em Lisboa. A data de emissão mantém-se no documento.</p></div></details>
+      <details><summary>Tenho de preencher os dados dos PDFs?</summary><div><p>Podes entregar só os originais. Se preencheres os dados à mão, só os registos confirmados entram na folha. Guardar um PDF não o envia à Google. <a class="policy-link" href="/privacidade">Como tratamos os documentos</a></p></div></details>
+      <details><summary>O contabilista precisa de uma conta?</summary><div><p>Não. Tu descarregas o ZIP e envias pelo canal habitual. O contabilista pode abrir os PDFs e consultar o índice e a folha de registos em formato CSV.</p></div></details>
     </div>
   </section>
 </main>
+${leitor()}
 <footer>${brand}<a href="/privacidade">Privacidade e contactos</a></footer>
 </body></html>`;
 }

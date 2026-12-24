@@ -31,7 +31,7 @@ pnpm install --frozen-lockfile
 pnpm test
 rev=$(git rev-parse HEAD)
 git diff --exit-code HEAD -- src poc/fields.ts poc/pdf.ts design/resources design/tokens scripts ops package.json pnpm-lock.yaml pnpm-workspace.yaml Dockerfile .dockerignore compose.yaml
-COPYFILE_DISABLE=1 tar --no-xattrs -cf - Dockerfile .dockerignore compose.yaml package.json pnpm-lock.yaml pnpm-workspace.yaml src/*.ts src/web/*.html poc/fields.ts poc/pdf.ts scripts/snapshot.ts scripts/backup.ts ops/mailtobills-*.{service,timer} design/resources/assets/*.{png,svg,txt} design/resources/fonts/*.{woff2,txt} dist/app.js dist/login.js dist/app.css dist/example/{index.html,tour.js,folheto.pdf,fatura.jpg,2026-01-001.pdf,2026-01-002.pdf,2026-01.zip} |
+COPYFILE_DISABLE=1 tar --no-xattrs -cf - Dockerfile .dockerignore compose.yaml package.json pnpm-lock.yaml pnpm-workspace.yaml src/*.ts src/web/*.html poc/fields.ts poc/pdf.ts scripts/snapshot.ts scripts/backup.ts ops/mailtobills-*.{service,timer} design/resources/assets/*.{png,svg,txt} design/resources/fonts/*.{woff2,txt} dist/app.js dist/login.js dist/app.css dist/example/{index.html,tour.js,folheto.pdf,fatura.jpg,recibo.jpg,folheto.jpg,2026-01-001.pdf,2026-01-002.pdf,2026-01.zip} |
   ssh "$DEPLOY_HOST" "set -eu; cd /opt/mailtobills/releases; mkdir -m700 $rev; cd $rev; tar -xf -; export GIT_SHA=$rev; docker compose config --quiet; docker compose build arquivo"
 ```
 

@@ -760,7 +760,20 @@ test("public example uses the real monthly export and leaves login and privacy a
   const base = "http://127.0.0.1:" + addr.port;
   const get = (path: string) => fetch(base + path);
   assert.match(await (await get("/")).text(), /Entrar no Arquivo/);
-  assert.match(await (await get("/exemplo")).text(), /Ver um exemplo/);
+  const example = await (await get("/exemplo")).text();
+  assert.match(example, /Ver um exemplo/);
+  assert.doesNotMatch(example, /target="_blank"/);
+  for (const id of ["recibo", "fatura", "folheto"]) {
+    assert.ok(example.includes(`data-reader="${id}"`));
+    assert.ok(
+      example.includes(`<arquivo-reader data-src="/exemplo/${id}.jpg"`),
+    );
+    const page = await get(`/exemplo/${id}.jpg`);
+    assert.equal(page.headers.get("content-type"), "image/jpeg");
+    const bytes = Buffer.from(await page.arrayBuffer());
+    assert.equal(bytes.readUInt16BE(), 0xffd8);
+  }
+  assert.equal((await get("/exemplo/outro.jpg")).status, 404);
   assert.match(await (await get("/privacidade")).text(), /email completo/);
   const zip = join(db.root, "sample.zip");
   writeFileSync(

@@ -644,6 +644,9 @@ footer span {
   top: 10px;
   min-width: 0;
 }
+arquivo-reader {
+  display: block;
+}
 .controls {
   justify-content: center;
   gap: 7px;

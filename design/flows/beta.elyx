@@ -1,3 +1,4 @@
+import "tokens/colors.elyx" as c
 import "screens/apresentacao.elyx" as site
 import "tokens/typography.elyx" as typography
 import "blocks/demonstracao.elyx" as demo
@@ -8,6 +9,10 @@ Computador = frame : site.desktop {
 
   example {
     viewer {
+      receipt {
+        connections[0].target: Recibo
+      }
+
       invoice {
         connections[0].target: Conferir,
         connections[0].label: "Escolher a fatura"
@@ -44,48 +49,12 @@ Telemovel = frame : site.desktop {
   top: 0px,
   width: 390px,
 
-  questions {
-    list {
-      width: 100%,
-
-      two {
-        width: 100%
-      }
-    }
-
-    layout.stack.direction: .column,
-    layout.stack.item-gap: 32px,
-
-    title {
-      font-size: 33
-    }
-
-    padding-top: 48px,
-    padding-left: 20px,
-    padding-bottom: 48px,
-    layout.stack.justify-content: .start,
-    padding-right: 20px
-  }
-
-  footer {
-    privacy {
-      font-size: typography.size.small
-    }
-
-    logo {
-      wordmark {
-        font-size: typography.size.lead
-      }
-    }
-
-    padding-top: 28px,
-    padding-left: 20px,
-    padding-bottom: 28px,
-    padding-right: 20px
-  }
-
   example {
     viewer {
+      receipt {
+        connections[0].target: ReciboTelemovel
+      }
+
       invoice {
         connections[0].target: ConferirTelemovel
       }
@@ -153,6 +122,29 @@ Telemovel = frame : site.desktop {
     height: 752px
   }
 
+  questions {
+    list {
+      width: 100%,
+
+      two {
+        width: 100%
+      }
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: 32px,
+
+    title {
+      font-size: 33
+    }
+
+    padding-top: 48px,
+    padding-left: 20px,
+    padding-bottom: 48px,
+    padding-right: 20px,
+    layout.stack.justify-content: .start
+  }
+
   nav {
     height: 72px,
 
@@ -176,6 +168,23 @@ Telemovel = frame : site.desktop {
     }
 
     padding-left: 20px,
+    padding-right: 20px
+  }
+
+  footer {
+    privacy {
+      font-size: typography.size.small
+    }
+
+    logo {
+      wordmark {
+        font-size: typography.size.lead
+      }
+    }
+
+    padding-top: 28px,
+    padding-left: 20px,
+    padding-bottom: 28px,
     padding-right: 20px
   }
 }
@@ -220,7 +229,13 @@ Escolher = frame : demo.arquivo {
   left: 1800px,
   top: 0px,
 
+  receipt {
+    connections[0].target: Recibo,
+    connections[0].label: "Abrir no leitor do Arquivo"
+  }
+
   invoice {
+    fill[0].color: c.color.canvas,
     connections[0].target: Conferir
   }
 }
@@ -236,5 +251,79 @@ EscolherTelemovel = frame : demo.arquivo {
 
   invoice {
     connections[0].target: ConferirTelemovel
+  }
+
+  receipt {
+    connections[0].target: ReciboTelemovel
+  }
+}
+
+Recibo = frame : demo.leitor {
+  left: 1800px,
+  top: 1450px,
+
+  bar {
+    actions {
+      close {
+        connections[0].target: Escolher,
+        connections[0].label: "Fechar e continuar"
+      }
+    }
+  }
+}
+
+ReciboTelemovel = frame : demo.leitor {
+  left: 4820px,
+  top: 250px,
+  width: 354px,
+  padding-left: 14px,
+  padding-right: 14px,
+
+  bar {
+    actions {
+      close {
+        connections[0].target: EscolherTelemovel
+      }
+    }
+
+    title {
+      font-size: typography.size.row
+    }
+  }
+
+  sheet {
+    height: 359px,
+    layout.stack.item-gap: 26px,
+
+    supplier {
+      font-size: 27
+    }
+
+    number {
+      font-size: typography.size.body
+    }
+
+    buyer {
+      font-size: typography.size.body
+    }
+
+    date {
+      font-size: typography.size.body
+    }
+
+    total {
+      font-size: typography.size.section
+    }
+
+    padding-top: 24px,
+    padding-left: 24px,
+    padding-bottom: 24px,
+    padding-right: 24px
+  }
+
+  received {
+    textLine {
+      font-size: typography.size.label
+    }
   }
 }

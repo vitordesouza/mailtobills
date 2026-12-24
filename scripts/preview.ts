@@ -12,6 +12,9 @@ for (const file of [
   "icon-download.svg",
   "icon-plus.svg",
   "icon-minus.svg",
+  "icon-chevron-left.svg",
+  "icon-chevron-right.svg",
+  "icon-x.svg",
 ])
   copyFileSync("design/resources/assets/" + file, dir + "/assets/" + file);
 for (const file of [
@@ -30,6 +33,8 @@ for (const file of ["inter-OFL.txt", "ibm-plex-mono-OFL.txt"])
 for (const file of [
   "tour.js",
   "fatura.jpg",
+  "recibo.jpg",
+  "folheto.jpg",
   "2026-01.zip",
   "2026-01-001.pdf",
   "2026-01-002.pdf",

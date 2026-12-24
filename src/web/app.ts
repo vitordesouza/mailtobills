@@ -479,15 +479,8 @@ export function viewer(index: number) {
    <button data-act="back" aria-label="Fechar">${icon("x")}</button></div>
    ${current.files.length > 1 ? `<div class="attachments">${tabs}${primary ? "" : '<button data-act="primary">Tornar principal</button>'}</div>` : ""}
    <div class="split">
-   <section class="preview"><div class="controls">
-   <button data-act="previous" aria-label="Página anterior" disabled>${icon("chevron-left")}</button>
-   <span id="pages">1 / ${file.pages}</span>
-   <button data-act="next" aria-label="Página seguinte" ${file.pages === 1 ? "disabled" : ""}>${icon("chevron-right")}</button>
-   <button data-act="less" aria-label="Reduzir">${icon("minus")}</button>
-   <button data-act="fit" aria-label="Ajustar à largura">100%</button>
-   <button data-act="more" aria-label="Ampliar">${icon("plus")}</button>
-   </div>
-   <div class="sheet"><img id="page" src="${path}/1" data-page="1" alt="Primeira página do PDF"><p hidden>Não foi possível pré-visualizar esta página. Usa «Abrir original» para consultar o PDF.</p></div>
+   <section class="preview">
+   <arquivo-reader data-src="${path}/{page}" data-pages="${file.pages}"></arquivo-reader>
    <div class="meta">${esc(current.origin)} · Recebido a ${date(current.received)}</div>
    </section>
    ${form(file)}</div>
@@ -643,33 +636,6 @@ function download() {
   update();
 }
 
-function adjust(action: string) {
-  const img = $<HTMLImageElement>("#page");
-  if (action === "next" || action === "previous") {
-    const page = Number(img.dataset.page) + (action === "next" ? 1 : -1);
-    img.dataset.page = String(page);
-    img.alt = "Página " + page + " do PDF";
-    img.hidden = false;
-    $(".sheet p").hidden = true;
-    img.src = "/pdf/" + file.hash + "/" + page;
-    $(".sheet").scrollTop = 0;
-    $("#pages").textContent = page + " / " + file.pages;
-    $<HTMLButtonElement>('[data-act="previous"]').disabled = page === 1;
-    $<HTMLButtonElement>('[data-act="next"]').disabled = page === file.pages;
-    return;
-  }
-  const zoom = Math.max(
-    50,
-    Math.min(
-      250,
-      action === "fit"
-        ? 100
-        : parseInt(img.style.width || "100") + (action === "more" ? 25 : -25),
-    ),
-  );
-  img.style.width = zoom + "%";
-  $('[data-act="fit"]').textContent = zoom + "%";
-}
 async function confirmRecords() {
   if (busy) return;
   const items = readEditor(),
@@ -856,12 +822,6 @@ function action(b: HTMLButtonElement) {
       return download();
     case "upload":
       return upload();
-    case "next":
-    case "previous":
-    case "more":
-    case "less":
-    case "fit":
-      return adjust(act);
     case "sort": {
       const ascending = b.getAttribute("aria-pressed") !== "true";
       b.setAttribute("aria-pressed", String(ascending));
@@ -963,7 +923,12 @@ function action(b: HTMLButtonElement) {
 }
 document.addEventListener("click", (e) => {
   const button = (e.target as Element).closest("button");
-  if (!button || (button.type === "submit" && button.form)) return;
+  if (
+    !button ||
+    button.closest("arquivo-reader") ||
+    (button.type === "submit" && button.form)
+  )
+    return;
   if (busy || (!data && button.dataset.act !== "retry")) return;
   if (button.id === "settings")
     return void navigate({ ...list(), settings: !route.settings });
@@ -1004,17 +969,6 @@ main.addEventListener("submit", (e) => {
   e.preventDefault();
   void confirmRecords();
 });
-main.addEventListener(
-  "error",
-  (e) => {
-    const img = e.target as HTMLElement;
-    if (img.id === "page") {
-      img.hidden = true;
-      $(".sheet p").hidden = false;
-    }
-  },
-  true,
-);
 rail.onchange = (e) => {
   if (!busy)
     void navigate(

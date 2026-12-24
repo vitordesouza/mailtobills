@@ -1,3 +1,5 @@
+import "resources/assets/icon-x.svg" as closeIcon
+import "tokens/layout.elyx" as grid
 import "controls/type.elyx" as t
 import "tokens/typography.elyx" as typography
 import "tokens/colors.elyx" as c
@@ -5,8 +7,9 @@ import "controls/actions.elyx" as a
 
 export item = frame {
   width: 580px,
-  height: 56px,
+  height: 64px,
   layout: {stack: {justify-content: .space-between, align-items: .center}},
+  padding: [0px, 16px],
   children: [label, value],
 
   label = text : t.supplier {
@@ -14,7 +17,7 @@ export item = frame {
   }
 
   value = text : t.body {
-    contents: "Escolher"
+    contents: "Escolher   →"
   }
 }
 
@@ -66,12 +69,51 @@ export arquivo = frame {
     width: 100%,
 
     label {
-      contents: "Recibo.pdf"
+      contents: "Recibo.pdf",
+      underline: .single
     }
 
     value {
       contents: "8,00 €  ·  Só original"
     }
+  }
+}
+
+export comprovativo = frame {
+  left: 1000px,
+  top: 950px,
+  width: 260px,
+  height: 290px,
+  layout: {stack: {direction: .column, item-gap: 22px}},
+  fill: c.color.paper,
+  border: c.color.rule,
+  padding: 20px,
+  children: [supplier, number, buyer, date, line, total],
+
+  supplier = text : t.section {
+    contents: "Nuvem Azul"
+  }
+
+  number = text : t.label {
+    contents: "FATURA    FT 26/001"
+  }
+
+  buyer = text : t.body {
+    contents: "Oficina Norte"
+  }
+
+  date = text : t.body {
+    contents: "12/01/2026"
+  }
+
+  line = frame {
+    width: 100%,
+    height: 1px,
+    fill: c.color.ink
+  }
+
+  total = text : t.section {
+    contents: "24,90 €"
   }
 }
 
@@ -98,40 +140,7 @@ export conferencia = frame {
     layout: {stack: {align-items: .center, item-gap: 28px}},
     children: [paper, fields],
 
-    paper = frame {
-      width: 260px,
-      height: 290px,
-      layout: {stack: {direction: .column, item-gap: 22px}},
-      border: c.color.rule,
-      padding: 20px,
-      children: [supplier, number, buyer, date, line, total],
-
-      supplier = text : t.section {
-        contents: "Nuvem Azul"
-      }
-
-      number = text : t.label {
-        contents: "FATURA    FT 26/001"
-      }
-
-      buyer = text : t.body {
-        contents: "Oficina Norte"
-      }
-
-      date = text : t.body {
-        contents: "12/01/2026"
-      }
-
-      line = frame {
-        width: 100%,
-        height: 1px,
-        fill: c.color.ink
-      }
-
-      total = text : t.section {
-        contents: "24,90 €"
-      }
-    }
+    paper = frame : comprovativo {}
 
     fields = frame {
       width: 290px,
@@ -240,6 +249,126 @@ export entrega = frame {
   download = frame : a.downloadZip {
     downloadZip {
       contents: "Descarregar ZIP"
+    }
+  }
+}
+
+export leitor = frame {
+  meta: {code: "src/web/example.ts#leitor"},
+  left: 3000px,
+  top: 200px,
+  width: 620px,
+  layout: {stack: {direction: .column, align-items: .center}},
+  fill: {
+    linear-gradient: {
+      angle: 180deg,
+      stops: [stop(0%, c.color.wash), stop(100%, c.color.shade)]
+    }
+  },
+  corner-radius: grid.layout.radius,
+  padding: [0px, 28px, 16px],
+  children: [bar, controls, sheet, received],
+
+  bar = frame {
+    width: 100%,
+    height: 68px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [title, actions],
+
+    title = text : t.supplier {
+      contents: "Recibo.pdf",
+      font-size: typography.size.lead
+    }
+
+    actions = frame {
+      layout: {stack: {align-items: .center, item-gap: 22px}},
+      children: [pdf, close],
+
+      pdf = frame : a.downloadPdf {
+        height: 39px,
+        padding-top: 0px,
+        padding-left: 12px,
+        padding-bottom: 0px,
+        padding-right: 12px,
+        layout.stack.item-gap: 8px,
+
+        downloadPdf {
+          contents: "PDF"
+        }
+      }
+
+      close = asset {
+        width: 20px,
+        height: 20px,
+        fill: c.color.ink,
+        contents: closeIcon,
+        sizing: .stretch
+      }
+    }
+  }
+
+  controls = frame {
+    height: 51px,
+    layout: {stack: {align-items: .center, item-gap: 26px}},
+    padding-bottom: 11px,
+    children: [pages, zoom],
+
+    pages = text : t.label {
+      contents: "‹   1 / 1   ›",
+      font-size: typography.size.small,
+      fill[0].color: c.color.ink
+    }
+
+    zoom = text : t.label {
+      contents: "−    100%    +",
+      font-size: typography.size.small,
+      fill[0].color: c.color.ink
+    }
+  }
+
+  sheet = frame : comprovativo {
+    width: 100%,
+    height: 620px,
+    padding-top: 42px,
+    padding-left: 42px,
+    padding-bottom: 42px,
+    padding-right: 42px,
+    layout.stack.item-gap: 46px,
+
+    total {
+      contents: "Total      8,00 €",
+      font-size: 32
+    }
+
+    number {
+      fill[0].color: c.color.ink,
+      contents: "Recibo   RC 26/002",
+      font-size: typography.size.year
+    }
+
+    date {
+      contents: "08/01/2026",
+      font-size: typography.size.year
+    }
+
+    supplier {
+      contents: "Papelaria do Cais",
+      font-size: typography.size.title
+    }
+
+    buyer {
+      font-size: typography.size.year
+    }
+  }
+
+  received = frame {
+    layout: {stack: {align-items: .center}},
+    padding-top: 16px,
+    children: textLine,
+
+    textLine = text : t.body {
+      contents: "Por email  ·  Recebido a 8 de janeiro de 2026",
+      font-size: typography.size.small
     }
   }
 }

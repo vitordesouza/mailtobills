@@ -43,7 +43,8 @@ const compile = (name: string) =>
       module: ts.ModuleKind.ESNext,
     },
   }).outputText;
-const script = compile("app"),
+const reader = compile("reader");
+const script = reader + compile("app"),
   login = compile("login");
 
 mkdirSync("dist", { recursive: true });
@@ -53,4 +54,4 @@ writeFileSync("dist/login.js", login);
 
 await buildExample();
 writeFileSync("dist/example/index.html", apresentacao());
-writeFileSync("dist/example/tour.js", compile("tour"));
+writeFileSync("dist/example/tour.js", reader + compile("tour"));

@@ -132,7 +132,7 @@ export function application(
             readFileSync("dist/example/index.html"),
           );
         const sample =
-          /^\/exemplo\/(tour\.js|fatura\.jpg|2026-01\.zip|(?:2026-01-00[12]|folheto)\.pdf)$/.exec(
+          /^\/exemplo\/(tour\.js|(?:fatura|recibo|folheto)\.jpg|2026-01\.zip|(?:2026-01-00[12]|folheto)\.pdf)$/.exec(
             path,
           );
         if (sample) {

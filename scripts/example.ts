@@ -109,6 +109,8 @@ export async function buildExample() {
     writeFileSync("dist/example/2026-01-001.pdf", receipt);
     writeFileSync("dist/example/folheto.pdf", flyer);
     writeFileSync("dist/example/fatura.jpg", await preview(store, bill, 1));
+    writeFileSync("dist/example/recibo.jpg", await preview(store, other, 1));
+    writeFileSync("dist/example/folheto.jpg", await preview(store, ad, 1));
   } finally {
     store.db.close();
     rmSync(root, { recursive: true, force: true });

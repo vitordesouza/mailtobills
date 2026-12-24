@@ -29,6 +29,8 @@ dist/example/*
 !dist/example/index.html
 !dist/example/tour.js
 !dist/example/fatura.jpg
+!dist/example/recibo.jpg
+!dist/example/folheto.jpg
 !dist/example/folheto.pdf
 !dist/example/2026-01-001.pdf
 !dist/example/2026-01-002.pdf
