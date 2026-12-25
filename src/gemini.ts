@@ -117,6 +117,8 @@ export async function extractPDF(
       signal: AbortSignal.timeout(90000),
       headers: { "content-type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({
+        // Override AI Studio project logging for this PDF. Abuse monitoring is separate.
+        store: false,
         contents: [
           {
             role: "user",
