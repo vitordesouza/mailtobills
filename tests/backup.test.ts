@@ -1,6 +1,7 @@
 import { test, type TestContext } from "node:test";
 import { strict as assert } from "node:assert";
-import { execFileSync } from "node:child_process";
+import { once } from "node:events";
+import { execFileSync, spawn } from "node:child_process";
 import {
   mkdtempSync,
   rmSync,
@@ -131,87 +132,196 @@ test("all registered accounts survive a snapshot, missing or tampered originals 
   assert.ok(!existsSync(broken));
 });
 
-test(
-  "restic round trip via an isolated SFTP process, including failure and freshness checks",
-  { skip: process.env.MTB_TEST_RESTIC !== "1" },
-  async (t) => {
-    const { temp, root, verify } = await archive(t);
-    const bridge = [
-      "/usr/libexec/sftp-server",
-      "/usr/lib/openssh/sftp-server",
-    ].find(existsSync);
-    assert.ok(bridge);
-    const restic = execFileSync("which", ["restic"], {
-      encoding: "utf8",
-    }).trim();
-    const state = join(temp, "state");
-    mkdirSync(state, { mode: 0o700 });
-    const runtime = join(temp, "runtime");
-    mkdirSync(runtime, { mode: 0o700 });
-    const password = join(temp, "key");
-    writeFileSync(password, "synthetic password for a temporary repository", {
-      mode: 0o600,
+// The wrapper changes only the transport. Production never accepts plaintext or local S3 URLs.
+async function localR2(t: TestContext, temp: string) {
+  const dir = join(temp, "objects");
+  mkdirSync(dir);
+  mkdirSync(join(dir, "arquivo-teste"));
+  const credentials = join(temp, "r2.env");
+  writeFileSync(
+    credentials,
+    "AWS_ACCESS_KEY_ID=test-access\nAWS_SECRET_ACCESS_KEY=test-secret\n",
+    { mode: 0o600 },
+  );
+  const s3 = spawn(
+    "rclone",
+    [
+      "--config",
+      "/dev/null",
+      "serve",
+      "s3",
+      dir,
+      "--addr",
+      "127.0.0.1:0",
+      "--auth-key",
+      "test-access,test-secret",
+      "--vfs-cache-mode",
+      "writes",
+      "--vfs-write-back",
+      "0s",
+    ],
+    {
+      env: { HOME: temp, PATH: process.env.PATH },
+      stdio: ["ignore", "ignore", "pipe"],
+    },
+  );
+  t.after(async () => {
+    if (s3.exitCode === null && s3.pid) {
+      s3.kill();
+      await once(s3, "exit");
+    }
+  });
+  const port = await new Promise<string>((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(Error("S3 local indisponível")),
+      6500,
+    );
+    s3.once("error", reject);
+    s3.stderr.on("data", (data) => {
+      const m = /127\.0\.0\.1:(\d+)/.exec(String(data));
+      if (m) {
+        clearTimeout(timer);
+        resolve(m[1]);
+      }
     });
-    writeFileSync(
-      join(temp, "restic"),
-      `#!/bin/sh\nexec "${restic}" -o sftp.command=${bridge} "$@"\n`,
-      { mode: 0o700 },
-    );
-    const env = {
-      HOME: temp,
-      PATH: temp + ":" + process.env.PATH,
-      RUNTIME_DIRECTORY: runtime,
-      RESTIC_PASSWORD_FILE: password,
-      RESTIC_REPOSITORY: "sftp:test:" + join(temp, "repo"),
-      MTB_HOME: root,
-      MTB_BACKUP_STATE: state,
-    };
-    const run = (...args: string[]) =>
-      execFileSync(process.execPath, ["scripts/backup.ts", ...args], {
-        env,
-        stdio: "pipe",
+  });
+  return { credentials, port };
+}
+
+for (const mode of ["sftp", "r2"] as const)
+  test(
+    `restic round trip via isolated ${mode} transport, retention, failures and freshness`,
+    {
+      skip:
+        process.env[mode === "sftp" ? "MTB_TEST_RESTIC" : "MTB_TEST_R2"] !==
+        "1",
+    },
+    async (t) => {
+      const { temp, root, verify } = await archive(t);
+      const r2 = mode === "r2" ? await localR2(t, temp) : null;
+      const bridge = [
+        "/usr/libexec/sftp-server",
+        "/usr/lib/openssh/sftp-server",
+      ].find(existsSync);
+      if (!r2) assert.ok(bridge);
+      const restic = execFileSync("which", ["restic"], {
+        encoding: "utf8",
+      }).trim();
+      const state = join(temp, "state");
+      mkdirSync(state, { mode: 0o700 });
+      const runtime = join(temp, "runtime");
+      mkdirSync(runtime, { mode: 0o700 });
+      const password = join(temp, "key");
+      writeFileSync(password, "synthetic password for a temporary repository", {
+        mode: 0o600,
       });
-    const repo = (...args: string[]) =>
-      execFileSync("restic", args, { env, stdio: "pipe" });
-    repo("init");
-    const dummy = join(temp, "old");
-    writeFileSync(dummy, "synthetic");
-    for (let day = 1; day <= 14; day++)
-      repo(
-        "backup",
-        "--host",
-        "mailtobills",
-        "--tag",
-        "arquivo",
-        "--time",
-        "2025-01-" + String(day).padStart(2, "0") + " 10:00:00",
-        dummy,
+      writeFileSync(
+        join(temp, "restic"),
+        r2
+          ? `#!/bin/sh
+set -eu
+[ "$AWS_ACCESS_KEY_ID" = test-access ] && [ "$AWS_SECRET_ACCESS_KEY" = test-secret ] || exit 73
+export RESTIC_REPOSITORY="s3:http://127.0.0.1:${r2.port}/arquivo-teste"
+exec "${restic}" "$@"
+`
+          : `#!/bin/sh\nexec "${restic}" -o sftp.command=${bridge} "$@"\n`,
+        { mode: 0o700 },
       );
-    assert.throws(() => run("status"));
-    run("backup");
-    run("status");
-    const retained = JSON.parse(repo("snapshots", "--json").toString());
-    assert.equal(retained.length, 14);
-    assert.ok(
-      retained.every(
-        (row: { time: string }) => !row.time.startsWith("2025-01-01"),
-      ),
-    );
-    const id = readFileSync(join(state, "last-success"), "utf8").trim();
-    const target = join(temp, "recovered");
-    run("restore", id, target);
-    verify(join(target, "data"));
-    assert.throws(() => run("restore", id, target));
-    chmodSync(password, 0o644);
-    assert.throws(() => run("backup"));
-    assert.throws(() => run("status"));
-    chmodSync(password, 0o600);
-    rmSync(join(state, "unverified"));
-    utimesSync(join(state, "last-success"), 1, 1);
-    assert.throws(() => run("status"));
-    writeFileSync(password, "wrong");
-    assert.throws(() => run("backup"));
-    assert.throws(() => run("status"));
-    assert.throws(() => run("restore", id, join(temp, "invalid")));
-  },
-);
+      const env = {
+        HOME: temp,
+        PATH: temp + ":" + process.env.PATH,
+        RUNTIME_DIRECTORY: runtime,
+        RESTIC_PASSWORD_FILE: password,
+        RESTIC_REPOSITORY: r2
+          ? "s3:https://" +
+            "a".repeat(32) +
+            ".eu.r2.cloudflarestorage.com/arquivo-teste"
+          : "sftp:test:" + join(temp, "repo"),
+        ...(r2
+          ? {
+              MTB_R2_CREDENTIALS_FILE: r2.credentials,
+              AWS_ACCESS_KEY_ID: "wrong",
+              AWS_SECRET_ACCESS_KEY: "wrong",
+            }
+          : {}),
+        MTB_HOME: root,
+        MTB_BACKUP_STATE: state,
+      };
+      const run = (...args: string[]) =>
+        execFileSync(process.execPath, ["scripts/backup.ts", ...args], {
+          env,
+          stdio: "pipe",
+        });
+      const repo = (...args: string[]) =>
+        execFileSync("restic", args, {
+          env: r2
+            ? {
+                ...env,
+                AWS_ACCESS_KEY_ID: "test-access",
+                AWS_SECRET_ACCESS_KEY: "test-secret",
+              }
+            : env,
+          stdio: "pipe",
+        });
+      if (r2) {
+        const expected = env.RESTIC_REPOSITORY;
+        for (const invalid of [
+          expected.replace(".eu.", "."),
+          expected.replace("https:", "http:"),
+          expected + "/other",
+          expected + "?redirect=1",
+          expected.replace(".com/", ".com.example.test/"),
+          "sftp:test:repo",
+        ]) {
+          env.RESTIC_REPOSITORY = invalid;
+          assert.throws(() => run("list"), /configuração/);
+        }
+        env.RESTIC_REPOSITORY = expected;
+        chmodSync(r2.credentials, 0o644);
+        assert.throws(() => run("init"), /configuração/);
+        chmodSync(r2.credentials, 0o600);
+      }
+      run("init");
+      assert.throws(() => run("init"));
+      const dummy = join(temp, "old");
+      writeFileSync(dummy, "synthetic");
+      for (let day = 1; day <= 14; day++)
+        repo(
+          "backup",
+          "--host",
+          "mailtobills",
+          "--tag",
+          "arquivo",
+          "--time",
+          "2025-01-" + String(day).padStart(2, "0") + " 10:00:00",
+          dummy,
+        );
+      assert.throws(() => run("status"));
+      run("backup");
+      run("status");
+      const retained = JSON.parse(repo("snapshots", "--json").toString());
+      assert.equal(retained.length, 14);
+      assert.ok(
+        retained.every(
+          (row: { time: string }) => !row.time.startsWith("2025-01-01"),
+        ),
+      );
+      const id = readFileSync(join(state, "last-success"), "utf8").trim();
+      assert.ok(run("list").toString().includes(id));
+      const target = join(temp, "recovered");
+      run("restore", id, target);
+      verify(join(target, "data"));
+      assert.throws(() => run("restore", id, target));
+      chmodSync(password, 0o644);
+      assert.throws(() => run("backup"));
+      assert.throws(() => run("status"));
+      chmodSync(password, 0o600);
+      rmSync(join(state, "unverified"));
+      utimesSync(join(state, "last-success"), 1, 1);
+      assert.throws(() => run("status"));
+      writeFileSync(password, "wrong");
+      assert.throws(() => run("backup"));
+      assert.throws(() => run("status"));
+      assert.throws(() => run("restore", id, join(temp, "invalid")));
+    },
+  );

@@ -83,35 +83,32 @@ Guarda a cópia em armazenamento privado. Para restaurar, valida a pasta candida
 
 ## Cópia externa automática
 
-A solução preparada usa um [repositório Restic por SFTP](https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html), dedicado ao Arquivo e fora da VPS. A infraestrutura existente prevê SFTP e B2, com cópias desligadas por omissão. O plano existente para outras aplicações não inclui este diretório. A ligação local do Mac ao OneDrive não confirma disponibilidade, contrato ou permissão para o usar com documentos de clientes. Não foram usados destinos reais. Este utilitário aceita apenas SFTP. Não reutilizar credenciais de sincronização pessoal na VPS.
+O destino escolhido para o Arquivo é um bucket [R2 Standard](https://developers.cloudflare.com/r2/pricing/) privado e exclusivo, com [restrição de jurisdição UE](https://developers.cloudflare.com/r2/reference/data-location/#jurisdictional-restrictions). A integração está preparada localmente. Não há subscrição, destino ativo ou transferência de dados nesta preparação. A franquia mensal inclui 10 GB-mês, um milhão de operações de classe A e dez milhões de classe B por conta. Acima desses limites há cobrança.
 
-**Escolha do destino.** A opção com menor alteração ao código é uma [Storage Box com SFTP](https://www.hetzner.com/storage/storage-box/) na Alemanha ou na Finlândia. Para reduzir custos fixos na beta, a alternativa proposta é o [R2 Standard](https://developers.cloudflare.com/r2/pricing/) da Cloudflare. A franquia mensal inclui 10 GB-mês, um milhão de operações de classe A e dez milhões de classe B por conta. Acima desses limites há cobrança. Em 25 de dezembro de 2026 o R2 estava desativado nesta conta.
+### Ensaio local com dados fictícios
 
-Se for escolhido o R2, adaptar o utilitário ao protocolo S3 antes de ativar as unidades abaixo. Usar um bucket privado exclusivo com [restrição de jurisdição UE](https://developers.cloudflare.com/r2/reference/data-location/#jurisdictional-restrictions), [endpoint europeu e credenciais limitadas ao bucket](https://developers.cloudflare.com/r2/api/tokens/). Preservar a cifra Restic antes do envio e uma chave de recuperação fora da VPS. Ensaiar primeiro com três contas fictícias. Um ensaio S3 local não confirma a região, a faturação, as permissões nem a recuperação no destino real.
-
-### Ensaio sem rede nem contas reais
-
-Com Node 24, Restic (ensaiado com 0.20.0) e o servidor SFTP do OpenSSH disponíveis, executar na raiz.
+Usar Node 24, Restic (ensaiado com 0.20.0) e rclone (ensaiado com 1.76.0). O segundo teste opcional de compatibilidade com SFTP requer o `sftp-server` do OpenSSH.
 
 ```sh
-MTB_TEST_RESTIC=1 pnpm test
+MTB_TEST_R2=1 MTB_TEST_RESTIC=1 pnpm test
 ```
 
-O teste cria um repositório descartável e substitui apenas o transporte SSH pelo processo local `sftp-server`. Guarda e recupera três contas fictícias, compara PDFs byte a byte, mensagens, registos e sessões, testa retenção, permissões, falta de originais, chave errada e atraso. Não valida o par de chaves SSH, a rede externa, o calendário do sistema nem o espaço disponível na VPS.
+O teste R2 usa um servidor S3 descartável em 127.0.0.1 e credenciais fictícias. O cliente valida o destino europeu, lê as credenciais e configura o Restic. Só o transporte é redirecionado para o simulador. O teste SFTP usa um processo local. Ambos recuperam três contas fictícias, comparam PDFs byte a byte, mensagens e registos, verificam zero sessões e testam retenção, permissões, chave errada e atraso. Não validam a conta Cloudflare, TLS, a região do bucket, a faturação, a capacidade da VPS nem os temporizadores.
 
 ### Ativação pelo operador após aprovação
 
-1. Confirmar destino, localização, retenção, possibilidade de eliminação e acesso de recuperação. Criar uma conta SFTP exclusiva, limitada ao repositório, e verificar a chave pública do servidor por um segundo canal. A conta de escrita pode apagar cópias. Avaliar proteção contra eliminação no destino e guardar as credenciais de recuperação fora da VPS.
-2. Instalar no anfitrião Linux Node 24.22.2 em `/usr/bin/node`, Restic, OpenSSH e systemd. O serviço de cópias lê SQLite com Node, sem carregar a aplicação nem depender de módulos npm. Verificar sob o uid 1000 a travessia das pastas da versão, a leitura de `data` e das credenciais. Manter a configuração externa em `/opt/mailtobills/config/backup` (700), separada de `config/app` e do conector. A chave SSH, a palavra-passe aleatória do Restic e a configuração usam 600. As credenciais do correio, da Google e do túnel não entram na cópia. Conservar ou recriar essas credenciais em separado.
-3. Definir o alias `mtb-copias` num ficheiro de configuração do cliente SSH em `/etc/ssh/ssh_config.d/` com HostName, User e Port aprovados, `BatchMode yes`, `IdentitiesOnly yes`, `StrictHostKeyChecking yes`, `IdentityFile` e `UserKnownHostsFile` absolutos sob a pasta privada. O serviço não tem acesso a pastas pessoais. Confirmar a ligação sem interação antes da instalação.
-4. Criar `restic.env` com as duas linhas seguintes, ajustando o caminho remoto. A palavra-passe fica num ficheiro próprio, sem argumentos ou valores secretos na unidade.
+1. Só com autorização, ativar o R2 e criar o bucket com a restrição de jurisdição UE em vez de uma preferência de localização. Manter o acesso público desativado. Confirmar contrato, custos, monitorização e recuperação. Não configurar expiração automática de objetos individuais, pois várias cópias podem partilhar dados.
+2. Criar [credenciais S3 de leitura e escrita](https://developers.cloudflare.com/r2/api/tokens/) limitadas a este bucket. Proteger também a conta Cloudflare. Quem possui o token de escrita pode apagar cópias. Guardar a palavra-passe aleatória do Restic num gestor de segredos fora da VPS e assegurar acesso independente à conta para recuperar o bucket.
+3. Instalar no anfitrião Linux Node 24.22.2 em `/usr/bin/node`, Restic e systemd. O serviço lê SQLite sem carregar a aplicação. Confirmar que o uid 1000 consegue aceder à versão, a `data` e à configuração. Criar `/opt/mailtobills/config/backup` com modo 700, fora das pastas montadas na aplicação. Usar ficheiros 600. Guardar a palavra-passe do Restic em `password` e as duas variáveis `AWS_ACCESS_KEY_ID` e `AWS_SECRET_ACCESS_KEY` num ficheiro separado `r2.env`. Não imprimir os valores. Só o processo Restic recebe estas credenciais.
+4. Em `restic.env`, substituir os dois exemplos de identificadores. O utilitário só aceita R2 europeu via HTTPS, sem parâmetros nem subpastas. Configura a região S3 `auto`. O transporte SFTP anterior permanece disponível com `RESTIC_REPOSITORY=sftp:mtb-copias:/arquivo`, sem a variável de credenciais R2, exigindo chave de servidor verificada e autenticação SSH por chave.
 
 ```dotenv
-RESTIC_REPOSITORY=sftp:mtb-copias:/arquivo
+RESTIC_REPOSITORY=s3:https://<ID_DA_CONTA>.eu.r2.cloudflarestorage.com/<BUCKET_PRIVADO>
 RESTIC_PASSWORD_FILE=/opt/mailtobills/config/backup/password
+MTB_R2_CREDENTIALS_FILE=/opt/mailtobills/config/backup/r2.env
 ```
 
-5. Como utilizador da cópia, carregar as duas variáveis numa sessão privada. Executar `restic init` **só num destino novo**. Para um repositório existente, confirmar primeiro a identidade e o acesso com `restic snapshots`. As unidades criam pastas privadas em `/var/lib` para o estado e em `/run` para a cópia e o restauro temporários. Verificar espaço para pelo menos duas vezes o arquivo e a margem necessária ao SQLite. Se a memória temporária for insuficiente, adaptar o armazenamento de trabalho privado e a sua limpeza antes da ativação.
+5. Como utilizador da cópia, exportar essas três variáveis e definir `MTB_BACKUP_STATE` com uma pasta privada fora do repositório, de modo 700. Para um destino novo confirmado, executar uma vez `node scripts/backup.ts init`. Para um existente usar `node scripts/backup.ts list`. Fazer o primeiro ensaio de cópia e restauro num bucket de teste com dados fictícios. Verificar espaço em `/run` para pelo menos duas vezes o arquivo e a margem necessária ao SQLite. Se a memória temporária for insuficiente, adaptar o armazenamento privado e a limpeza antes da ativação.
 6. Com a versão validada em `current`, instalar e ensaiar as unidades na VPS. Usar privilégios administrativos apenas para instalar e gerir as unidades.
 
 ```sh
@@ -130,12 +127,12 @@ systemctl list-timers 'mailtobills-*'
 
 ### Recuperação externa
 
-Num anfitrião isolado, disponibilizar a mesma versão de código, o acesso SFTP e a palavra-passe guardada fora da VPS. Carregar as duas variáveis de `restic.env`. Escolher o identificador completo de um ponto anterior ao incidente. Não usar uma pasta que contenha dados.
+Num anfitrião isolado, disponibilizar a mesma versão de código, o acesso ao bucket e a palavra-passe guardada fora da VPS. Carregar as variáveis de `restic.env`. Escolher o identificador completo de um ponto anterior ao incidente. Não usar uma pasta que contenha dados.
 
 ```sh
 umask 077
 export MTB_BACKUP_STATE="$(mktemp -d)"
-restic snapshots --host mailtobills --tag arquivo --json
+node scripts/backup.ts list
 node scripts/backup.ts restore "$ID_COMPLETO" "$DESTINO_NOVO"
 MTB_HOME="$DESTINO_NOVO/data" node scripts/snapshot.ts
 ```

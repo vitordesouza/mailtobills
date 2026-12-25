@@ -10,15 +10,66 @@ import {
   renameSync,
 } from "node:fs";
 import { resolve, join } from "node:path";
-import { isDeepStrictEqual } from "node:util";
+import { isDeepStrictEqual, parseEnv } from "node:util";
 import { inspectArchive, outsideProject, snapshot } from "./snapshot.ts";
 
 let stage = "configuração";
 const tag = ["--host", "mailtobills", "--tag", "arquivo"];
 const validId = /^[a-f0-9]{64}$/;
+const r2EU =
+  /^s3:https:\/\/[a-f0-9]{32}\.eu\.r2\.cloudflarestorage\.com\/[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/;
+function privateFile(path: string | undefined) {
+  if (!path) throw Error("Falta o ficheiro de credenciais.");
+  outsideProject(path);
+  const stat = lstatSync(path);
+  if (!stat.isFile() || stat.mode & 0o077 || !stat.size)
+    throw Error("Ficheiro de credenciais inválido.");
+  return path;
+}
+
+function destination() {
+  const {
+    RESTIC_REPOSITORY: repo,
+    RESTIC_PASSWORD_FILE,
+    MTB_R2_CREDENTIALS_FILE,
+  } = process.env;
+  const password = privateFile(RESTIC_PASSWORD_FILE);
+  if (
+    !repo ||
+    process.env.RESTIC_PASSWORD ||
+    process.env.RESTIC_PASSWORD_COMMAND ||
+    process.env.RESTIC_REPOSITORY_FILE
+  )
+    throw Error("Configuração ambígua.");
+  if (repo.startsWith("sftp:") && !MTB_R2_CREDENTIALS_FILE)
+    return { flags: [], env: process.env };
+  if (!r2EU.test(repo)) throw Error("Destino R2 europeu inválido.");
+  const credentials = privateFile(MTB_R2_CREDENTIALS_FILE);
+  if (resolve(credentials) === resolve(password))
+    throw Error("Separa a palavra-passe do Restic das credenciais do R2.");
+  const { AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY } = parseEnv(
+    readFileSync(credentials, "utf8"),
+  );
+  if (!AWS_ACCESS_KEY_ID?.trim() || !AWS_SECRET_ACCESS_KEY?.trim())
+    throw Error("Faltam credenciais do R2.");
+  // Only the Restic process receives the bucket token. Never use ambient cloud credentials.
+  return {
+    flags: ["-o", "s3.region=auto", "-o", "s3.bucket-lookup=path"],
+    env: {
+      PATH: process.env.PATH,
+      HOME: process.env.HOME,
+      RESTIC_REPOSITORY: repo,
+      RESTIC_PASSWORD_FILE: password,
+      AWS_ACCESS_KEY_ID,
+      AWS_SECRET_ACCESS_KEY,
+    },
+  };
+}
+let backend: ReturnType<typeof destination>;
 function restic(args: string[], cwd?: string) {
-  return execFileSync("restic", ["--no-cache", ...args], {
+  return execFileSync("restic", ["--no-cache", ...backend.flags, ...args], {
     cwd,
+    env: backend.env,
     stdio: ["ignore", "pipe", "pipe"],
     encoding: "utf8",
     timeout: 45 * 60_000,
@@ -50,12 +101,7 @@ function restore(id: string, target: string) {
 async function run() {
   process.umask(0o077);
   const [action, id, target] = process.argv.slice(2);
-  const {
-    RESTIC_PASSWORD_FILE: password,
-    RESTIC_REPOSITORY: repo,
-    MTB_HOME: home,
-    MTB_BACKUP_STATE: state,
-  } = process.env;
+  const { MTB_HOME: home, MTB_BACKUP_STATE: state } = process.env;
   if (!state) throw Error("Falta a pasta privada.");
   outsideProject(join(state, "last-success"));
   const dir = lstatSync(state);
@@ -71,15 +117,19 @@ async function run() {
     return;
   }
   if (action === "backup") writeFileSync(pending, "");
-  if (
-    !repo?.startsWith("sftp:") ||
-    !password ||
-    !lstatSync(password).isFile() ||
-    lstatSync(password).mode & 0o077 ||
-    process.env.RESTIC_PASSWORD ||
-    process.env.RESTIC_PASSWORD_COMMAND
-  )
-    throw Error("Verifica o destino SFTP e o ficheiro de chave.");
+  backend = destination();
+  if (action === "init" && !id) {
+    stage = "inicialização do repositório";
+    restic(["init"]);
+    console.log("Repositório criado.");
+    return;
+  }
+  if (action === "list" && !id) {
+    stage = "consulta das cópias";
+    for (const row of JSON.parse(restic(["snapshots", "--json", ...tag])))
+      console.log(row.time, row.id);
+    return;
+  }
   if (action === "restore" && id && target) {
     console.log(JSON.stringify(restore(id, resolve(target))));
     return;
