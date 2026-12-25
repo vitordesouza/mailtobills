@@ -607,3 +607,10 @@ html:has(.sample-reader[open]) {
     }
   }
 }
+.launch-actions {
+  display: flex;
+  gap: 16px 24px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-weight: 500;
+}

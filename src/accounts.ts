@@ -15,6 +15,7 @@ export type Access = {
   guests?: string[];
   readers?: string[];
   paidGemini?: boolean;
+  openSignup?: boolean;
   ownerSender?: string;
   domain: string;
   previousDomain?: string;
@@ -39,6 +40,9 @@ export function accounts(home: Archive, config: Access, clock = Date.now) {
       email TEXT PRIMARY KEY, folder TEXT NOT NULL UNIQUE,
       alias TEXT NOT NULL UNIQUE, verified INTEGER NOT NULL DEFAULT 0
     ) STRICT;
+    CREATE TABLE IF NOT EXISTS registrations (
+      email TEXT PRIMARY KEY REFERENCES accounts(email), created INTEGER NOT NULL
+    ) STRICT;
     CREATE TABLE IF NOT EXISTS sessions (
       token TEXT PRIMARY KEY, email TEXT NOT NULL REFERENCES accounts(email), expires INTEGER NOT NULL
     ) STRICT;
@@ -51,9 +55,12 @@ export function accounts(home: Archive, config: Access, clock = Date.now) {
     throw Error("O titular configurado não corresponde ao arquivo existente.");
   const members = new Map<string, Account>();
   const alias = config.ownerSender && address(config.ownerSender);
-  if (alias && config.guests?.map(address).includes(alias))
+  const active = new Set([owner, ...(config.guests ?? []).map(address)]);
+  for (const row of db.prepare("SELECT email FROM registrations").all())
+    active.add(String(row.email));
+  if (alias && alias !== owner && active.has(alias))
     throw Error("O remetente do titular pertence a outra conta.");
-  for (const email of new Set([owner, ...(config.guests ?? []).map(address)])) {
+  function register(email: string) {
     // Only the owner explicitly configured on this machine can use the original archive.
     db.prepare(
       `INSERT INTO accounts(email,folder,alias) VALUES(?,?,?)
@@ -81,11 +88,18 @@ export function accounts(home: Archive, config: Access, clock = Date.now) {
       verified: !!row.verified,
     });
   }
+  for (const email of active) register(email);
   for (const row of db.prepare("SELECT DISTINCT email FROM sessions").all())
     if (!members.has(String(row.email)))
       db.prepare("DELETE FROM sessions WHERE email=?").run(row.email);
 
-  type Challenge = { id: string; code: Buffer; sent: number; attempts: number };
+  type Challenge = {
+    id: string;
+    code: Buffer;
+    sent: number;
+    attempts: number;
+    signup: boolean;
+  };
   const pending = new Map<string, Challenge>();
   let windowStart = clock(),
     requests = 0;
@@ -105,15 +119,22 @@ export function accounts(home: Archive, config: Access, clock = Date.now) {
       if (now - challenge.sent >= 600000) pending.delete(key);
     const previous = pending.get(email);
     if (previous && now - previous.sent < 60000) return { id: previous.id };
+    // A suspended guest or an owner's additional sender cannot re-enrol as a new account.
+    const signup =
+      !!config.openSignup &&
+      !account &&
+      email !== alias &&
+      !db.prepare("SELECT 1 FROM accounts WHERE email=?").get(email);
     const digits = randomInt(100_000_000).toString().padStart(8, "0");
     pending.set(email, {
       id,
       code: Buffer.from(digits),
       sent: now,
       attempts: 0,
+      signup,
     });
     try {
-      if (account) await config.sendCode(account.email, digits);
+      if (account || signup) await config.sendCode(email, digits);
     } catch {
       if (pending.get(email)?.id === id) pending.delete(email);
       throw new Problem(
@@ -128,8 +149,8 @@ export function accounts(home: Archive, config: Access, clock = Date.now) {
     const email = address(input);
     const challenge = pending.get(email);
     if (
-      !members.has(email) ||
       !challenge ||
+      (!members.has(email) && !challenge.signup) ||
       challenge.id !== id ||
       clock() - challenge.sent >= 600000 ||
       ++challenge.attempts > 5 ||
@@ -142,6 +163,19 @@ export function accounts(home: Archive, config: Access, clock = Date.now) {
         401,
       );
     pending.delete(email);
+    if (challenge.signup) {
+      db.exec("BEGIN IMMEDIATE");
+      try {
+        register(email);
+        db.prepare("INSERT INTO registrations VALUES(?,?)").run(email, clock());
+        db.exec("COMMIT");
+      } catch (error) {
+        db.exec("ROLLBACK");
+        members.get(email)?.store.db.close();
+        members.delete(email);
+        throw error;
+      }
+    }
     const token = random();
     db.prepare("DELETE FROM sessions WHERE expires<=?").run(clock());
     db.prepare("UPDATE accounts SET verified=1 WHERE email=?").run(email);

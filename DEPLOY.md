@@ -11,21 +11,53 @@ O modo alojado exige `MTB_PUBLIC_ORIGIN` com HTTPS, Host correspondente e o prot
 - O Resend usa o subdomínio `in.mailtobills.com` para envio e receção. Os registos de email desse subdomínio seguem os valores do painel do Resend. Mantém o MX de `mailtobills.com` inalterado. A consulta inclui o endereço anterior do titular quando configurado. A verificação do remetente e do destinatário também se aplica a esse endereço.
 - A instalação não cria backups externos automáticos. A cópia no Mac corresponde ao momento da migração. O utilitário desta versão inclui todas as contas. A ativação externa é separada da publicação do site.
 
-## Preparar a beta privada
+## Preparar o lançamento
 
 Esta versão mantém a autenticação em `/` e `/#conta`. Acrescenta `/exemplo` e `/privacidade` no mesmo serviço, com a diretiva de não indexação. Não alterar o domínio principal, o site anterior, a sua caixa de correio nem os registos de DNS. A receção automática não constitui uma autorização de leitura.
 
 Antes de admitir documentos reais de convidados, validar no ambiente de destino os pontos seguintes.
 
 - **Dados pessoais.** Rever [o texto público](src/web/privacy.html), a identificação e o contacto do responsável, finalidades e fundamentos jurídicos, direitos, condições de subcontratação, transferências, locais de tratamento, prazos e eliminação. Confirmar o plano, a retenção e o modo de receção do [Resend](https://resend.com/security/gdpr). Usamos a API [Receiving](https://resend.com/docs/api-reference/emails/retrieve-received-email). O produto Inboxes tem regras próprias. Rever também o alojamento e a [Cloudflare](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/). Um pedido de leitura na interface não resolve por si só estas questões. Consultar os artigos 13.º e 14.º do [RGPD](https://eur-lex.europa.eu/legal-content/PT/TXT/?uri=CELEX%3A32016R0679). Só publicar um endereço de contacto confirmado e adicionar pedidos de convite com um canal acompanhado.
-- **Google.** Para a beta manual, deixar `MTB_GEMINI_GUESTS` e `MTB_GEMINI_PAID` por definir. O arquivo, o preenchimento manual e a exportação funcionam sem autorizar leituras. Para disponibilizar a leitura aos convidados, seguir as verificações abaixo.
+- **Google.** Para manter o modo manual, deixar `MTB_GEMINI_GUESTS` e `MTB_GEMINI_PAID` por definir. O arquivo, o preenchimento manual e a exportação funcionam sem autorizar leituras. Para disponibilizar a leitura aos convidados, seguir as verificações abaixo.
 - **Recuperação.** Ativar o destino privado aprovado, ensaiar o restauro isoladamente, verificar o alarme de falha e atualizar a secção sobre cópias na página de privacidade antes de abrir o acesso. Confirmar que os pedidos de eliminação são reaplicados em caso de restauro. Retirar o email das listas só suspende o acesso. Não existe eliminação automática de uma conta.
+
+### Registo e ofertas no mesmo Arquivo
+
+O serviço online continua privado. Manter `MTB_OPEN_SIGNUP` por definir. Só após autorização, validação do correio e revisão de privacidade, recuperação, custos e capacidade, definir `MTB_OPEN_SIGNUP=1` e reiniciar. A entrada e a criação de conta usam o mesmo código. A versão aberta de `/exemplo` mostra «Criar conta gratuita». Para fechar novas inscrições, retirar a variável e reiniciar. As contas criadas pelo registo permanecem ativas. Não existe ainda suspensão individual dessas contas pela interface.
+
+Antes de abrir, dimensionar a receção a cada dois minutos por conta, os limites de armazenamento e a proteção contra abuso no envio de códigos. Os limites de leitura são partilhados, com 10 tentativas por conta e 50 no conjunto por dia e duas leituras simultâneas. Não garantir dez leituras diárias a cada cliente. Confirmar a capacidade disponível e a comunicação dos limites antes de vender Premium.
+
+Para incluir os primeiros utilizadores, manter os convidados em `MTB_GUESTS` e atribuir a oferta em **Email e conta** após o primeiro acesso. Retirar a autorização antiga de leitura de `MTB_GEMINI_GUESTS` ao migrar cada conta. As permissões são independentes. Retirar uma oferta mantém o arquivo e a conta. Não há conversão automática numa subscrição.
+
+### Paddle em ambiente de teste
+
+O [Paddle](https://developer.paddle.com/get-started/how-paddle-works/saas/) é o revendedor escolhido para o ensaio. A configuração comercial, a aceitação do produto pelo fornecedor e o preço final estão por decidir. O serviço habitual não carrega credenciais de pagamento. O servidor recusa a integração de teste com uma origem pública ou em modo de produção.
+
+**Ensaio sem rede.** `pnpm test` simula a API do Paddle, as notificações, o correio e o Gemini com dados fictícios. Valida o preço mensal em euros, a ligação da transação à conta, a renovação, o cancelamento agendado, o fim do acesso, o reembolso integral e a independência das ofertas. O teste não comprova emissão de faturas, receção de mensagens, impostos nem aceitação pelo fornecedor.
+
+**Ensaio com o Paddle Sandbox, ainda por executar.** Com autorização para usar o fornecedor, criar um preço de teste mensal em euros, sem período experimental, sem descontos e com quantidade fixa de uma unidade. Confirmar o valor final e os impostos na página de pagamento. Usar uma chave exclusiva do [ambiente de teste](https://developer.paddle.com/api-reference/about/authentication/) com permissões para criar e consultar transações e consultar subscrições. Guardar as variáveis seguintes fora do projeto, num ficheiro com permissões 600 carregado no ambiente do processo. Não incluir valores em comandos, registos ou ficheiros versionados.
+
+| Variável | Valor no ambiente de teste |
+| --- | --- |
+| `MTB_PADDLE_SANDBOX_KEY` | Chave de servidor da sandbox |
+| `MTB_PADDLE_SANDBOX_WEBHOOK_SECRET` | Segredo da notificação de teste |
+| `MTB_PADDLE_SANDBOX_PRICE_ID` | Identificador do preço mensal |
+| `MTB_PADDLE_SANDBOX_PRICE_CENTS` | Valor do catálogo em cêntimos, para conferir o preço |
+| `MTB_PADDLE_SANDBOX_CHECKOUT_URL` | Endereço do [pagamento alojado](https://developer.paddle.com/paddle-js/about/hosted-checkout/) em `sandbox.pay.paddle.io`, sem parâmetros |
+| `MTB_PADDLE_SANDBOX_PORTAL_URL` | Endereço público do [portal](https://developer.paddle.com/concepts/sell/customer-portal/) em `sandbox-customer-portal.paddle.com`, sem token |
+
+1. Executar `pnpm paddle:sandbox`. O processo usa uma pasta temporária, escuta só em `127.0.0.1:4318` e mostra os códigos das duas contas fictícias no terminal. Não consulta o correio nem o Gemini. Usar apenas os dados de teste do fornecedor. Ao terminar normalmente, o processo apaga a pasta local. Cancelar primeiro a subscrição na sandbox, que tem estado próprio.
+2. Em `/#conta`, iniciar a compra como `ana@example.test`. O servidor [cria uma transação](https://developer.paddle.com/api-reference/transactions/create-transaction/) com um identificador aleatório. A página do Paddle recebe o identificador da transação. Não copiar PDFs, remetentes nem dados de despesas para o pagamento. Confirmar o regresso ao Arquivo e usar «Verificar pagamento».
+3. Usar o portal para autenticar o pagador, descarregar a fatura de teste e cancelar no fim do período. Conferir os dados fiscais e o valor da fatura. Verificar no Arquivo a data de fim e a preservação dos documentos. A conta gratuita não entra em cobrança sem uma compra.
+4. Apenas num ensaio autorizado, encaminhar para `POST /paddle/webhook` os eventos de transação, subscrição e ajuste do ambiente de teste, sem expor o resto da aplicação. A [assinatura do corpo original](https://developer.paddle.com/webhooks/about/signature-verification/) tem uma tolerância de cinco segundos. Os eventos antecipam uma consulta à API. Notificações repetidas não prolongam o período. O servidor também verifica pagamentos pendentes a cada dois minutos e subscrições a cada hora enquanto está ligado.
+
+**Antes de cobrar.** O pagamento alojado requer [aprovação adicional para utilização real](https://developer.paddle.com/paddle-js/about/hosted-checkout/). Confirmar a entidade vendedora, a relação com o revendedor, as obrigações contabilísticas próprias, os preços, termos, impostos, reembolsos, cancelamentos e a informação de privacidade sobre o Paddle. Resolver compras abandonadas, definir reconciliação após restauro e alertas de falhas. Preparar e testar separadamente a configuração de produção, com dados e chaves distintos. Não basta trocar a chave da sandbox. A cobrança ao cliente é independente da faturação da API Gemini.
 
 ### Contacto para privacidade e convites
 
 A [política do serviço anterior](https://mailtobills.com/privacy) indica `support@mailtobills.com`. Na verificação de 25 de dezembro de 2026, esse endereço não tinha uma regra ativa na Cloudflare e a regra geral estava desligada. O endereço publicado não basta para concluir que os pedidos chegam.
 
-Antes de o usar no Arquivo, confirmar quem acompanha os pedidos. Com autorização para alterar o correio, criar apenas a [regra de encaminhamento](https://developers.cloudflare.com/email-service/configuration/email-routing-addresses/) para esse endereço e um destino verificado. Preservar as regras existentes, o MX e o subdomínio do Resend. Verificar receção e remetente da resposta com uma mensagem fictícia autorizada. [Responder diretamente da caixa de destino pode revelar esse endereço](https://developers.cloudflare.com/email-service/reference/postmaster/). Não solicitar PDFs ou códigos de acesso por este canal.
+O contacto está por decidir. Manter o correio inalterado. Antes de usar este endereço no Arquivo, confirmar quem acompanha os pedidos. Com autorização para alterar o correio, criar apenas a [regra de encaminhamento](https://developers.cloudflare.com/email-service/configuration/email-routing-addresses/) para esse endereço e um destino verificado. Preservar as regras existentes, o MX e o subdomínio do Resend. Verificar receção e remetente da resposta com uma mensagem fictícia autorizada. [Responder diretamente da caixa de destino pode revelar esse endereço](https://developers.cloudflare.com/email-service/reference/postmaster/). Não solicitar PDFs ou códigos de acesso por este canal.
 
 ### Verificar o Gemini para convidados em Portugal
 
@@ -33,7 +65,7 @@ Antes de o usar no Arquivo, confirmar quem acompanha os pedidos. Com autorizaç�
 2. No [AI Studio](https://aistudio.google.com/api-keys), identificar o projeto da chave usada pela instalação. Confirmar no [projeto](https://aistudio.google.com/projects) que está associado a uma conta Cloud Billing ativa. Se houver acesso administrativo por linha de comandos, `gcloud billing projects describe "$PROJECT_ID" --format='value(billingEnabled)'` deve devolver `True` para esse mesmo projeto. Registar o resultado e a data em privado, sem copiar chaves. A mera existência da chave e a variável `MTB_GEMINI_PAID` não demonstram o estado da faturação.
 3. Rever o [acordo de tratamento](https://business.safety.google/processorterms/) e as transferências. No serviço pago, os [termos](https://ai.google.dev/gemini-api/terms#data-use-paid) excluem o uso normal de pedidos e respostas para melhorar os produtos da Google. A Google admite processamento temporário fora do EEE. Para [monitorização de abusos](https://ai.google.dev/gemini-api/docs/usage-policies), indica retenção de 55 dias e possível revisão de conteúdo sinalizado.
 4. Verificar no [AI Studio](https://aistudio.google.com/logs) se o registo de conteúdo de `generateContent` está desligado. A Google ativa-o por omissão nos projetos criados a partir de 26 de outubro de 2026. A aplicação envia [`store: false` por pedido](https://ai.google.dev/gemini-api/docs/logs-datasets#request-logging), independentemente da configuração do projeto. Esta escolha não elimina o controlo de abusos nem o histórico anterior. Não incluir dados de clientes em conjuntos de dados, partilhas ou comentários à Google. Consultar a [política de registos](https://ai.google.dev/gemini-api/docs/logs-policy).
-5. Ensaiar com contas fictícias e respostas simuladas. Um envio real à Google precisa de autorização própria. Só após as verificações anteriores, autorizar individualmente os endereços conforme o [README](README.md). Repetir a verificação ao mudar de projeto ou chave. Se a faturação deixar de estar confirmada, remover a declaração e a lista de leitura e reiniciar a aplicação.
+5. Ensaiar com contas fictícias e respostas simuladas. Um envio real à Google precisa de autorização própria. Só após as verificações anteriores, ativar as permissões por conta conforme o [README](README.md). Repetir a verificação ao mudar de projeto ou chave. Se a faturação deixar de estar confirmada, remover a declaração e a lista de leitura e reiniciar a aplicação.
 
 ## Publicar uma versão
 
@@ -45,7 +77,7 @@ pnpm install --frozen-lockfile
 pnpm test
 rev=$(git rev-parse HEAD)
 git diff --exit-code HEAD -- src poc/fields.ts poc/pdf.ts design/resources design/tokens scripts ops package.json pnpm-lock.yaml pnpm-workspace.yaml Dockerfile .dockerignore compose.yaml
-COPYFILE_DISABLE=1 tar --no-xattrs -cf - Dockerfile .dockerignore compose.yaml package.json pnpm-lock.yaml pnpm-workspace.yaml src/*.ts src/web/*.html poc/fields.ts poc/pdf.ts scripts/snapshot.ts scripts/backup.ts ops/mailtobills-*.{service,timer} design/resources/assets/*.{png,svg,txt} design/resources/fonts/*.{woff2,txt} dist/app.js dist/login.js dist/app.css dist/example/{index.html,tour.js,folheto.pdf,fatura.jpg,recibo.jpg,folheto.jpg,2026-01-001.pdf,2026-01-002.pdf,2026-01.zip} |
+COPYFILE_DISABLE=1 tar --no-xattrs -cf - Dockerfile .dockerignore compose.yaml package.json pnpm-lock.yaml pnpm-workspace.yaml src/*.ts src/web/*.html poc/fields.ts poc/pdf.ts scripts/snapshot.ts scripts/backup.ts ops/mailtobills-*.{service,timer} design/resources/assets/*.{png,svg,txt} design/resources/fonts/*.{woff2,txt} dist/app.js dist/login.js dist/app.css dist/example/{index.html,launch.html,tour.js,folheto.pdf,fatura.jpg,recibo.jpg,folheto.jpg,2026-01-001.pdf,2026-01-002.pdf,2026-01.zip} |
   ssh "$DEPLOY_HOST" "set -eu; cd /opt/mailtobills/releases; mkdir -m700 $rev; cd $rev; tar -xf -; export GIT_SHA=$rev; docker compose config --quiet; docker compose build arquivo"
 ```
 

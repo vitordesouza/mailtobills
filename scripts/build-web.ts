@@ -54,4 +54,5 @@ writeFileSync("dist/login.js", login);
 
 await buildExample();
 writeFileSync("dist/example/index.html", apresentacao());
+writeFileSync("dist/example/launch.html", apresentacao(true));
 writeFileSync("dist/example/tour.js", reader + compile("tour"));

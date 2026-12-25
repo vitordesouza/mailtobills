@@ -1595,3 +1595,32 @@ dialog output {
     padding-inline: 4px;
   }
 }
+
+.gift {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 1px solid var(--color-rule);
+}
+.gift strong {
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+.billing {
+  border-top: 1px solid var(--color-rule);
+  margin-top: 20px;
+  padding-top: 20px;
+}
+.billing > div {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.billing .btn {
+  white-space: normal;
+}

@@ -8,6 +8,8 @@ import {
   hashOf,
   type Archive,
 } from "./store.ts";
+import { billing, type PaddleSandbox } from "./billing.ts";
+import { premium } from "./premium.ts";
 import { readings, geminiReader, type Reader } from "./readings.ts";
 import { preview, upload } from "./pdf.ts";
 import { exportMonth } from "./export.ts";
@@ -40,6 +42,7 @@ export function application(
   provider: Mailbox,
   publicOrigin?: string,
   reader: Reader | null = null,
+  sandbox?: PaddleSandbox,
 ) {
   const siteURL = publicOrigin ? new URL(publicOrigin) : null;
   if (
@@ -48,14 +51,32 @@ export function application(
   )
     throw Error("Indica apenas a origem HTTPS pública, sem caminhos.");
 
+  if (sandbox && (siteURL || process.env.NODE_ENV === "production"))
+    throw Error("Faturação de teste restrita ao ambiente local.");
   const auth = accounts(home, { ...config, sendCode: provider.sendCode });
-  const reading = readings(home, config, reader);
+  const payments = sandbox ? billing(home, sandbox) : undefined;
+  const plans = premium(home, auth.members, payments);
+  const reading = readings(
+    home,
+    config,
+    reader,
+    undefined,
+    (account) => plans.source(account) !== "free",
+  );
   const boxes = new Map(
     Array.from(auth.members.values(), (account) => [
       account,
       inbox(account, provider),
     ]),
   );
+  function mailbox(user: NonNullable<ReturnType<typeof auth.session>>) {
+    let box = boxes.get(user);
+    if (!box) {
+      box = inbox(user, provider);
+      boxes.set(user, box);
+    }
+    return box;
+  }
   const refresh = () => {
     for (const box of boxes.values()) void box.sync();
   };
@@ -129,7 +150,11 @@ export function application(
         if (path === "/exemplo")
           return send(
             "text/html; charset=utf-8",
-            readFileSync("dist/example/index.html"),
+            readFileSync(
+              config.openSignup
+                ? "dist/example/launch.html"
+                : "dist/example/index.html",
+            ),
           );
         const sample =
           /^\/exemplo\/(tour\.js|(?:fatura|recibo|folheto)\.jpg|2026-01\.zip|(?:2026-01-00[12]|folheto)\.pdf)$/.exec(
@@ -183,7 +208,10 @@ export function application(
                   "SESSION_TAG",
                   tag,
                 )
-              : readFileSync("src/web/login.html"),
+              : readFileSync("src/web/login.html", "utf8").replace(
+                  "SIGNUP_MODE",
+                  config.openSignup ? "open" : "private",
+                ),
           );
         if (path === "/app.css") return send("text/css", css);
         if (path === "/login.js") return send("text/javascript", login);
@@ -218,6 +246,13 @@ export function application(
         }
       }
       if (req.method !== "POST") throw new Problem("Página inexistente.", 404);
+      if (path === "/paddle/webhook" && payments) {
+        payments.webhook(
+          await body(req, 512 * 1024),
+          String(req.headers["paddle-signature"] ?? ""),
+        );
+        return json({ ok: true });
+      }
       if (req.headers.origin !== origin || req.headers["x-arquivo"] !== "1")
         throw new Problem("Pedido externo recusado.", 403);
       if (path === "/auth/start" || path === "/auth/verify") {
@@ -237,7 +272,7 @@ export function application(
         const value = auth.verify(fields?.email, fields?.id, fields?.code);
         auth.logout(token);
         setSession(value);
-        void boxes.get(auth.session(value)!)!.sync();
+        void mailbox(auth.session(value)!).sync();
         return json({ ok: true });
       }
       const user = requireAccess(),
@@ -247,7 +282,7 @@ export function application(
         setSession("");
         return json({ ok: true });
       }
-      const box = boxes.get(user)!;
+      const box = mailbox(user);
       if (path === "/inbox" || path === "/sync") {
         if (path === "/sync") await box.sync();
         return json(box.status());
@@ -276,6 +311,19 @@ export function application(
       }
       if (!fields || typeof fields !== "object")
         throw new Problem("Pedido inválido.");
+      if (path === "/premium/payment") {
+        const plan = plans.source(user);
+        if (!payments || plan === "owner" || plan === "gift")
+          throw new Problem("Pagamento indisponível.", 403);
+        if (
+          fields.action === "checkout" &&
+          (!reader || !config.paidGemini || reading.allowed(user))
+        )
+          throw new Problem("A compra de leituras está indisponível.", 409);
+        return json(await payments.action(user, fields.action));
+      }
+      if (path === "/premium/gift")
+        return json(plans.change(user, fields.email, fields.action));
       if (path === "/collection") {
         const { month, scope, term } = fields;
         if (
@@ -284,13 +332,28 @@ export function application(
           term.length > 500
         )
           throw new Problem("Pesquisa inválida.");
+        const plan = plans.source(user);
+        const configured = reading.allowed(user);
+        const showBilling =
+          fields.settings === true &&
+          payments &&
+          plan !== "owner" &&
+          plan !== "gift" &&
+          (payments.hasOrder(user.email) ||
+            (reader && config.paidGemini && !configured));
         return json({
           ...store.collection(
             month || lisbonDate(new Date()).slice(0, 7),
             scope,
             term,
           ),
-          configured: reading.allowed(user),
+          plan,
+          billing: showBilling ? payments?.info(user.email) : undefined,
+          gifts:
+            user.store === home && fields.settings === true
+              ? plans.gifts(user)
+              : undefined,
+          configured,
           readsLeft: reading.remaining(user),
           inbox: box.status(),
         });
@@ -334,14 +397,17 @@ export function application(
       );
     }
   });
-  let timer: NodeJS.Timeout;
+  let timer: NodeJS.Timeout, billingTimer: NodeJS.Timeout | undefined;
   server.on("listening", () => {
     refresh();
     timer = setInterval(refresh, 120000);
     timer.unref();
+    if (payments)
+      billingTimer = setInterval(() => void payments.refresh(), 5000).unref();
   });
   server.on("close", () => {
     clearInterval(timer);
+    clearInterval(billingTimer);
     auth.close();
   });
   return server;

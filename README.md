@@ -14,6 +14,15 @@ Executa `pnpm exemplo` e abre `output/MailToBills/index.html` no navegador. A de
 
 Na aplicação desta versão, a apresentação vive em `/exemplo` e a informação sobre os dados em `/privacidade`. A entrada continua em `/` e `/#conta`. O exemplo usa o exportador do Arquivo durante a compilação. O formulário compara as respostas localmente com a fatura fictícia. O ZIP descarregado é o exemplo fixo correspondente aos valores corretos. O servidor só disponibiliza os ficheiros públicos previstos.
 
+## Uma conta, duas formas de ter Premium
+
+No [desenho do lançamento](design/flows/lancamento.elyx), a mesma conta serve para guardar os PDFs, conferir os dados à mão e descarregar o ZIP gratuitamente. O Premium acrescenta sugestões de leitura autorizadas por PDF. Há duas formas de acesso.
+
+- **Oferta** — na versão local, o titular entra em **Email e conta → Ofertas Premium**, indica o email de uma conta que já iniciou sessão e confirma. Pode retirar a oferta nessa página. Não há cartão, email, cobrança nem renovação. Se a conta já tiver um pagamento em curso ou uma subscrição, primeiro é preciso resolver a situação no Paddle.
+- **Subscrição mensal** — a integração com o Paddle está limitada ao ambiente de teste. A subscrição renova-se mensalmente. O cliente consulta faturas ou cancela no portal. O acesso termina no fim do período pago se o cancelamento estiver agendado para essa data. O servidor só ativa o mês seguinte depois de confirmar o pagamento.
+
+O fim do Premium preserva a conta, o endereço de receção, os PDFs e os registos. Nem a oferta nem o pagamento enviam um PDF à Google. A instalação habitual não mostra compras. O preço usado nos testes é fictício. Consulta o [ensaio isolado e os requisitos de lançamento](DEPLOY.md#paddle-em-ambiente-de-teste).
+
 ## Entrar online
 
 Abre [arquivo.mailtobills.com](https://arquivo.mailtobills.com/#conta) e pede um código com o email autorizado. O remetente é `acesso@in.mailtobills.com`. Em **Email e conta** copia o endereço individual em `in.mailtobills.com`. A receção continua com o Mac desligado. O endereço de teste anterior do titular também continua a funcionar.
@@ -45,10 +54,11 @@ MTB_INBOUND_DOMAIN=exemplo.resend.app
 MTB_OWNER=clara@example.com
 ```
 
-- **Titular** — `MTB_OWNER` é o email da conta do Resend neste cenário. O primeiro arranque associa o arquivo já existente a esse email. O servidor recusa a troca de titular por edição da configuração. Não existe registo aberto.
+- **Titular** — `MTB_OWNER` é o email da conta do Resend neste cenário. O primeiro arranque associa o arquivo já existente a esse email. O servidor recusa a troca de titular por edição da configuração. O registo de novas contas vem desligado.
 - **Outro remetente** — se o Gmail enviar por outro endereço, o administrador local pode definir `MTB_OWNER_SENDER` depois de verificar a titularidade na conta de correio. A autorização permite apenas encaminhar PDFs para o titular. Esse endereço não recebe códigos de acesso.
-- **Outras contas** — para testes com convidados, configura `MTB_FROM` com um endereço de um domínio de envio verificado e `MTB_GUESTS` com emails separados por vírgulas. Reinicia após alterações. Cada convidado tem endereço de receção, base de dados e pasta de PDFs independentes. Retirar o email da lista invalida o acesso após reinício e preserva os documentos. Por omissão, só o titular pode pedir leituras se tiver chave configurada.
-- **Leitura de convidados** — depois de confirmar as [condições de ativação](DEPLOY.md), acrescenta em `correio.env` a declaração `MTB_GEMINI_PAID=1` e, em `MTB_GEMINI_GUESTS`, os emails autorizados separados por vírgulas. É necessária a interseção com `MTB_GUESTS`. Reinicia após alterações. A aplicação não consulta o estado da faturação na Google. O servidor lê a chave no arranque e não a entrega ao navegador. Um ficheiro de chave acessível a outros utilizadores desativa a leitura quando não houver uma variável de ambiente válida.
+- **Outras contas** — para testes com convidados, configura `MTB_FROM` com um endereço de um domínio de envio verificado e `MTB_GUESTS` com emails separados por vírgulas. Reinicia após alterações. Cada convidado tem endereço de receção, base de dados e pasta de PDFs independentes. Retirar um convidado que entrou por esta lista invalida o acesso após reinício e preserva os documentos. Por omissão, só o titular pode pedir leituras se tiver chave configurada.
+- **Registo** — com `MTB_OPEN_SIGNUP=1` e um remetente verificado, a apresentação passa a oferecer «Criar conta gratuita». O primeiro código válido cria a conta. Desligar o registo mantém estas contas. Uma conta anteriormente suspensa não pode voltar a registar-se. Não ativar no serviço alojado antes da preparação descrita em [DEPLOY.md](DEPLOY.md).
+- **Leitura assistida** — para outras contas, confirma as [condições de ativação](DEPLOY.md) e acrescenta em `correio.env` a declaração `MTB_GEMINI_PAID=1`. É necessária uma oferta Premium ou uma subscrição ativa. Como exceção para convidados antigos, mantém-se a autorização individual por email em ambas as listas `MTB_GEMINI_GUESTS` e `MTB_GUESTS`. Ao substituir essa autorização por uma oferta, retira o email da primeira lista para evitar que a leitura continue depois da oferta. Reinicia após alterações. A aplicação não consulta o estado da faturação na Google. O servidor lê a chave no arranque e não a entrega ao navegador. Um ficheiro de chave acessível a outros utilizadores desativa a leitura quando não houver uma variável de ambiente válida.
 - **Limites desta versão** — até 10 tentativas por conta e 50 no conjunto por dia de Lisboa, incluindo o titular. Uma leitura em curso por conta e duas no total, com um único processo de aplicação. A reserva é persistente e feita antes do pedido. Uma falha do fornecedor conta e não há repetição automática. Estes limites locais não garantem um custo máximo.
 
 ### O que acontece a cada email
@@ -109,8 +119,8 @@ Node 24.22.2, pnpm 12.30.1 e Elyx CLI 1.0.2. A CLI está nas dependências locai
 ```sh
 pnpm install --frozen-lockfile
 pnpm test
-# Para incluir o ensaio externo isolado, com restic e sftp-server instalados
-MTB_TEST_RESTIC=1 pnpm test
+# Ensaios de recuperação isolados com restic, rclone e sftp-server
+MTB_TEST_R2=1 MTB_TEST_RESTIC=1 pnpm test
 ```
 
 Os documentos e os resultados contêm dados pessoais. Mantém o diretório com permissões 0700 e os ficheiros com 0600. Não publiques a página local, os originais, o índice das mensagens ou os resultados individuais.

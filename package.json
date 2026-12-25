@@ -27,6 +27,7 @@
     "extract": "node poc/extract.ts",
     "archive": "node poc/reconcile.ts",
     "archive:score": "node poc/compare.ts",
+    "paddle:sandbox": "pnpm build && node scripts/paddle-sandbox.ts",
     "exemplo": "pnpm build && node scripts/preview.ts"
   },
   "devDependencies": {

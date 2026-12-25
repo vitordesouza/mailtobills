@@ -18,8 +18,12 @@ export function readings(
   config: Omit<Access, "sendCode">,
   send: Reader | null,
   now = () => new Date(),
+  hasPremium: (user: Account) => boolean = () => false,
 ) {
-  const guests = new Set((config.readers ?? []).map(address));
+  const invited = new Set((config.guests ?? []).map(address));
+  const guests = new Set(
+    (config.readers ?? []).map(address).filter((email) => invited.has(email)),
+  );
   const { db } = home;
   db.exec(`CREATE TABLE IF NOT EXISTS reading_usage (
     email TEXT PRIMARY KEY REFERENCES accounts(email), day TEXT NOT NULL, attempts INTEGER NOT NULL
@@ -29,7 +33,8 @@ export function readings(
     return (
       !!send &&
       (user.store === home ||
-        (config.paidGemini === true && guests.has(user.email)))
+        (config.paidGemini === true &&
+          (guests.has(user.email) || hasPremium(user))))
     );
   }
   function remaining(user: Account, day = lisbonDate(now())) {
@@ -63,6 +68,8 @@ export function readings(
     try {
       await analyze(user.store, hash, version, async (pdf) => {
         // Reserve immediately before dispatch. A failed request may still be billed.
+        if (!allowed(user))
+          throw new Problem("Leitura indisponível nesta conta.", 403);
         const day = lisbonDate(now());
         db.exec("BEGIN IMMEDIATE");
         try {

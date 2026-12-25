@@ -32,7 +32,7 @@ Uma pasta de email também guarda mensagens. O trabalho que o MailToBills resolv
 
 ## Texto pronto a usar
 
-**Convite para a beta**
+**Convite para experimentar o Arquivo em privado**
 
 > Ainda vais à procura das faturas no email quando o contabilista te pede o mês? Estou a testar o MailToBills com um grupo pequeno em Portugal. Reencaminhas os PDFs à medida que chegam e no fim descarregas um ZIP para entregar. Queres experimentar no próximo fecho?
 
@@ -48,7 +48,13 @@ Uma pasta de email também guarda mensagens. O trabalho que o MailToBills resolv
 
 > Podes descarregar os originais sem preencher os dados. Reencaminhar um email para o Arquivo, por si só, não envia os anexos ao Gemini.
 
-Na página pública, usa **Pedir convite** quando houver um canal para receber e responder aos pedidos. **Entrar no Arquivo** é para quem já tem acesso. Enquanto não for possível pedir acesso, usa **Ver um exemplo** ligado a uma demonstração funcional.
+Enquanto o registo estiver fechado, usa **Ver um exemplo** e **Entrar no Arquivo**. O contacto para pedidos de acesso está por decidir. Quando o registo estiver aberto, dá prioridade a **Criar conta gratuita** e mantém os dois outros percursos.
+
+## Um produto para os primeiros utilizadores e para os clientes
+
+O Arquivo, o preenchimento manual e o ZIP mensal ficam no plano gratuito. O Premium acrescenta a leitura assistida, sempre por decisão do utilizador em cada PDF. Prevemos uma subscrição mensal renovável, com pagamento, faturação ao cliente e cancelamento através de um revendedor. O Paddle está em avaliação técnica. O preço continua por decidir.
+
+O titular pode oferecer Premium a contas confirmadas, incluindo as dos primeiros utilizadores. A oferta não pede cartão nem inicia uma subscrição. Ao retirar a oferta, a conta mantém os documentos e o histórico. Para passar a pagar, o utilizador tem de escolher a subscrição e concluir o pagamento.
 
 ## Uma demonstração que serve os dois públicos
 
@@ -64,9 +70,9 @@ Usa dados fictícios. Começa pela pergunta «Onde está a fatura de 24,90 € d
 | Tema | Critério para a comunicação |
 | --- | --- |
 | Receção | O cliente reencaminha emails com PDFs ou adiciona os ficheiros. A pasta corresponde ao mês de receção em Lisboa. Uma fatura de dezembro reencaminhada em janeiro fica em janeiro. |
-| Extração | As sugestões podem precisar de correção. A leitura depende de autorização por PDF. Está limitada ao titular na instalação original. No rebuild pode ser ativada por convidado. Só anunciar depois de validar a configuração e o percurso na conta em causa. |
+| Extração | As sugestões podem precisar de correção. A leitura depende de autorização por PDF. Está limitada ao titular na instalação original. No rebuild pode ser ativada para contas autorizadas. Só anunciar depois de validar a configuração e o percurso na conta em causa. |
 | Exportação | O ZIP inclui os PDFs principais e os anexos adicionais selecionados, um índice em `manifest.csv` e apenas registos confirmados em `registos.csv`. O cliente faz o envio ao contabilista. |
 | Privacidade | Explicar que o Resend recebe o email completo e que a leitura opcional envia o PDF à Google. A antiga promessa de nunca ler documentos é incompatível com esta versão. |
-| Acesso e preço | Acesso privado por convite. Os 9 €/mês são uma hipótese para entrevistas e testes de compra. A oferta comercial do Arquivo está por validar. |
+| Acesso e preço | O serviço online continua privado. Só anunciar a subscrição quando o preço, os limites, a faturação, a renovação e o cancelamento estiverem validados. |
 
 Antes de receber documentos reais de convidados, validar a leitura opcional e o isolamento por conta, testar a recuperação das cópias externas de todas as contas e publicar informação de privacidade que corresponda ao serviço. Consultar o [funcionamento do Arquivo](README.md) e a [operação da versão online](DEPLOY.md) ao atualizar estas mensagens.

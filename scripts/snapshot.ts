@@ -84,12 +84,23 @@ export function inspectArchive(root: string) {
       ];
       if (!folder) {
         tables.push(["accounts", "email"]);
+        for (const table of ["reading_usage", "premium_gifts", "registrations"])
+          if (
+            db
+              .prepare(
+                "SELECT 1 FROM sqlite_schema WHERE type='table' AND name=?",
+              )
+              .get(table)
+          )
+            tables.push([table, "email"]);
         if (
           db
-            .prepare("SELECT 1 FROM sqlite_schema WHERE name='reading_usage'")
+            .prepare(
+              "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='paddle_sandbox'",
+            )
             .get()
         )
-          tables.push(["reading_usage", "email"]);
+          tables.push(["paddle_sandbox", "id"]);
       }
       for (const [table, order] of tables) {
         digest.update(table + "\n");

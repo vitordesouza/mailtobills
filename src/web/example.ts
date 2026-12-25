@@ -106,7 +106,7 @@ export function leitor() {
 }
 
 // @elyx design/screens/apresentacao.elyx#desktop
-export function apresentacao() {
+export function apresentacao(openSignup = false) {
   return `<!doctype html>
 <html lang="pt-PT">
 <head>
@@ -127,10 +127,10 @@ export function apresentacao() {
 <main>
   <section class="pitch">
     <div class="pitch-copy">
-      <span class="phase">Beta privada &nbsp;/&nbsp; Portugal</span>
+      <span class="phase">${openSignup ? "Arquivo" : "Beta privada"} &nbsp;/&nbsp; Portugal</span>
       <h1>As tuas despesas,<br>prontas para o<br>contabilista.</h1>
       <p>Reencaminha as faturas e os recibos à medida que chegam. No fim do mês, descarrega um único ZIP com os PDFs e os dados que confirmaste.</p>
-      <a href="#exemplo" class="btn priority">Ver um exemplo ${arrow}</a>
+      ${openSignup ? `<div class="launch-actions"><a href="/" class="btn priority">Criar conta gratuita ${arrow}</a><a href="#exemplo" class="policy-link">Ver um exemplo</a></div>` : `<a href="#exemplo" class="btn priority">Ver um exemplo ${arrow}</a>`}
     </div>
     <img class="dossier" src="/assets/dossier.png" alt="" fetchpriority="high" width="755" height="704">
   </section>
@@ -150,6 +150,7 @@ export function apresentacao() {
   <section class="public-columns wrap questions" id="perguntas">
     <h2>Perguntas frequentes</h2>
     <div>
+      ${openSignup ? `<details><summary>O que inclui a conta gratuita?</summary><div><p>Podes receber e guardar os PDFs, preencher os dados à mão e descarregar o ZIP mensal. Se receberes uma oferta Premium, podes também pedir sugestões ao Gemini quando a leitura estiver disponível. A oferta termina sem cobranças e manténs o teu Arquivo.</p></div></details>` : ""}
       <details><summary>E se a fatura for de dezembro?</summary><div><p>Se a reencaminhares em janeiro, fica na pasta de janeiro. Usamos a data de receção em Lisboa. A data de emissão mantém-se no documento.</p></div></details>
       <details><summary>Tenho de preencher os dados dos PDFs?</summary><div><p>Podes entregar só os originais. Se preencheres os dados à mão, só os registos confirmados entram na folha. Guardar um PDF não o envia à Google. <a class="policy-link" href="/privacidade">Como tratamos os documentos</a></p></div></details>
       <details><summary>O contabilista precisa de uma conta?</summary><div><p>Não. Tu descarregas o ZIP e envias pelo canal habitual. O contabilista pode abrir os PDFs e consultar o índice e a folha de registos em formato CSV.</p></div></details>

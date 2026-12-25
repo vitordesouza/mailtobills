@@ -1,0 +1,139 @@
+import "controls/type.elyx" as t
+import "tokens/typography.elyx" as typeSize
+import "tokens/colors.elyx" as c
+import "controls/actions.elyx" as a
+import "resources/assets/icon-plus.svg" as add
+
+export ofertas = frame {
+  meta: {code: "src/web/app.ts#accountPlan"},
+  width: 1100px,
+  layout: {stack: {direction: .column, item-gap: 42px}},
+  fill: c.color.canvas,
+  padding: [42px, 0px],
+  children: [plan, rule, gifts],
+
+  plan = frame {
+    width: 100%,
+    layout: {stack: {item-gap: 55px}},
+    children: [title, status],
+
+    title = frame {
+      width: 407px,
+      layout: {stack: {direction: .column, item-gap: 14px}},
+      padding-left: 44px,
+      children: [name, description],
+
+      name = text : t.section {
+        contents: "O teu plano"
+      }
+
+      description = text : t.body {
+        width: 305px,
+        contents: "O arquivo, a conferência manual e a entrega em ZIP estão incluídos.",
+        font-size: typeSize.size.row,
+        line-height: typeSize.leading.copy
+      }
+    }
+
+    status = frame {
+      width: 638px,
+      layout: {stack: {direction: .column, item-gap: 12px}},
+      children: [name, detail],
+
+      name = text : t.supplier {
+        contents: "Titular"
+      }
+
+      detail = text : t.body {
+        width: 100%,
+        contents: "Podes pedir ao Gemini que leia cada PDF depois de o autorizares.",
+        font-size: typeSize.size.caption
+      }
+    }
+  }
+
+  rule = frame {
+    width: 100%,
+    height: 1px,
+    fill: c.color.rule
+  }
+
+  gifts = frame {
+    width: 100%,
+    layout: {stack: {item-gap: 55px}},
+    children: [title, controls],
+
+    title = frame : plan.title {
+      name {
+        contents: "Ofertas Premium"
+      }
+
+      description {
+        contents: "Oferece Premium a quem já tem conta. A oferta fica ativa até a retirares."
+      }
+    }
+
+    controls = frame {
+      width: 638px,
+      layout: {stack: {direction: .column, item-gap: 16px}},
+      children: [offer, line, recipient],
+
+      offer = frame : a.copy {
+        copy2 {
+          contents: add
+        }
+
+        copy {
+          contents: "Oferecer Premium"
+        }
+      }
+
+      line = frame : rule {}
+
+      recipient = frame {
+        width: 100%,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        children: [email, revoke],
+
+        email = text : t.supplier {
+          contents: "ana@example.test"
+        }
+
+        revoke = frame : a.upgrade {
+          arrowUpRight {
+            display: .none
+          }
+
+          upgradeToPro {
+            contents: "Retirar oferta"
+          }
+        }
+      }
+    }
+  }
+}
+
+oferecido = frame : ofertas {
+  left: 0px,
+  top: 510px,
+
+  rule {
+    display: .none
+  }
+
+  gifts {
+    display: .none
+  }
+
+  plan {
+    status {
+      name {
+        contents: "Premium oferecido"
+      }
+
+      detail {
+        contents: "Sem cobrança nem renovação automática."
+      }
+    }
+  }
+}

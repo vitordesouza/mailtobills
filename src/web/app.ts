@@ -81,6 +81,15 @@ type Route = {
 };
 let route: Route = { month: "", mode: "month", term: "" };
 let data: Collection & {
+    plan: "owner" | "free" | "gift" | "paid";
+    billing?: {
+      cents: number;
+      status: "free" | "pending" | "paid" | "expired" | "inactive";
+      until: number | null;
+      portal: string | null;
+      renewing: boolean;
+    };
+    gifts?: string[];
     configured: boolean;
     readsLeft: number;
     inbox: MailStatus;
@@ -160,6 +169,7 @@ async function navigate(next: Route, replace = false, restore = false) {
   try {
     const result = await request("collection", {
       scope: next.mode,
+      settings: !!next.settings,
       month: next.month,
       term: next.term,
     });
@@ -699,8 +709,115 @@ export function settings() {
     <div>${box.senders.map((email, i) => `<div class="sender"><strong>${esc(email)}</strong>${icon("circle-check")}<small>${i ? "Endereço de envio" : "Email de acesso"}</small></div>`).join("")}</div></section>
     <section><div><h2>Receção de emails</h2><p>Verificamos a caixa a cada dois minutos enquanto o servidor estiver ligado. Podes fechar o navegador.</p></div>
     <div id="activity" aria-live="polite">${activity(box)}</div></section>
+    ${accountPlan()}
   </section>`;
 }
+// @elyx design/blocks/plano.elyx#ofertas
+export function accountPlan() {
+  const status =
+    data.plan === "owner"
+      ? "Titular"
+      : data.plan === "gift"
+        ? "Premium oferecido"
+        : data.plan === "paid"
+          ? "Premium"
+          : "Gratuito";
+  const detail = data.configured
+    ? "Podes pedir ao Gemini que leia cada PDF depois de o autorizares."
+    : data.billing?.status === "free"
+      ? "Preenche os dados à mão ou guarda apenas os originais."
+      : "A leitura assistida está indisponível. Podes preencher os dados à mão.";
+  const plan = `<section id="plan"><div><h2>O teu plano</h2><p>O arquivo, a conferência manual e a entrega em ZIP estão incluídos.</p></div>
+    <div><strong>${status}</strong>${data.plan === "gift" ? "<small>Sem cobrança nem renovação automática.</small>" : ""}<small>${detail}</small>${billingOptions()}</div></section>`;
+  if (!data.gifts) return plan;
+  return (
+    plan +
+    `<section id="offers"><div><h2>Ofertas Premium</h2><p>Oferece Premium a quem já tem conta. A oferta fica ativa até a retirares.</p></div>
+    <div><button class="btn dark" data-act="grant">Oferecer Premium ${icon("plus")}</button>
+    ${data.gifts.map((email, i) => `<div class="gift"><strong>${esc(email)}</strong><button class="btn" data-act="revoke" data-index="${i}">Retirar oferta</button></div>`).join("")}</div></section>`
+  );
+}
+
+function billingOptions() {
+  const bill = data.billing;
+  if (!bill) return "";
+  const price = new Intl.NumberFormat("pt-PT", {
+    style: "currency",
+    currency: "EUR",
+  }).format(bill.cents / 100);
+  const due = bill.until
+    ? new Date(bill.until).toLocaleDateString("pt-PT", {
+        timeZone: "Europe/Lisbon",
+      })
+    : "";
+  const message = {
+    free: "Com a tua autorização, o Gemini lê o PDF completo e sugere o fornecedor, a data e o total. Tu confirmas os dados. A subscrição renova-se todos os meses. Podes consultar as faturas e cancelar no Paddle.",
+    pending:
+      "O pagamento ainda não foi confirmado. Se já pagaste, verifica o estado.",
+    inactive:
+      "A subscrição está inativa. Consulta o pagamento no portal do Paddle.",
+    expired: "O período pago terminou. Verifica se a subscrição foi renovada.",
+    paid:
+      (bill.renewing
+        ? "Próxima renovação a "
+        : "Renovação cancelada. Acesso até ") +
+      due +
+      ".",
+  }[bill.status];
+  return `<div class="billing"><strong>${bill.status === "paid" ? "Subscrição" : "Premium"} · ${price} por mês</strong><small>${message}</small><small>Teste no Paddle, sem cobrança.</small>
+    <div>${bill.status === "pending" || bill.status === "free" ? `<button class="btn dark" data-act="checkout">${bill.status === "pending" ? "Retomar pagamento" : "Experimentar subscrição"}</button>` : ""}
+    ${bill.portal ? `<a class="btn dark" href="${esc(bill.portal)}" target="_blank" rel="noopener noreferrer">Faturas e cancelamento no Paddle</a>` : ""}
+    ${bill.status === "free" ? "" : '<button class="btn" data-act="check-payment">Verificar pagamento</button>'}</div></div>`;
+}
+async function payment(action: string) {
+  busy = true;
+  try {
+    const result = await request("premium/payment", { action });
+    if (action === "check") {
+      if (!route.settings) return;
+      await navigate(route, true);
+      if (route.settings) {
+        const plan = document.getElementById("plan");
+        plan?.scrollIntoView({ block: "nearest" });
+        plan?.querySelector("button")?.focus({ preventScroll: true });
+        notify("Estado do pagamento atualizado.");
+      }
+    } else location.assign(result.url);
+  } catch (e) {
+    error(e);
+  } finally {
+    busy = false;
+  }
+}
+
+function changeGift(index?: number) {
+  const email = index === undefined ? undefined : data.gifts?.[index];
+  if (!data.gifts || (index !== undefined && !email)) return;
+  showModal(
+    email ? "Retirar oferta?" : "Oferecer Premium",
+    email
+      ? `<p>A conta <strong>${esc(email)}</strong> volta ao plano gratuito e mantém todos os PDFs e registos.</p>`
+      : `<label>Email da conta<input type="email" name="recipient" required maxlength="254" autocomplete="off" placeholder="nome@exemplo.pt"></label><p>A conta precisa de ter confirmado o email. Não há cobrança, renovação automática nem envio de convite. A leitura depende da configuração do Gemini.</p>`,
+    email ? "Retirar oferta" : "Oferecer Premium",
+    async () => {
+      const recipient =
+        email ?? $<HTMLInputElement>('[name="recipient"]', dialog).value;
+      const gifts = await request("premium/gift", {
+        email: recipient,
+        action: email ? "revoke" : "grant",
+      });
+      if (route.settings && data.gifts) {
+        data.gifts = gifts;
+        main.innerHTML = settings();
+        $<HTMLButtonElement>('[data-act="grant"]').focus({
+          preventScroll: true,
+        });
+      }
+      notify(email ? "Oferta retirada." : "Premium oferecido.");
+    },
+  );
+}
+
 function activity(box: MailStatus) {
   const state = box.busy
     ? "A verificar…"
@@ -800,6 +917,14 @@ function action(b: HTMLButtonElement) {
     return;
   }
   switch (act) {
+    case "checkout":
+      return payment(act);
+    case "check-payment":
+      return payment("check");
+    case "grant":
+      return changeGift();
+    case "revoke":
+      return changeGift(Number(b.dataset.index));
     case "copy":
       return copyAddress();
     case "sync":

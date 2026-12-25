@@ -27,6 +27,7 @@ dist/*
 !dist/example/
 dist/example/*
 !dist/example/index.html
+!dist/example/launch.html
 !dist/example/tour.js
 !dist/example/fatura.jpg
 !dist/example/recibo.jpg

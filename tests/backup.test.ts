@@ -15,6 +15,7 @@ import {
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { PDFDocument } from "@napi-rs/canvas";
+import { premium } from "../src/premium.ts";
 import { accounts } from "../src/accounts.ts";
 import { openArchive } from "../src/store.ts";
 import { inbox } from "../src/inbox.ts";
@@ -27,20 +28,22 @@ async function archive(t: TestContext) {
   let code = "";
   const access = {
     owner: "owner@example.test",
-    guests: ["one@example.test", "two@example.test"],
+    guests: ["one@example.test"],
     domain: "example.test",
     sendCode: async (_: string, value: string) => {
       code = value;
     },
   };
-  const auth = accounts(home, access);
+  const auth = accounts(home, { ...access, openSignup: true });
   t.after(() => {
     auth.close();
     home.db.close();
     rmSync(temp, { recursive: true, force: true });
   });
   const tokens: string[] = [];
-  for (const account of auth.members.values()) {
+  for (const email of [access.owner, ...access.guests, "two@example.test"]) {
+    tokens.push(auth.verify(email, (await auth.begin(email)).id, code));
+    const account = auth.members.get(email)!;
     inbox(account, {
       sendCode: access.sendCode,
       async *list() {},
@@ -51,8 +54,7 @@ async function archive(t: TestContext) {
         throw Error();
       },
     });
-    const { email, store } = account;
-    tokens.push(auth.verify(email, (await auth.begin(email)).id, code));
+    const { store } = account;
     const doc = new PDFDocument();
     doc.beginPage(200, 200).fillText(email, 20, 20);
     doc.endPage();
@@ -77,6 +79,11 @@ async function archive(t: TestContext) {
       },
     ]);
   }
+  premium(home, auth.members).change(
+    auth.members.get(access.owner)!,
+    "one@example.test",
+    "grant",
+  );
   function verify(target: string) {
     assert.deepEqual(inspectArchive(target), {
       ...inspectArchive(root),
@@ -85,6 +92,15 @@ async function archive(t: TestContext) {
     const restored = openArchive(target);
     const members = accounts(restored, access);
     try {
+      const plans = premium(restored, members.members);
+      assert.equal(
+        plans.source(members.members.get("one@example.test")!),
+        "gift",
+      );
+      assert.equal(
+        plans.source(members.members.get("two@example.test")!),
+        "free",
+      );
       for (const token of tokens) {
         assert.ok(auth.session(token));
         assert.equal(members.session(token), undefined);
