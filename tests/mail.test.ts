@@ -889,6 +889,20 @@ test("the public site only serves the demo and redirects old entry points withou
     "https://mailtobills.com/",
   );
   assert.equal((await visit("/", "mailtobills.com", "GET", "")).status, 403);
+  for (const path of ["/privacy", "/en/privacy", "/pt-PT/privacy/"])
+    assert.equal(
+      (await visit(path)).headers.location,
+      "https://mailtobills.com/privacidade",
+    );
+  assert.equal(
+    (await visit("/pt-PT")).headers.location,
+    "https://mailtobills.com/",
+  );
+  assert.equal(
+    (await visit("/signin?next=//evil.example", "app.mailtobills.com")).headers
+      .location,
+    "https://app.mailtobills.com/",
+  );
   const login = await visit("/", "app.mailtobills.com");
   assert.match(login.body, /Entrar no Arquivo/);
   assert.match(login.headers["x-robots-tag"] as string, /noindex/);

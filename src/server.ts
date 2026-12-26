@@ -128,6 +128,15 @@ export function application(
         if (proto !== "https") throw new Problem("Usa uma ligação HTTPS.", 403);
         res.setHeader("Strict-Transport-Security", "max-age=31536000");
       }
+      if (
+        origin === appOrigin &&
+        (req.method === "GET" || req.method === "HEAD") &&
+        req.url?.split("?")[0] === "/signin"
+      ) {
+        res.writeHead(308, { Location: appOrigin + "/" });
+        res.end();
+        return;
+      }
       const site = req.headers["sec-fetch-site"];
       if (
         req.headers.host !== host ||

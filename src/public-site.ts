@@ -26,10 +26,18 @@ export function companionSite(req: IncomingMessage, res: ServerResponse) {
 
   // Never reflect a supplied host, absolute URL, query string or login token.
   const path = req.url?.split("?")[0];
-  const page = path === "/privacidade" || path === "/exemplo" ? path : "/";
+  const legacyPrivacy = /^\/(?:(?:en|pt-PT)\/)?privacy\/?$/.test(path ?? "");
+  const legacyHome = /^\/(?:en|pt-PT)\/?$/.test(path ?? "");
+  const page = legacyPrivacy
+    ? "/privacidade"
+    : path === "/privacidade" || path === "/exemplo"
+      ? path
+      : "/";
   if (
     host === "arquivo.mailtobills.com" ||
     host === "www.mailtobills.com" ||
+    legacyHome ||
+    legacyPrivacy ||
     proto === "http"
   ) {
     const target =
