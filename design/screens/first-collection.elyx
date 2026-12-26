@@ -1,0 +1,173 @@
+use "resources/fonts/inter-400.woff2"
+use "resources/fonts/inter-500.woff2"
+use "resources/fonts/inter-600.woff2"
+use "resources/fonts/inter-700.woff2"
+use "resources/fonts/ibm-plex-mono-500.woff2"
+
+import "blocks/navigation.elyx" as nav
+import "tokens/colors.elyx" as c
+import "tokens/typography.elyx" as typography
+import "tokens/layout.elyx" as grid
+import "blocks/year.elyx" as archive
+import "controls/actions.elyx" as actions
+import "resources/assets/icon-arrow-up-right.svg" as iconArrowUpRightArt
+import "resources/assets/empty.png" as emptyArt
+
+export desktop = frame {
+  left: 0px,
+  top: 0px,
+  width: grid.layout.desktop,
+  height: 1000px,
+  fill: c.color.canvas,
+  overflow: .clip,
+  children: [
+    navigation,
+    year,
+    dossier,
+    indexSquare,
+    december20260Documents,
+    headline,
+    forwardAnExpenseEmailWith,
+    yourCollectionAddress,
+    address,
+    preferToTryASample,
+    demo,
+    arrowUpRight
+  ],
+
+  navigation = frame : nav.navigation {
+    left: 0px,
+    top: 0px
+  }
+
+  year = frame : archive.firstYear {
+    left: 0px,
+    top: 76px
+  }
+
+  dossier = frame {
+    left: 729px,
+    top: 302px,
+    width: 683px,
+    height: 650px,
+    fill: {image: {ref: emptyArt}}
+  }
+
+  indexSquare = frame {
+    left: 80px,
+    top: 394px,
+    width: 10px,
+    height: 10px,
+    fill: c.color.accent
+  }
+
+  december20260Documents = text {
+    left: 101px,
+    top: 391px,
+    fill: c.color.ink,
+    contents: "DECEMBER 2026   /   0 DOCUMENTS",
+    font-size: typography.size.small,
+    font-family: typography.font.mono,
+    font-style: "Regular",
+    line-height: typography.leading.ui,
+    letter-spacing: 0.7692%
+  }
+
+  headline = text {
+    left: 77px,
+    top: 442px,
+    fill: c.color.ink,
+    contents: "File your first invoice.",
+    font-size: typography.size.feature,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.heading,
+    letter-spacing: -5.9%
+  }
+
+  forwardAnExpenseEmailWith = text {
+    left: 80px,
+    top: 542px,
+    fill: c.color.muted,
+    contents: "Forward an expense email with a PDF attached from\nclara@example.com. We’ll file it in the month it arrives.",
+    font-size: typography.size.intro,
+    font-family: typography.font.sans,
+    font-style: "Regular",
+    line-height: typography.leading.copy,
+    letter-spacing: -2.2%
+  }
+
+  yourCollectionAddress = text {
+    left: 80px,
+    top: 669px,
+    fill: c.color.ink,
+    contents: "Your collection address",
+    font-size: typography.size.body,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  address = frame {
+    left: 80px,
+    top: 703px,
+    width: 538px,
+    height: 62px,
+    fill: c.color.paper,
+    border: rgb(73.7255%, 73.7255%, 71.3726%),
+    corner-radius: 6px,
+    children: [inboxMailtobillsCom, copy],
+
+    inboxMailtobillsCom = text {
+      left: 20px,
+      top: 19px,
+      fill: c.color.ink,
+      contents: "inbox@mailtobills.com",
+      font-size: typography.size.lead,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.5556%
+    }
+
+    copy = frame : actions.copy {
+      left: 428px,
+      top: 9px
+    }
+  }
+
+  preferToTryASample = text {
+    left: 80px,
+    top: 818px,
+    fill: c.color.muted,
+    contents: "Prefer to try a sample?",
+    font-size: typography.size.body,
+    font-family: typography.font.sans,
+    font-style: "Regular",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  demo = text {
+    left: 244px,
+    top: 818px,
+    fill: c.color.ink,
+    contents: "Add a demo document",
+    font-size: typography.size.body,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  arrowUpRight = asset {
+    left: 416px,
+    top: 818px,
+    width: 17px,
+    height: 17px,
+    fill: c.color.ink,
+    contents: iconArrowUpRightArt,
+    sizing: .stretch
+  }
+}

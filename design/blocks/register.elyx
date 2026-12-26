@@ -1,0 +1,138 @@
+use "resources/fonts/inter-400.woff2"
+use "resources/fonts/inter-500.woff2"
+use "resources/fonts/inter-600.woff2"
+use "resources/fonts/ibm-plex-mono-500.woff2"
+
+import "controls/type.elyx" as styles
+import "tokens/typography.elyx" as typography
+import "tokens/colors.elyx" as c
+import "resources/assets/icon-chevron-right.svg" as iconChevronRightArt
+import "resources/assets/icon-file-text.svg" as iconFileTextArt
+import "tokens/layout.elyx" as grid
+
+export entry = frame {
+  left: 0px,
+  top: 0px,
+  width: grid.layout.content,
+  height: grid.layout.row,
+  children: [
+    sequence,
+    received,
+    sender,
+    email,
+    pdfIcon,
+    filename,
+    subject,
+    pdfs,
+    open,
+    rule
+  ],
+
+  sequence = text {
+    left: 0px,
+    top: 26px,
+    fill: c.color.muted,
+    contents: "006",
+    font-size: typography.size.caption,
+    font-family: typography.font.mono,
+    font-style: "Regular",
+    line-height: typography.leading.ui,
+    letter-spacing: 0.7143%
+  }
+
+  received = text {
+    left: 100px,
+    top: 25px,
+    fill: c.color.ink,
+    contents: "12 Dec 2026",
+    font-size: typography.size.body,
+    font-family: typography.font.sans,
+    font-style: "Medium",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  sender = text : styles.supplier {
+    left: 296px,
+    top: 13px,
+    contents: "Papelaria do Cais"
+  }
+
+  email = text {
+    left: 296px,
+    top: 37px,
+    fill: c.color.muted,
+    contents: "faturas@papelaria.example",
+    font-size: typography.size.caption,
+    font-family: typography.font.sans,
+    font-style: "Regular",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  pdfIcon = asset {
+    left: 626px,
+    top: 23px,
+    width: 21px,
+    height: 21px,
+    fill: c.color.muted,
+    contents: iconFileTextArt,
+    sizing: .stretch
+  }
+
+  filename = text {
+    left: 661px,
+    top: 13px,
+    fill: c.color.ink,
+    contents: "FT-2026-0348.pdf",
+    font-size: typography.size.row,
+    font-family: typography.font.sans,
+    font-style: "Medium",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  subject = text {
+    left: 661px,
+    top: 37px,
+    fill: c.color.muted,
+    contents: "Fatura 0348 · Material de escritório",
+    font-size: typography.size.caption,
+    font-family: typography.font.sans,
+    font-style: "Regular",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  pdfs = text {
+    left: 1132px,
+    top: 26px,
+    width: 52px,
+    fill: c.color.ink,
+    contents: "1",
+    font-size: typography.size.caption,
+    font-family: typography.font.mono,
+    font-style: "Regular",
+    line-height: typography.leading.ui,
+    letter-spacing: 0.7143%,
+    align: .center
+  }
+
+  open = asset {
+    left: 1257px,
+    top: 25px,
+    width: 18px,
+    height: 18px,
+    fill: c.color.muted,
+    contents: iconChevronRightArt,
+    sizing: .stretch
+  }
+
+  rule = frame {
+    left: 0px,
+    top: 68px,
+    width: grid.layout.content,
+    height: 1px,
+    fill: c.color.rule
+  }
+}

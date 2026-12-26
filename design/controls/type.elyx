@@ -1,0 +1,66 @@
+use "resources/fonts/inter-400.woff2"
+use "resources/fonts/inter-600.woff2"
+use "resources/fonts/ibm-plex-mono-500.woff2"
+
+import "tokens/typography.elyx" as t
+import "tokens/colors.elyx" as c
+
+export title = text {
+  left: 0px,
+  top: 0px,
+  fill: c.color.ink,
+  contents: "December 2026",
+  font-size: t.size.title,
+  font-family: t.font.sans,
+  font-style: "SemiBold",
+  line-height: t.leading.heading,
+  letter-spacing: -5.9%
+}
+
+export section = text {
+  left: 0px,
+  top: 112px,
+  fill: c.color.ink,
+  contents: "Collection address",
+  font-size: t.size.section,
+  font-family: t.font.sans,
+  font-style: "SemiBold",
+  line-height: t.leading.ui,
+  letter-spacing: -4%
+}
+
+export supplier = text {
+  left: 0px,
+  top: 200px,
+  fill: c.color.ink,
+  contents: "Papelaria do Cais",
+  font-size: t.size.row,
+  font-family: t.font.sans,
+  font-style: "SemiBold",
+  line-height: t.leading.ui,
+  letter-spacing: -2.2%
+}
+
+export body = text {
+  left: 0px,
+  top: 285px,
+  fill: c.color.muted,
+  contents: "6 documents   ·   7 PDF attachments   ·   6 primary PDFs",
+  font-size: t.size.body,
+  font-family: t.font.sans,
+  font-style: "Regular",
+  line-height: t.leading.ui,
+  letter-spacing: -2.2%
+}
+
+export label = text {
+  left: 0px,
+  top: 365px,
+  fill: c.color.muted,
+  contents: "DOCUMENT",
+  font-size: t.size.label,
+  font-family: t.font.mono,
+  font-style: "Regular",
+  line-height: t.leading.ui,
+  letter-spacing: 0.8333%
+}

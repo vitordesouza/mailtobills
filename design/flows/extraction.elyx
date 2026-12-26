@@ -1,0 +1,42 @@
+import "screens/breakdown.elyx" as details
+import "screens/document.elyx" as viewer
+import "screens/collection.elyx" as register
+import "screens/extraction.elyx" as proposed
+
+Original = frame : register.desktop {
+  left: 0px,
+  top: 0px
+}
+
+WithFields = frame : proposed.desktop {
+  left: 1810px,
+  top: 0px,
+
+  register {
+    entry5 {
+      connections[0].target: MultipleInvoices,
+      connections[0].label: "See breakdown"
+    }
+
+    entry6 {
+      connections[0].target: OriginalPDF,
+      connections[0].label: "Verify 42,00 €"
+    }
+  }
+}
+
+OriginalPDF = frame : viewer.desktop {
+  left: 3620px,
+  top: 0px
+}
+
+MultipleInvoices = frame : details.desktop {
+  left: 3620px,
+  top: 1430px,
+
+  viewer {
+    back {
+      connections[0].target: WithFields
+    }
+  }
+}

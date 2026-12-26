@@ -1,0 +1,141 @@
+use "resources/fonts/inter-400.woff2"
+use "resources/fonts/inter-600.woff2"
+use "resources/fonts/ibm-plex-mono-500.woff2"
+
+import "resources/assets/icon-chevron-right.svg" as iconChevronRightArt
+import "tokens/colors.elyx" as c
+import "tokens/typography.elyx" as typography
+
+export item = frame {
+  left: 0px,
+  top: 0px,
+  width: 364px,
+  height: 89px,
+  fill: c.color.canvas,
+  children: [sequence, sender, filename, open, rule],
+
+  sequence = text {
+    left: 18px,
+    top: 20px,
+    fill: c.color.muted,
+    contents: "005",
+    font-size: typography.size.small,
+    font-family: typography.font.mono,
+    font-style: "Regular",
+    line-height: typography.leading.ui,
+    letter-spacing: 0.7692%
+  }
+
+  sender = text {
+    left: 66px,
+    top: 17px,
+    fill: c.color.ink,
+    contents: "Linha Fibra",
+    font-size: typography.size.row,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  filename = text {
+    left: 66px,
+    top: 46px,
+    fill: c.color.muted,
+    contents: "linha-dez-2026.pdf",
+    font-size: typography.size.caption,
+    font-family: typography.font.sans,
+    font-style: "Regular",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  open = asset {
+    left: 332px,
+    top: 35px,
+    width: 17px,
+    height: 17px,
+    fill: c.color.muted,
+    contents: iconChevronRightArt,
+    sizing: .stretch
+  }
+
+  rule = frame {
+    left: 0px,
+    top: 88px,
+    width: 364px,
+    height: 1px,
+    fill: c.color.rule
+  }
+}
+
+export selected = frame {
+  left: 0px,
+  top: 160px,
+  width: 364px,
+  height: 89px,
+  fill: c.color.selection,
+  children: [highlight, sequence, sender, filename, open, rule],
+
+  highlight = frame {
+    left: 0px,
+    top: 0px,
+    width: 4px,
+    height: 89px,
+    fill: c.color.accent
+  }
+
+  sequence = text {
+    left: 18px,
+    top: 20px,
+    fill: c.color.ink,
+    contents: "006",
+    font-size: typography.size.small,
+    font-family: typography.font.mono,
+    font-style: "Regular",
+    line-height: typography.leading.ui,
+    letter-spacing: 0.7692%
+  }
+
+  sender = text {
+    left: 66px,
+    top: 17px,
+    fill: c.color.ink,
+    contents: "Papelaria do Cais",
+    font-size: typography.size.row,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  filename = text {
+    left: 66px,
+    top: 46px,
+    fill: c.color.muted,
+    contents: "FT-2026-0348.pdf",
+    font-size: typography.size.caption,
+    font-family: typography.font.sans,
+    font-style: "Regular",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  open = asset {
+    left: 332px,
+    top: 35px,
+    width: 17px,
+    height: 17px,
+    fill: c.color.ink,
+    contents: iconChevronRightArt,
+    sizing: .stretch
+  }
+
+  rule = frame {
+    left: 0px,
+    top: 88px,
+    width: 364px,
+    height: 1px,
+    fill: c.color.rule
+  }
+}

@@ -1,0 +1,423 @@
+use "resources/fonts/inter-400.woff2"
+use "resources/fonts/inter-500.woff2"
+use "resources/fonts/inter-600.woff2"
+use "resources/fonts/inter-700.woff2"
+use "resources/fonts/ibm-plex-mono-500.woff2"
+
+import "blocks/invoice.elyx" as sample
+import "tokens/colors.elyx" as c
+import "tokens/typography.elyx" as typography
+import "blocks/navigation.elyx" as nav
+import "tokens/layout.elyx" as grid
+import "blocks/selection.elyx" as list
+import "blocks/year.elyx" as archive
+import "controls/actions.elyx" as actions
+import "resources/assets/icon-arrow-up-right.svg" as iconArrowUpRightArt
+import "resources/assets/icon-arrow-left.svg" as iconArrowLeftArt
+import "resources/assets/icon-x.svg" as iconXArt
+
+export desktop = frame {
+  meta: {code: "src/web/app.ts#viewer"},
+  left: 0px,
+  top: 0px,
+  width: grid.layout.desktop,
+  height: 1000px,
+  fill: c.color.canvas,
+  overflow: .clip,
+  children: [
+    navigation,
+    year,
+    back,
+    december2026,
+    item6Documents,
+    rule,
+    select6,
+    select5,
+    select4,
+    select3,
+    select2,
+    select1,
+    sortedByDateReceived,
+    preview
+  ],
+
+  navigation = frame : nav.navigation {
+    left: 0px,
+    top: 0px
+  }
+
+  year = frame : archive.year {
+    left: 0px,
+    top: 76px
+  }
+
+  back = asset {
+    left: 80px,
+    top: 312px,
+    width: 18px,
+    height: 18px,
+    fill: c.color.ink,
+    contents: iconArrowLeftArt,
+    sizing: .stretch
+  }
+
+  december2026 = text {
+    left: 111px,
+    top: 307px,
+    fill: c.color.ink,
+    contents: "December 2026",
+    font-size: typography.size.year,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  item6Documents = text {
+    left: 313px,
+    top: 313px,
+    width: 131px,
+    fill: c.color.muted,
+    contents: "6 DOCUMENTS",
+    font-size: typography.size.small,
+    font-family: typography.font.mono,
+    font-style: "Regular",
+    line-height: typography.leading.ui,
+    letter-spacing: 0.7692%,
+    align: .right
+  }
+
+  rule = frame {
+    left: 80px,
+    top: 365px,
+    width: 364px,
+    height: 1px,
+    fill: c.color.ink
+  }
+
+  select6 = frame : list.selected {
+    left: 80px,
+    top: 366px
+  }
+
+  select5 = frame : list.item {
+    left: 80px,
+    top: 455px,
+
+    sequence {
+      contents: "005"
+    }
+
+    sender {
+      contents: "Linha Fibra"
+    }
+
+    filename {
+      contents: "linha-dez-2026.pdf"
+    }
+  }
+
+  select4 = frame : list.item {
+    left: 80px,
+    top: 544px,
+
+    sequence {
+      contents: "004"
+    }
+
+    sender {
+      contents: "Estúdio Norte"
+    }
+
+    filename {
+      contents: "invoice-7421.pdf"
+    }
+  }
+
+  select3 = frame : list.item {
+    left: 80px,
+    top: 633px,
+
+    sequence {
+      contents: "003"
+    }
+
+    sender {
+      contents: "Oficina Central"
+    }
+
+    filename {
+      contents: "recibo-245.pdf"
+    }
+  }
+
+  select2 = frame : list.item {
+    left: 80px,
+    top: 722px,
+
+    sequence {
+      contents: "002"
+    }
+
+    sender {
+      contents: "Cloudbase"
+    }
+
+    filename {
+      contents: "cloudbase-2026-12.pdf"
+    }
+  }
+
+  select1 = frame : list.item {
+    left: 80px,
+    top: 811px,
+
+    sequence {
+      contents: "001"
+    }
+
+    sender {
+      contents: "Example"
+    }
+
+    filename {
+      contents: "mailtobills-demo-receipt.pdf"
+    }
+  }
+
+  sortedByDateReceived = text {
+    left: 80px,
+    top: 931px,
+    fill: c.color.muted,
+    contents: "SORTED BY DATE RECEIVED",
+    font-size: typography.size.label,
+    font-family: typography.font.mono,
+    font-style: "Regular",
+    line-height: typography.leading.ui,
+    letter-spacing: 0.8333%
+  }
+
+  preview = frame {
+    left: 488px,
+    top: 274px,
+    width: 952px,
+    height: 726px,
+    fill: {
+      linear-gradient: {
+        angle: 180deg,
+        stops: [stop(0%, c.color.wash), stop(100%, c.color.shade)]
+      }
+    },
+    children: [
+      ft20260348Pdf,
+      primary,
+      openOriginal,
+      arrowUpRight,
+      downloadPdf,
+      x,
+      invoice,
+      emailDetails
+    ],
+
+    ft20260348Pdf = text {
+      left: 44px,
+      top: 32px,
+      fill: c.color.ink,
+      contents: "FT-2026-0348.pdf",
+      font-size: typography.size.year,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    primary = text {
+      left: 255px,
+      top: 39px,
+      fill: c.color.muted,
+      contents: "PRIMARY",
+      font-size: typography.size.label,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.8333%
+    }
+
+    openOriginal = text {
+      left: 515px,
+      top: 36px,
+      fill: c.color.ink,
+      contents: "Open original",
+      font-size: typography.size.caption,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    arrowUpRight = asset {
+      left: 616px,
+      top: 37px,
+      width: 16px,
+      height: 16px,
+      fill: c.color.ink,
+      contents: iconArrowUpRightArt,
+      sizing: .stretch
+    }
+
+    downloadPdf = frame : actions.downloadPdf {
+      left: 662px,
+      top: 23px
+    }
+
+    x = asset {
+      left: 855px,
+      top: 34px,
+      width: 21px,
+      height: 21px,
+      fill: c.color.ink,
+      contents: iconXArt,
+      sizing: .stretch
+    }
+
+    invoice = frame : sample.original {
+      left: 165px,
+      top: 100px
+    }
+
+    emailDetails = frame {
+      left: 43px,
+      top: 524px,
+      width: 830px,
+      height: 182px,
+      children: [
+        rule,
+        fatura0348MaterialDeEscritorio,
+        originalSender,
+        faturasPapelariaExample,
+        forwardedBy,
+        claraExampleCom,
+        receivedByMailtobills,
+        item12Dec2026,
+        originalSentDate,
+        item11Dec2026
+      ],
+
+      rule = frame {
+        left: 0px,
+        top: 1px,
+        width: 830px,
+        height: 1px,
+        fill: rgb(65.4902%, 65.4902%, 63.1373%)
+      }
+
+      fatura0348MaterialDeEscritorio = text {
+        left: 0px,
+        top: 19px,
+        fill: c.color.ink,
+        contents: "Fatura 0348 · Material de escritório",
+        font-size: typography.size.action,
+        font-family: typography.font.sans,
+        font-style: "SemiBold",
+        line-height: typography.leading.ui,
+        letter-spacing: -2.2%
+      }
+
+      originalSender = text {
+        left: 0px,
+        top: 62px,
+        fill: c.color.muted,
+        contents: "Original sender",
+        font-size: typography.size.small,
+        font-family: typography.font.sans,
+        font-style: "Regular",
+        line-height: typography.leading.ui,
+        letter-spacing: -2.2%
+      }
+
+      faturasPapelariaExample = text {
+        left: 0px,
+        top: 83px,
+        fill: c.color.ink,
+        contents: "faturas@papelaria.example",
+        font-size: typography.size.body,
+        font-family: typography.font.sans,
+        font-style: "Medium",
+        line-height: typography.leading.ui,
+        letter-spacing: -2.2%
+      }
+
+      forwardedBy = text {
+        left: 460px,
+        top: 62px,
+        fill: c.color.muted,
+        contents: "Forwarded by",
+        font-size: typography.size.small,
+        font-family: typography.font.sans,
+        font-style: "Regular",
+        line-height: typography.leading.ui,
+        letter-spacing: -2.2%
+      }
+
+      claraExampleCom = text {
+        left: 460px,
+        top: 83px,
+        fill: c.color.ink,
+        contents: "clara@example.com",
+        font-size: typography.size.body,
+        font-family: typography.font.sans,
+        font-style: "Medium",
+        line-height: typography.leading.ui,
+        letter-spacing: -2.2%
+      }
+
+      receivedByMailtobills = text {
+        left: 0px,
+        top: 123px,
+        fill: c.color.muted,
+        contents: "Received by MailToBills",
+        font-size: typography.size.small,
+        font-family: typography.font.sans,
+        font-style: "Regular",
+        line-height: typography.leading.ui,
+        letter-spacing: -2.2%
+      }
+
+      item12Dec2026 = text {
+        left: 0px,
+        top: 144px,
+        fill: c.color.ink,
+        contents: "12 Dec 2026",
+        font-size: typography.size.body,
+        font-family: typography.font.sans,
+        font-style: "Medium",
+        line-height: typography.leading.ui,
+        letter-spacing: -2.2%
+      }
+
+      originalSentDate = text {
+        left: 460px,
+        top: 123px,
+        fill: c.color.muted,
+        contents: "Original sent date",
+        font-size: typography.size.small,
+        font-family: typography.font.sans,
+        font-style: "Regular",
+        line-height: typography.leading.ui,
+        letter-spacing: -2.2%
+      }
+
+      item11Dec2026 = text {
+        left: 460px,
+        top: 144px,
+        fill: c.color.ink,
+        contents: "11 Dec 2026",
+        font-size: typography.size.body,
+        font-family: typography.font.sans,
+        font-style: "Medium",
+        line-height: typography.leading.ui,
+        letter-spacing: -2.2%
+      }
+    }
+  }
+}

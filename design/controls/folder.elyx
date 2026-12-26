@@ -1,0 +1,471 @@
+use "resources/fonts/inter-600.woff2"
+use "resources/fonts/ibm-plex-mono-500.woff2"
+
+import "resources/assets/icon-arrow-down.svg" as iconArrowDownArt
+import "resources/assets/paper-active.png" as paperActiveArt
+import "resources/assets/paper.png" as paperArt
+import "resources/assets/tab.svg" as tabArt
+import "tokens/colors.elyx" as c
+import "tokens/layout.elyx" as grid
+import "tokens/typography.elyx" as typography
+
+export empty = frame {
+  left: 0px,
+  top: 0px,
+  width: grid.layout.folder,
+  height: 145px,
+  children: [tab, face, month, count],
+
+  tab = asset {
+    left: 0px,
+    top: 46px,
+    width: grid.layout.folder,
+    height: 80px,
+    fill: c.color.tab,
+    shadow: {
+      drop-shadow: {
+        color: rgb(15.2941%, 11.3725%, 7.0588%, 14.902%),
+        offset: point(0px, 1px),
+        blur-radius: 3px
+      }
+    },
+    contents: tabArt,
+    sizing: .stretch
+  }
+
+  face = asset {
+    left: -4.5px,
+    top: 59.5px,
+    width: 112px,
+    height: 89px,
+    contents: paperArt,
+    sizing: .stretch
+  }
+
+  month = text {
+    left: 12px,
+    top: 80px,
+    fill: c.color.ink,
+    contents: "Jan",
+    font-size: typography.size.month,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.ui,
+    letter-spacing: -4.25%
+  }
+
+  count = text {
+    left: 12px,
+    top: 112px,
+    fill: c.color.ink,
+    contents: "00",
+    font-size: typography.size.small,
+    font-family: typography.font.mono,
+    font-style: "Regular",
+    line-height: typography.leading.ui,
+    letter-spacing: 0.7692%
+  }
+}
+
+export filed = frame {
+  left: 180px,
+  top: 0px,
+  width: grid.layout.folder,
+  height: 145px,
+  children: [
+    tab,
+    edge1,
+    edge2,
+    edge3,
+    edge4,
+    edge5,
+    edge6,
+    edge7,
+    edge8,
+    edge9,
+    edge10,
+    edge11,
+    edge12,
+    face,
+    month,
+    count
+  ],
+
+  tab = asset {
+    left: 0px,
+    top: 26.2px,
+    width: grid.layout.folder,
+    height: 99.8px,
+    fill: c.color.tab,
+    shadow: {
+      drop-shadow: {
+        color: rgb(15.2941%, 11.3725%, 7.0588%, 14.902%),
+        offset: point(0px, 1px),
+        blur-radius: 3px
+      }
+    },
+    contents: tabArt,
+    sizing: .stretch
+  }
+
+  edge1 = frame {
+    left: 3px,
+    top: 42.2px,
+    width: 96px,
+    height: 23px,
+    fill: c.color.paper,
+    border: {color: c.color.edge, width: 0.6px},
+    corner-radius: 2px
+  }
+
+  edge2 = frame {
+    left: 4px,
+    top: 43.85px,
+    width: 96px,
+    height: 23px,
+    fill: c.color.paper,
+    border: {color: c.color.edge, width: 0.6px},
+    corner-radius: 2px
+  }
+
+  edge3 = frame {
+    left: 3px,
+    top: 45.5px,
+    width: 96px,
+    height: 23px,
+    fill: c.color.paper,
+    border: {color: c.color.edge, width: 0.6px},
+    corner-radius: 2px
+  }
+
+  edge4 = frame {
+    left: 4px,
+    top: 47.15px,
+    width: 96px,
+    height: 23px,
+    fill: c.color.paper,
+    border: {color: c.color.edge, width: 0.6px},
+    corner-radius: 2px
+  }
+
+  edge5 = frame {
+    left: 3px,
+    top: 48.8px,
+    width: 96px,
+    height: 23px,
+    fill: c.color.paper,
+    border: {color: c.color.edge, width: 0.6px},
+    corner-radius: 2px
+  }
+
+  edge6 = frame {
+    left: 4px,
+    top: 50.45px,
+    width: 96px,
+    height: 23px,
+    fill: c.color.paper,
+    border: {color: c.color.edge, width: 0.6px},
+    corner-radius: 2px
+  }
+
+  edge7 = frame {
+    left: 3px,
+    top: 52.1px,
+    width: 96px,
+    height: 23px,
+    fill: c.color.paper,
+    border: {color: c.color.edge, width: 0.6px},
+    corner-radius: 2px
+  }
+
+  edge8 = frame {
+    left: 4px,
+    top: 53.75px,
+    width: 96px,
+    height: 23px,
+    fill: c.color.paper,
+    border: {color: c.color.edge, width: 0.6px},
+    corner-radius: 2px
+  }
+
+  edge9 = frame {
+    left: 3px,
+    top: 55.4px,
+    width: 96px,
+    height: 23px,
+    fill: c.color.paper,
+    border: {color: c.color.edge, width: 0.6px},
+    corner-radius: 2px
+  }
+
+  edge10 = frame {
+    left: 4px,
+    top: 57.05px,
+    width: 96px,
+    height: 23px,
+    fill: c.color.paper,
+    border: {color: c.color.edge, width: 0.6px},
+    corner-radius: 2px
+  }
+
+  edge11 = frame {
+    left: 3px,
+    top: 58.7px,
+    width: 96px,
+    height: 23px,
+    fill: c.color.paper,
+    border: {color: c.color.edge, width: 0.6px},
+    corner-radius: 2px
+  }
+
+  edge12 = frame {
+    left: 4px,
+    top: 60.35px,
+    width: 96px,
+    height: 23px,
+    fill: c.color.paper,
+    border: {color: c.color.edge, width: 0.6px},
+    corner-radius: 2px
+  }
+
+  face = asset {
+    left: -4.5px,
+    top: 59.5px,
+    width: 112px,
+    height: 89px,
+    contents: paperArt,
+    sizing: .stretch
+  }
+
+  month = text {
+    left: 12px,
+    top: 80px,
+    fill: c.color.ink,
+    contents: "Jun",
+    font-size: typography.size.month,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.ui,
+    letter-spacing: -4.25%
+  }
+
+  count = text {
+    left: 12px,
+    top: 112px,
+    fill: c.color.ink,
+    contents: "12",
+    font-size: typography.size.small,
+    font-family: typography.font.mono,
+    font-style: "Regular",
+    line-height: typography.leading.ui,
+    letter-spacing: 0.7692%
+  }
+}
+
+export current = frame {
+  left: 360px,
+  top: 0px,
+  width: grid.layout.folder,
+  height: 145px,
+  children: [
+    tab,
+    edge1,
+    edge2,
+    edge3,
+    edge4,
+    edge5,
+    edge6,
+    face,
+    month,
+    count,
+    indicator
+  ],
+
+  tab = asset {
+    left: 0px,
+    top: 19.1px,
+    width: grid.layout.folder,
+    height: 89.9px,
+    fill: c.color.activeTab,
+    shadow: {
+      drop-shadow: {
+        color: rgb(15.2941%, 11.3725%, 7.0588%, 14.902%),
+        offset: point(0px, 1px),
+        blur-radius: 3px
+      }
+    },
+    contents: tabArt,
+    sizing: .stretch
+  }
+
+  edge1 = frame {
+    left: 3px,
+    top: 35.1px,
+    width: 96px,
+    height: 23px,
+    fill: c.color.paper,
+    border: {color: c.color.edge, width: 0.6px},
+    corner-radius: 2px
+  }
+
+  edge2 = frame {
+    left: 4px,
+    top: 36.75px,
+    width: 96px,
+    height: 23px,
+    fill: c.color.paper,
+    border: {color: c.color.edge, width: 0.6px},
+    corner-radius: 2px
+  }
+
+  edge3 = frame {
+    left: 3px,
+    top: 38.4px,
+    width: 96px,
+    height: 23px,
+    fill: c.color.paper,
+    border: {color: c.color.edge, width: 0.6px},
+    corner-radius: 2px
+  }
+
+  edge4 = frame {
+    left: 4px,
+    top: 40.05px,
+    width: 96px,
+    height: 23px,
+    fill: c.color.paper,
+    border: {color: c.color.edge, width: 0.6px},
+    corner-radius: 2px
+  }
+
+  edge5 = frame {
+    left: 3px,
+    top: 41.7px,
+    width: 96px,
+    height: 23px,
+    fill: c.color.paper,
+    border: {color: c.color.edge, width: 0.6px},
+    corner-radius: 2px
+  }
+
+  edge6 = frame {
+    left: 4px,
+    top: 43.35px,
+    width: 96px,
+    height: 23px,
+    fill: c.color.paper,
+    border: {color: c.color.edge, width: 0.6px},
+    corner-radius: 2px
+  }
+
+  face = asset {
+    left: -4.5px,
+    top: 42.5px,
+    width: 112px,
+    height: 106px,
+    contents: paperActiveArt,
+    sizing: .stretch
+  }
+
+  month = text {
+    left: 12px,
+    top: 63px,
+    fill: c.color.ink,
+    contents: "Dec",
+    font-size: typography.size.month,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.ui,
+    letter-spacing: -4.25%
+  }
+
+  count = text {
+    left: 12px,
+    top: 95px,
+    fill: c.color.ink,
+    contents: "06",
+    font-size: typography.size.small,
+    font-family: typography.font.mono,
+    font-style: "Regular",
+    line-height: typography.leading.ui,
+    letter-spacing: 0.7692%
+  }
+
+  indicator = asset {
+    left: 73px,
+    top: 94px,
+    width: 16px,
+    height: 16px,
+    fill: c.color.ink,
+    contents: iconArrowDownArt,
+    sizing: .stretch
+  }
+}
+
+export first = frame {
+  left: 540px,
+  top: 0px,
+  width: grid.layout.folder,
+  height: 145px,
+  children: [tab, face, month, count, indicator],
+
+  tab = asset {
+    left: 0px,
+    top: 29px,
+    width: grid.layout.folder,
+    height: 80px,
+    fill: c.color.activeTab,
+    shadow: {
+      drop-shadow: {
+        color: rgb(15.2941%, 11.3725%, 7.0588%, 14.902%),
+        offset: point(0px, 1px),
+        blur-radius: 3px
+      }
+    },
+    contents: tabArt,
+    sizing: .stretch
+  }
+
+  face = asset {
+    left: -4.5px,
+    top: 42.5px,
+    width: 112px,
+    height: 106px,
+    contents: paperActiveArt,
+    sizing: .stretch
+  }
+
+  month = text {
+    left: 12px,
+    top: 63px,
+    fill: c.color.ink,
+    contents: "Dec",
+    font-size: typography.size.month,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.ui,
+    letter-spacing: -4.25%
+  }
+
+  count = text {
+    left: 12px,
+    top: 95px,
+    fill: c.color.ink,
+    contents: "00",
+    font-size: typography.size.small,
+    font-family: typography.font.mono,
+    font-style: "Regular",
+    line-height: typography.leading.ui,
+    letter-spacing: 0.7692%
+  }
+
+  indicator = asset {
+    left: 73px,
+    top: 94px,
+    width: 16px,
+    height: 16px,
+    fill: c.color.ink,
+    contents: iconArrowDownArt,
+    sizing: .stretch
+  }
+}

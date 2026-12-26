@@ -1,0 +1,29 @@
+use "resources/fonts/inter-700.woff2"
+
+import "resources/assets/postmark.svg" as postmarkArt
+import "tokens/colors.elyx" as c
+import "tokens/typography.elyx" as typography
+
+export logo = frame {
+  left: 0px,
+  top: 0px,
+  layout: {stack: {align-items: .center, item-gap: 7px}},
+  children: [postmark, wordmark],
+
+  postmark = asset {
+    width: 24px,
+    height: 24px,
+    contents: postmarkArt,
+    sizing: .stretch
+  }
+
+  wordmark = text {
+    fill: c.color.ink,
+    contents: "MailToBills",
+    font-size: typography.size.brand,
+    font-family: typography.font.sans,
+    font-style: "Bold",
+    line-height: typography.leading.copy,
+    letter-spacing: -5.8696%
+  }
+}

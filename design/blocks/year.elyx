@@ -1,0 +1,821 @@
+use "resources/fonts/inter-600.woff2"
+use "resources/fonts/ibm-plex-mono-500.woff2"
+
+import "controls/folder.elyx" as folder
+import "tokens/colors.elyx" as c
+import "tokens/layout.elyx" as grid
+import "tokens/typography.elyx" as typography
+import "resources/assets/icon-chevron-left.svg" as iconChevronLeftArt
+import "resources/assets/icon-chevron-right.svg" as iconChevronRightArt
+
+export year = frame {
+  meta: {code: "src/web/app.ts#yearRail"},
+  left: 0px,
+  top: 0px,
+  width: grid.layout.desktop,
+  height: grid.layout.rail,
+  fill: {
+    linear-gradient: {
+      angle: 180deg,
+      stops: [stop(0%, c.color.wash), stop(100%, c.color.shade)]
+    }
+  },
+  children: [
+    chevronLeft,
+    item2026,
+    chevronRight,
+    item70Documents2026,
+    jan,
+    feb,
+    mar,
+    apr,
+    may,
+    jun,
+    jul,
+    aug,
+    sep,
+    oct,
+    nov,
+    dec,
+    rule
+  ],
+
+  chevronLeft = asset {
+    left: 77px,
+    top: 25px,
+    width: 18px,
+    height: 18px,
+    fill: c.color.ink,
+    contents: iconChevronLeftArt,
+    sizing: .stretch
+  }
+
+  item2026 = text {
+    left: 112px,
+    top: 19px,
+    fill: c.color.ink,
+    contents: "2026",
+    font-size: typography.size.year,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  chevronRight = asset {
+    left: 181px,
+    top: 25px,
+    width: 18px,
+    height: 18px,
+    fill: c.color.ink,
+    contents: iconChevronRightArt,
+    sizing: .stretch
+  }
+
+  item70Documents2026 = text {
+    left: 1010px,
+    top: 27px,
+    width: 350px,
+    fill: c.color.muted,
+    contents: "70 DOCUMENTS   /   2026",
+    font-size: typography.size.label,
+    font-family: typography.font.mono,
+    font-style: "Regular",
+    line-height: typography.leading.ui,
+    letter-spacing: 0.8333%,
+    align: .right
+  }
+
+  jan = frame : folder.filed {
+    left: 80px,
+    top: 52px,
+
+    tab {
+      top: 39.4px,
+      height: 86.6px
+    }
+
+    edge1 {
+      display: .none
+    }
+
+    edge2 {
+      display: .none
+    }
+
+    edge3 {
+      display: .none
+    }
+
+    edge4 {
+      display: .none
+    }
+
+    edge5 {
+      display: .none
+    }
+
+    edge6 {
+      display: .none
+    }
+
+    edge7 {
+      display: .none
+    }
+
+    edge8 {
+      display: .none
+    }
+
+    month {
+      contents: "Jan"
+    }
+
+    count {
+      contents: "04"
+    }
+  }
+
+  feb = frame : folder.filed {
+    left: 187px,
+    top: 52px,
+
+    tab {
+      top: 34.45px,
+      height: 91.55px
+    }
+
+    edge1 {
+      display: .none
+    }
+
+    edge2 {
+      display: .none
+    }
+
+    edge3 {
+      display: .none
+    }
+
+    edge4 {
+      display: .none
+    }
+
+    edge5 {
+      display: .none
+    }
+
+    month {
+      contents: "Feb"
+    }
+
+    count {
+      contents: "07"
+    }
+  }
+
+  mar = frame : folder.filed {
+    left: 294px,
+    top: 52px,
+
+    tab {
+      top: 37.75px,
+      height: 88.25px
+    }
+
+    edge1 {
+      display: .none
+    }
+
+    edge2 {
+      display: .none
+    }
+
+    edge3 {
+      display: .none
+    }
+
+    edge4 {
+      display: .none
+    }
+
+    edge5 {
+      display: .none
+    }
+
+    edge6 {
+      display: .none
+    }
+
+    edge7 {
+      display: .none
+    }
+
+    month {
+      contents: "Mar"
+    }
+
+    count {
+      contents: "05"
+    }
+  }
+
+  apr = frame : folder.filed {
+    left: 401px,
+    top: 52px,
+
+    tab {
+      top: 32.8px,
+      height: 93.2px
+    }
+
+    edge1 {
+      display: .none
+    }
+
+    edge2 {
+      display: .none
+    }
+
+    edge3 {
+      display: .none
+    }
+
+    edge4 {
+      display: .none
+    }
+
+    month {
+      contents: "Apr"
+    }
+
+    count {
+      contents: "08"
+    }
+  }
+
+  may = frame : folder.filed {
+    left: 508px,
+    top: 52px,
+
+    tab {
+      top: 42.7px,
+      height: 83.3px
+    }
+
+    edge1 {
+      display: .none
+    }
+
+    edge2 {
+      display: .none
+    }
+
+    edge3 {
+      display: .none
+    }
+
+    edge4 {
+      display: .none
+    }
+
+    edge5 {
+      display: .none
+    }
+
+    edge6 {
+      display: .none
+    }
+
+    edge7 {
+      display: .none
+    }
+
+    edge8 {
+      display: .none
+    }
+
+    edge9 {
+      display: .none
+    }
+
+    edge10 {
+      display: .none
+    }
+
+    month {
+      contents: "May"
+    }
+
+    count {
+      contents: "02"
+    }
+  }
+
+  jun = frame : folder.filed {
+    left: 615px,
+    top: 52px,
+
+    tab {
+      top: 26.2px,
+      height: 99.8px
+    }
+
+    month {
+      contents: "Jun"
+    }
+
+    count {
+      contents: "12"
+    }
+  }
+
+  jul = frame : folder.filed {
+    left: 722px,
+    top: 52px,
+
+    tab {
+      top: 41.05px,
+      height: 84.95px
+    }
+
+    edge1 {
+      display: .none
+    }
+
+    edge2 {
+      display: .none
+    }
+
+    edge3 {
+      display: .none
+    }
+
+    edge4 {
+      display: .none
+    }
+
+    edge5 {
+      display: .none
+    }
+
+    edge6 {
+      display: .none
+    }
+
+    edge7 {
+      display: .none
+    }
+
+    edge8 {
+      display: .none
+    }
+
+    edge9 {
+      display: .none
+    }
+
+    month {
+      contents: "Jul"
+    }
+
+    count {
+      contents: "03"
+    }
+  }
+
+  aug = frame : folder.filed {
+    left: 829px,
+    top: 52px,
+
+    tab {
+      top: 44.35px,
+      height: 81.65px
+    }
+
+    edge1 {
+      display: .none
+    }
+
+    edge2 {
+      display: .none
+    }
+
+    edge3 {
+      display: .none
+    }
+
+    edge4 {
+      display: .none
+    }
+
+    edge5 {
+      display: .none
+    }
+
+    edge6 {
+      display: .none
+    }
+
+    edge7 {
+      display: .none
+    }
+
+    edge8 {
+      display: .none
+    }
+
+    edge9 {
+      display: .none
+    }
+
+    edge10 {
+      display: .none
+    }
+
+    edge11 {
+      display: .none
+    }
+
+    month {
+      contents: "Aug"
+    }
+
+    count {
+      contents: "01"
+    }
+  }
+
+  sep = frame : folder.filed {
+    left: 936px,
+    top: 52px,
+
+    tab {
+      top: 34.45px,
+      height: 91.55px
+    }
+
+    edge1 {
+      display: .none
+    }
+
+    edge2 {
+      display: .none
+    }
+
+    edge3 {
+      display: .none
+    }
+
+    edge4 {
+      display: .none
+    }
+
+    edge5 {
+      display: .none
+    }
+
+    month {
+      contents: "Sep"
+    }
+
+    count {
+      contents: "07"
+    }
+  }
+
+  oct = frame : folder.filed {
+    left: 1043px,
+    top: 52px,
+
+    tab {
+      top: 36.1px,
+      height: 89.9px
+    }
+
+    edge1 {
+      display: .none
+    }
+
+    edge2 {
+      display: .none
+    }
+
+    edge3 {
+      display: .none
+    }
+
+    edge4 {
+      display: .none
+    }
+
+    edge5 {
+      display: .none
+    }
+
+    edge6 {
+      display: .none
+    }
+
+    month {
+      contents: "Oct"
+    }
+
+    count {
+      contents: "06"
+    }
+  }
+
+  nov = frame : folder.filed {
+    left: 1150px,
+    top: 52px,
+
+    tab {
+      top: 31.15px,
+      height: 94.85px
+    }
+
+    edge1 {
+      display: .none
+    }
+
+    edge2 {
+      display: .none
+    }
+
+    edge3 {
+      display: .none
+    }
+
+    month {
+      contents: "Nov"
+    }
+
+    count {
+      contents: "09"
+    }
+  }
+
+  dec = frame : folder.current {
+    left: 1257px,
+    top: 52px,
+
+    month {
+      contents: "Dec"
+    }
+
+    count {
+      contents: "06"
+    }
+  }
+
+  rule = frame {
+    left: 0px,
+    top: 194px,
+    width: grid.layout.desktop,
+    height: 4px,
+    fill: c.color.accent
+  }
+}
+
+export firstYear = frame {
+  left: 0px,
+  top: 300px,
+  width: grid.layout.desktop,
+  height: grid.layout.rail,
+  fill: {
+    linear-gradient: {
+      angle: 180deg,
+      stops: [stop(0%, c.color.wash), stop(100%, c.color.shade)]
+    }
+  },
+  children: [
+    chevronLeft,
+    item2026,
+    chevronRight,
+    item0Documents2026,
+    jan,
+    feb,
+    mar,
+    apr,
+    may,
+    jun,
+    jul,
+    aug,
+    sep,
+    oct,
+    nov,
+    dec,
+    rule
+  ],
+
+  chevronLeft = asset {
+    left: 77px,
+    top: 25px,
+    width: 18px,
+    height: 18px,
+    fill: c.color.ink,
+    contents: iconChevronLeftArt,
+    sizing: .stretch
+  }
+
+  item2026 = text {
+    left: 112px,
+    top: 19px,
+    fill: c.color.ink,
+    contents: "2026",
+    font-size: typography.size.year,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  chevronRight = asset {
+    left: 181px,
+    top: 25px,
+    width: 18px,
+    height: 18px,
+    fill: c.color.ink,
+    contents: iconChevronRightArt,
+    sizing: .stretch
+  }
+
+  item0Documents2026 = text {
+    left: 1010px,
+    top: 27px,
+    width: 350px,
+    fill: c.color.muted,
+    contents: "0 DOCUMENTS   /   2026",
+    font-size: typography.size.label,
+    font-family: typography.font.mono,
+    font-style: "Regular",
+    line-height: typography.leading.ui,
+    letter-spacing: 0.8333%,
+    align: .right
+  }
+
+  jan = frame : folder.empty {
+    left: 80px,
+    top: 52px,
+
+    month {
+      contents: "Jan"
+    }
+
+    count {
+      contents: "00"
+    }
+  }
+
+  feb = frame : folder.empty {
+    left: 187px,
+    top: 52px,
+
+    month {
+      contents: "Feb"
+    }
+
+    count {
+      contents: "00"
+    }
+  }
+
+  mar = frame : folder.empty {
+    left: 294px,
+    top: 52px,
+
+    month {
+      contents: "Mar"
+    }
+
+    count {
+      contents: "00"
+    }
+  }
+
+  apr = frame : folder.empty {
+    left: 401px,
+    top: 52px,
+
+    month {
+      contents: "Apr"
+    }
+
+    count {
+      contents: "00"
+    }
+  }
+
+  may = frame : folder.empty {
+    left: 508px,
+    top: 52px,
+
+    month {
+      contents: "May"
+    }
+
+    count {
+      contents: "00"
+    }
+  }
+
+  jun = frame : folder.empty {
+    left: 615px,
+    top: 52px,
+
+    month {
+      contents: "Jun"
+    }
+
+    count {
+      contents: "00"
+    }
+  }
+
+  jul = frame : folder.empty {
+    left: 722px,
+    top: 52px,
+
+    month {
+      contents: "Jul"
+    }
+
+    count {
+      contents: "00"
+    }
+  }
+
+  aug = frame : folder.empty {
+    left: 829px,
+    top: 52px,
+
+    month {
+      contents: "Aug"
+    }
+
+    count {
+      contents: "00"
+    }
+  }
+
+  sep = frame : folder.empty {
+    left: 936px,
+    top: 52px,
+
+    month {
+      contents: "Sep"
+    }
+
+    count {
+      contents: "00"
+    }
+  }
+
+  oct = frame : folder.empty {
+    left: 1043px,
+    top: 52px,
+
+    month {
+      contents: "Oct"
+    }
+
+    count {
+      contents: "00"
+    }
+  }
+
+  nov = frame : folder.empty {
+    left: 1150px,
+    top: 52px,
+
+    month {
+      contents: "Nov"
+    }
+
+    count {
+      contents: "00"
+    }
+  }
+
+  dec = frame : folder.first {
+    left: 1257px,
+    top: 52px,
+
+    month {
+      contents: "Dec"
+    }
+
+    count {
+      contents: "00"
+    }
+  }
+
+  rule = frame {
+    left: 0px,
+    top: 194px,
+    width: grid.layout.desktop,
+    height: 4px,
+    fill: c.color.accent
+  }
+}

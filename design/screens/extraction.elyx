@@ -1,0 +1,131 @@
+import "screens/collection.elyx" as month
+import "tokens/colors.elyx" as c
+
+export desktop = frame : month.desktop {
+  doc: "Proposta para testar a leitura. Um PDF com várias faturas mostra a contagem. Um valor desconhecido fica em branco. A data continua a ser a da receção.",
+  meta: {code: "src/web/app.ts#register"},
+  left: 0px,
+  top: 0px,
+
+  register {
+    entry1 {
+      pdfs {
+        fill[0].color: c.color.muted,
+        left: 1040px,
+        width: 172px,
+        contents: "—",
+        align: .right
+      }
+
+      sender {
+        fill[0].color: c.color.muted,
+        contents: "Original only"
+      }
+
+      subject {
+        contents: "No fields extracted"
+      }
+    }
+
+    entry5 {
+      pdfs {
+        fill[0].color: c.color.muted,
+        left: 1040px,
+        width: 172px,
+        contents: "See breakdown",
+        align: .right
+      }
+
+      subject {
+        contents: "linha-dez-2026.pdf   ·   2 attachments"
+      }
+
+      filename {
+        contents: "3 invoices"
+      }
+    }
+
+    entry2 {
+      pdfs {
+        left: 1040px,
+        width: 172px,
+        contents: "19.00 USD",
+        align: .right
+      }
+
+      subject {
+        contents: "01 Dec 2026   ·   cloudbase-2026-12.pdf"
+      }
+
+      filename {
+        contents: "Invoice 2026-12"
+      }
+    }
+
+    entry3 {
+      pdfs {
+        left: 1040px,
+        width: 172px,
+        contents: "28,95 €",
+        align: .right
+      }
+
+      subject {
+        contents: "08 Dec 2026   ·   recibo-245.pdf"
+      }
+
+      filename {
+        contents: "Receipt 245"
+      }
+    }
+
+    entry4 {
+      pdfs {
+        left: 1040px,
+        width: 172px,
+        contents: "150,00 €",
+        align: .right
+      }
+
+      subject {
+        contents: "09 Dec 2026   ·   invoice-7421.pdf"
+      }
+
+      filename {
+        contents: "Invoice 7421"
+      }
+    }
+
+    entry6 {
+      pdfs {
+        left: 1040px,
+        width: 172px,
+        contents: "42,00 €",
+        align: .right
+      }
+
+      subject {
+        contents: "11 Dec 2026   ·   FT-2026-0348.pdf"
+      }
+
+      filename {
+        contents: "FT 2026/0348"
+      }
+    }
+
+    pdfs {
+      left: 1040px,
+      width: 172px,
+      contents: "TOTAL",
+      align: .right
+    }
+
+    document {
+      contents: "DOCUMENT / ISSUED"
+    }
+
+    sender {
+      contents: "SUPPLIER"
+    }
+  }
+}

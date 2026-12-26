@@ -1,0 +1,1498 @@
+use "resources/fonts/inter-400.woff2"
+use "resources/fonts/inter-500.woff2"
+use "resources/fonts/inter-600.woff2"
+use "resources/fonts/inter-700.woff2"
+use "resources/fonts/ibm-plex-mono-500.woff2"
+
+import "controls/actions.elyx" as actions
+import "tokens/colors.elyx" as c
+import "tokens/layout.elyx" as grid
+import "tokens/typography.elyx" as typography
+import "controls/brand.elyx" as brand
+import "resources/assets/dossier.png" as dossierArt
+import "resources/assets/handover.png" as handoverArt
+import "resources/assets/icon-arrow-down.svg" as iconArrowDownArt
+import "resources/assets/icon-check.svg" as iconCheckArt
+import "resources/assets/icon-chevron-down.svg" as iconChevronDownArt
+import "resources/assets/icon-minus.svg" as iconMinusArt
+import "resources/assets/icon-plus.svg" as iconPlusArt
+import "resources/assets/invoice.png" as invoiceArt
+
+export desktop = frame {
+  left: 0px,
+  top: 0px,
+  width: grid.layout.desktop,
+  height: 3948px,
+  layout: {stack: {direction: .column}},
+  fill: c.color.canvas,
+  overflow: .clip,
+  children: [hero, steps, handover, plans, questions, callToAction, footer],
+
+  hero = frame {
+    width: grid.layout.desktop,
+    height: 855px,
+    fill: c.color.canvas,
+    children: [
+      dossier,
+      siteNav,
+      indexSquare,
+      monthlyInvoiceOrganiser,
+      aWholeMonthOfInvoices,
+      forwardYourExpenseEmailsAs,
+      start,
+      seeTheExport,
+      arrowDown,
+      freeForeverOnTheManual
+    ],
+
+    dossier = frame {
+      left: 632px,
+      top: 72px,
+      width: 808px,
+      height: 760px,
+      fill: {image: {ref: dossierArt}}
+    }
+
+    siteNav = frame {
+      left: 0px,
+      top: 0px,
+      width: grid.layout.desktop,
+      height: 94px,
+      children: [
+        mailtobills,
+        howItWorks,
+        theExport,
+        pricing,
+        faq,
+        en,
+        chevronDown,
+        signIn,
+        signUp,
+        rule
+      ],
+
+      mailtobills = frame : brand.logo {
+        left: 80px,
+        top: 29px
+      }
+
+      howItWorks = text {
+        left: 453px,
+        top: 37px,
+        fill: c.color.ink,
+        contents: "How it works",
+        font-size: typography.size.body,
+        font-family: typography.font.sans,
+        font-style: "Medium",
+        line-height: typography.leading.ui,
+        letter-spacing: -2.2%
+      }
+
+      theExport = text {
+        left: 596px,
+        top: 37px,
+        fill: c.color.ink,
+        contents: "The export",
+        font-size: typography.size.body,
+        font-family: typography.font.sans,
+        font-style: "Medium",
+        line-height: typography.leading.ui,
+        letter-spacing: -2.2%
+      }
+
+      pricing = text {
+        left: 724px,
+        top: 37px,
+        fill: c.color.ink,
+        contents: "Pricing",
+        font-size: typography.size.body,
+        font-family: typography.font.sans,
+        font-style: "Medium",
+        line-height: typography.leading.ui,
+        letter-spacing: -2.2%
+      }
+
+      faq = text {
+        left: 819px,
+        top: 37px,
+        fill: c.color.ink,
+        contents: "FAQ",
+        font-size: typography.size.body,
+        font-family: typography.font.sans,
+        font-style: "Medium",
+        line-height: typography.leading.ui,
+        letter-spacing: -2.2%
+      }
+
+      en = text {
+        left: 1027px,
+        top: 38px,
+        fill: c.color.ink,
+        contents: "EN",
+        font-size: typography.size.caption,
+        font-family: typography.font.sans,
+        font-style: "SemiBold",
+        line-height: typography.leading.ui,
+        letter-spacing: -2.2%
+      }
+
+      chevronDown = asset {
+        left: 1053px,
+        top: 39px,
+        width: 16px,
+        height: 16px,
+        fill: c.color.ink,
+        contents: iconChevronDownArt,
+        sizing: .stretch
+      }
+
+      signIn = text {
+        left: 1122px,
+        top: 37px,
+        fill: c.color.ink,
+        contents: "Sign in",
+        font-size: typography.size.body,
+        font-family: typography.font.sans,
+        font-style: "Medium",
+        line-height: typography.leading.ui,
+        letter-spacing: -2.2%
+      }
+
+      signUp = frame : actions.signUp {
+        left: 1212px,
+        top: 25px
+      }
+
+      rule = frame {
+        left: 80px,
+        top: 93px,
+        width: grid.layout.content,
+        height: 1px,
+        fill: c.color.rule
+      }
+    }
+
+    indexSquare = frame {
+      left: 80px,
+      top: 188px,
+      width: 10px,
+      height: 10px,
+      fill: c.color.accent
+    }
+
+    monthlyInvoiceOrganiser = text {
+      left: 101px,
+      top: 185px,
+      fill: c.color.ink,
+      contents: "MONTHLY INVOICE ORGANISER",
+      font-size: typography.size.small,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.7692%
+    }
+
+    aWholeMonthOfInvoices = text {
+      left: 75px,
+      top: 233px,
+      fill: c.color.ink,
+      contents: "A whole month\nof invoices.\nIn one tidy folder.",
+      font-size: typography.size.hero,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: typography.leading.heading,
+      letter-spacing: -4.939%
+    }
+
+    forwardYourExpenseEmailsAs = text {
+      left: 80px,
+      top: 534px,
+      fill: c.color.ink,
+      contents: "Forward your expense emails as they arrive. At month end,\nyour accountant gets one ZIP with the PDFs and a CSV index.",
+      font-size: typography.size.lead,
+      font-family: typography.font.sans,
+      font-style: "Regular",
+      line-height: typography.leading.copy,
+      letter-spacing: -2.2%
+    }
+
+    start = frame : actions.start {
+      left: 80px,
+      top: 634px
+    }
+
+    seeTheExport = text {
+      left: 356px,
+      top: 652px,
+      fill: c.color.ink,
+      contents: "See the export",
+      font-size: typography.size.row,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    arrowDown = asset {
+      left: 478px,
+      top: 653px,
+      width: 18px,
+      height: 18px,
+      fill: c.color.ink,
+      contents: iconArrowDownArt,
+      sizing: .stretch
+    }
+
+    freeForeverOnTheManual = text {
+      left: 80px,
+      top: 719px,
+      fill: c.color.muted,
+      contents: "Unlimited documents. No credit card required.",
+      font-size: typography.size.small,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.7692%
+    }
+  }
+
+  steps = frame {
+    width: grid.layout.desktop,
+    height: 718px,
+    fill: c.color.subtle,
+    children: [
+      indexSquare,
+      item01HowItWorks,
+      forwardOnceFiledForThe,
+      rule,
+      item01,
+      forwardAnEmail,
+      sendAnInvoiceOrReceipt,
+      rule2,
+      item02,
+      findItByMonth,
+      eachAcceptedEmailBecomesOne,
+      rule3,
+      item03,
+      passItOn,
+      downloadTheMonthSZip,
+      invoice
+    ],
+
+    indexSquare = frame {
+      left: 760px,
+      top: 81px,
+      width: 10px,
+      height: 10px,
+      fill: c.color.accent
+    }
+
+    item01HowItWorks = text {
+      left: 781px,
+      top: 78px,
+      fill: c.color.ink,
+      contents: "01   /   HOW IT WORKS",
+      font-size: typography.size.small,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.7692%
+    }
+
+    forwardOnceFiledForThe = text {
+      left: 757px,
+      top: 132px,
+      fill: c.color.ink,
+      contents: "Forward once.\nFiled for the month.",
+      font-size: typography.size.feature,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: typography.leading.heading,
+      letter-spacing: -5.9%
+    }
+
+    rule = frame {
+      left: 760px,
+      top: 304px,
+      width: 599px,
+      height: 1px,
+      fill: rgb(74.1176%, 74.1176%, 71.3726%)
+    }
+
+    item01 = text {
+      left: 760px,
+      top: 328px,
+      fill: c.color.muted,
+      contents: "01",
+      font-size: typography.size.caption,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.7143%
+    }
+
+    forwardAnEmail = text {
+      left: 816px,
+      top: 322px,
+      fill: c.color.ink,
+      contents: "Forward an email",
+      font-size: typography.size.month,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    sendAnInvoiceOrReceipt = text {
+      left: 816px,
+      top: 357px,
+      fill: c.color.muted,
+      contents: "Send an invoice or receipt with a PDF attached to your\nprivate collection address.",
+      font-size: typography.size.row,
+      font-family: typography.font.sans,
+      font-style: "Regular",
+      line-height: typography.leading.copy,
+      letter-spacing: -2.2%
+    }
+
+    rule2 = frame {
+      left: 760px,
+      top: 425px,
+      width: 599px,
+      height: 1px,
+      fill: rgb(74.1176%, 74.1176%, 71.3726%)
+    }
+
+    item02 = text {
+      left: 760px,
+      top: 449px,
+      fill: c.color.muted,
+      contents: "02",
+      font-size: typography.size.caption,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.7143%
+    }
+
+    findItByMonth = text {
+      left: 816px,
+      top: 443px,
+      fill: c.color.ink,
+      contents: "Find it by month",
+      font-size: typography.size.month,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    eachAcceptedEmailBecomesOne = text {
+      left: 816px,
+      top: 478px,
+      fill: c.color.muted,
+      contents: "Each accepted email becomes one document, filed by\nthe date it reaches MailToBills.",
+      font-size: typography.size.row,
+      font-family: typography.font.sans,
+      font-style: "Regular",
+      line-height: typography.leading.copy,
+      letter-spacing: -2.2%
+    }
+
+    rule3 = frame {
+      left: 760px,
+      top: 546px,
+      width: 599px,
+      height: 1px,
+      fill: rgb(74.1176%, 74.1176%, 71.3726%)
+    }
+
+    item03 = text {
+      left: 760px,
+      top: 570px,
+      fill: c.color.muted,
+      contents: "03",
+      font-size: typography.size.caption,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.7143%
+    }
+
+    passItOn = text {
+      left: 816px,
+      top: 564px,
+      fill: c.color.ink,
+      contents: "Pass it on",
+      font-size: typography.size.month,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    downloadTheMonthSZip = text {
+      left: 816px,
+      top: 599px,
+      fill: c.color.muted,
+      contents: "Download the month’s ZIP, or have it sent straight to\nyour accountant with Pro.",
+      font-size: typography.size.row,
+      font-family: typography.font.sans,
+      font-style: "Regular",
+      line-height: typography.leading.copy,
+      letter-spacing: -2.2%
+    }
+
+    invoice = frame {
+      left: 0px,
+      top: 0px,
+      width: 682px,
+      height: 718px,
+      fill: {image: {ref: invoiceArt}}
+    }
+  }
+
+  handover = frame {
+    width: grid.layout.desktop,
+    height: 676px,
+    fill: c.color.panel,
+    children: [
+      zip,
+      indexSquare,
+      item02TheExport,
+      sixDocumentsOneHandover,
+      yourAccountantGetsTheOriginal,
+      rule,
+      item202612Zip,
+      dec2026,
+      rule2,
+      primaryPdfFiles,
+      item06,
+      rule3,
+      manifestCsv,
+      item01,
+      theCsvListsEachSender
+    ],
+
+    zip = frame {
+      left: 659px,
+      top: 0px,
+      width: 781px,
+      height: 676px,
+      fill: {image: {ref: handoverArt}}
+    }
+
+    indexSquare = frame {
+      left: 80px,
+      top: 79px,
+      width: 10px,
+      height: 10px,
+      fill: c.color.accent
+    }
+
+    item02TheExport = text {
+      left: 101px,
+      top: 76px,
+      fill: c.color.canvas,
+      contents: "02   /   THE EXPORT",
+      font-size: typography.size.small,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.7692%
+    }
+
+    sixDocumentsOneHandover = text {
+      left: 76px,
+      top: 135px,
+      fill: c.color.canvas,
+      contents: "Six documents.\nOne handover.",
+      font-size: typography.size.handover,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: typography.leading.heading,
+      letter-spacing: -5.9%
+    }
+
+    yourAccountantGetsTheOriginal = text {
+      left: 80px,
+      top: 304px,
+      fill: rgb(83.9216%, 83.9216%, 81.5686%),
+      contents: "Your accountant gets the original PDFs and a list of\nwhat’s inside. No account or extra software needed.",
+      font-size: typography.size.lead,
+      font-family: typography.font.sans,
+      font-style: "Regular",
+      line-height: typography.leading.copy,
+      letter-spacing: -2.2%
+    }
+
+    rule = frame {
+      left: 80px,
+      top: 412px,
+      width: 486px,
+      height: 1px,
+      fill: rgb(32.1569%, 32.1569%, 29.8039%)
+    }
+
+    item202612Zip = text {
+      left: 80px,
+      top: 425px,
+      fill: c.color.canvas,
+      contents: "2026-12.zip",
+      font-size: typography.size.body,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.6667%
+    }
+
+    dec2026 = text {
+      left: 443px,
+      top: 425px,
+      width: 123px,
+      fill: c.color.canvas,
+      contents: "DEC 2026",
+      font-size: typography.size.body,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.6667%,
+      align: .right
+    }
+
+    rule2 = frame {
+      left: 80px,
+      top: 458px,
+      width: 486px,
+      height: 1px,
+      fill: rgb(32.1569%, 32.1569%, 29.8039%)
+    }
+
+    primaryPdfFiles = text {
+      left: 80px,
+      top: 471px,
+      fill: c.color.canvas,
+      contents: "Primary PDF files",
+      font-size: typography.size.body,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.6667%
+    }
+
+    item06 = text {
+      left: 443px,
+      top: 471px,
+      width: 123px,
+      fill: c.color.canvas,
+      contents: "06",
+      font-size: typography.size.body,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.6667%,
+      align: .right
+    }
+
+    rule3 = frame {
+      left: 80px,
+      top: 504px,
+      width: 486px,
+      height: 1px,
+      fill: rgb(32.1569%, 32.1569%, 29.8039%)
+    }
+
+    manifestCsv = text {
+      left: 80px,
+      top: 517px,
+      fill: c.color.canvas,
+      contents: "manifest.csv",
+      font-size: typography.size.body,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.6667%
+    }
+
+    item01 = text {
+      left: 443px,
+      top: 517px,
+      width: 123px,
+      fill: c.color.canvas,
+      contents: "01",
+      font-size: typography.size.body,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.6667%,
+      align: .right
+    }
+
+    theCsvListsEachSender = text {
+      left: 80px,
+      top: 575px,
+      fill: rgb(77.2549%, 77.2549%, 75.2941%),
+      contents: "The CSV lists each sender, subject, received date and filename.",
+      font-size: typography.size.body,
+      font-family: typography.font.sans,
+      font-style: "Regular",
+      line-height: typography.leading.copy,
+      letter-spacing: -2.2%
+    }
+  }
+
+  plans = frame {
+    width: grid.layout.desktop,
+    height: 688px,
+    fill: c.color.canvas,
+    children: [
+      indexSquare,
+      item03Pricing,
+      startFreeSendItYourself,
+      bothPlansIncludeUnlimitedCollection,
+      eurVatExcluded,
+      rule,
+      free,
+      item0,
+      forever,
+      rule2,
+      check,
+      privateCollectionAddress,
+      rule3,
+      check2,
+      unlimitedDocumentCollection,
+      rule4,
+      check3,
+      monthlyFoldersWithOriginalPdfs,
+      rule5,
+      check4,
+      manualZipAndCsvDownload,
+      rule6,
+      startFree,
+      rule7,
+      pro,
+      earlyBird,
+      item9,
+      perMonth,
+      rule8,
+      check5,
+      everythingInFree,
+      rule9,
+      check6,
+      sendDirectlyToYourAccountant,
+      rule10,
+      check7,
+      scheduleMonthlyDelivery,
+      rule11,
+      check8,
+      additionalVerifiedSenders,
+      rule12,
+      getPro
+    ],
+
+    indexSquare = frame {
+      left: 80px,
+      top: 91px,
+      width: 10px,
+      height: 10px,
+      fill: c.color.accent
+    }
+
+    item03Pricing = text {
+      left: 101px,
+      top: 88px,
+      fill: c.color.ink,
+      contents: "03   /   PRICING",
+      font-size: typography.size.small,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.7692%
+    }
+
+    startFreeSendItYourself = text {
+      left: 77px,
+      top: 151px,
+      fill: c.color.ink,
+      contents: "Start free.\nSend it yourself\nor set a schedule.",
+      font-size: typography.size.pricing,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: typography.leading.heading,
+      letter-spacing: -5.9%
+    }
+
+    bothPlansIncludeUnlimitedCollection = text {
+      left: 80px,
+      top: 380px,
+      fill: c.color.muted,
+      contents: "Both plans include unlimited collection.\nCancel anytime and keep your documents.",
+      font-size: typography.size.action,
+      font-family: typography.font.sans,
+      font-style: "Regular",
+      line-height: typography.leading.copy,
+      letter-spacing: -2.2%
+    }
+
+    eurVatExcluded = text {
+      left: 80px,
+      top: 541px,
+      fill: c.color.muted,
+      contents: "EUR   /   VAT EXCLUDED",
+      font-size: typography.size.small,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.7692%
+    }
+
+    rule = frame {
+      left: 579px,
+      top: 87px,
+      width: 371px,
+      height: 4px,
+      fill: c.color.ink
+    }
+
+    free = text {
+      left: 579px,
+      top: 114px,
+      fill: c.color.ink,
+      contents: "Free",
+      font-size: typography.size.section,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    item0 = text {
+      left: 576px,
+      top: 175px,
+      fill: c.color.ink,
+      contents: "€0",
+      font-size: typography.size.display,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: typography.leading.heading,
+      letter-spacing: -5.9%
+    }
+
+    forever = text {
+      left: 678px,
+      top: 216px,
+      fill: c.color.muted,
+      contents: "forever",
+      font-size: typography.size.row,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    rule2 = frame {
+      left: 579px,
+      top: 291px,
+      width: 371px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    check = asset {
+      left: 579px,
+      top: 306px,
+      width: 17px,
+      height: 17px,
+      fill: c.color.ink,
+      contents: iconCheckArt,
+      sizing: .stretch
+    }
+
+    privateCollectionAddress = text {
+      left: 611px,
+      top: 304px,
+      fill: c.color.ink,
+      contents: "Private collection address",
+      font-size: typography.size.row,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    rule3 = frame {
+      left: 579px,
+      top: 338px,
+      width: 371px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    check2 = asset {
+      left: 579px,
+      top: 353px,
+      width: 17px,
+      height: 17px,
+      fill: c.color.ink,
+      contents: iconCheckArt,
+      sizing: .stretch
+    }
+
+    unlimitedDocumentCollection = text {
+      left: 611px,
+      top: 351px,
+      fill: c.color.ink,
+      contents: "Unlimited document collection",
+      font-size: typography.size.row,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    rule4 = frame {
+      left: 579px,
+      top: 385px,
+      width: 371px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    check3 = asset {
+      left: 579px,
+      top: 400px,
+      width: 17px,
+      height: 17px,
+      fill: c.color.ink,
+      contents: iconCheckArt,
+      sizing: .stretch
+    }
+
+    monthlyFoldersWithOriginalPdfs = text {
+      left: 611px,
+      top: 398px,
+      fill: c.color.ink,
+      contents: "Monthly folders with original PDFs",
+      font-size: typography.size.row,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    rule5 = frame {
+      left: 579px,
+      top: 432px,
+      width: 371px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    check4 = asset {
+      left: 579px,
+      top: 447px,
+      width: 17px,
+      height: 17px,
+      fill: c.color.ink,
+      contents: iconCheckArt,
+      sizing: .stretch
+    }
+
+    manualZipAndCsvDownload = text {
+      left: 611px,
+      top: 445px,
+      fill: c.color.ink,
+      contents: "Manual ZIP and CSV download",
+      font-size: typography.size.row,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    rule6 = frame {
+      left: 579px,
+      top: 479px,
+      width: 371px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    startFree = frame : actions.free {
+      left: 579px,
+      top: 522px
+    }
+
+    rule7 = frame {
+      left: 989px,
+      top: 87px,
+      width: 371px,
+      height: 4px,
+      fill: c.color.accent
+    }
+
+    pro = text {
+      left: 989px,
+      top: 114px,
+      fill: c.color.ink,
+      contents: "Pro",
+      font-size: typography.size.section,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    earlyBird = text {
+      left: 1206px,
+      top: 124px,
+      width: 154px,
+      fill: c.color.muted,
+      contents: "EARLY BIRD",
+      font-size: typography.size.small,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.7692%,
+      align: .right
+    }
+
+    item9 = text {
+      left: 986px,
+      top: 175px,
+      fill: c.color.ink,
+      contents: "€9",
+      font-size: typography.size.display,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: typography.leading.heading,
+      letter-spacing: -5.9%
+    }
+
+    perMonth = text {
+      left: 1088px,
+      top: 216px,
+      fill: c.color.muted,
+      contents: "per month",
+      font-size: typography.size.row,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    rule8 = frame {
+      left: 989px,
+      top: 291px,
+      width: 371px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    check5 = asset {
+      left: 989px,
+      top: 306px,
+      width: 17px,
+      height: 17px,
+      fill: c.color.ink,
+      contents: iconCheckArt,
+      sizing: .stretch
+    }
+
+    everythingInFree = text {
+      left: 1021px,
+      top: 304px,
+      fill: c.color.ink,
+      contents: "Everything in Free",
+      font-size: typography.size.row,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    rule9 = frame {
+      left: 989px,
+      top: 338px,
+      width: 371px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    check6 = asset {
+      left: 989px,
+      top: 353px,
+      width: 17px,
+      height: 17px,
+      fill: c.color.ink,
+      contents: iconCheckArt,
+      sizing: .stretch
+    }
+
+    sendDirectlyToYourAccountant = text {
+      left: 1021px,
+      top: 351px,
+      fill: c.color.ink,
+      contents: "Send directly to your accountant",
+      font-size: typography.size.row,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    rule10 = frame {
+      left: 989px,
+      top: 385px,
+      width: 371px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    check7 = asset {
+      left: 989px,
+      top: 400px,
+      width: 17px,
+      height: 17px,
+      fill: c.color.ink,
+      contents: iconCheckArt,
+      sizing: .stretch
+    }
+
+    scheduleMonthlyDelivery = text {
+      left: 1021px,
+      top: 398px,
+      fill: c.color.ink,
+      contents: "Schedule monthly delivery",
+      font-size: typography.size.row,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    rule11 = frame {
+      left: 989px,
+      top: 432px,
+      width: 371px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    check8 = asset {
+      left: 989px,
+      top: 447px,
+      width: 17px,
+      height: 17px,
+      fill: c.color.ink,
+      contents: iconCheckArt,
+      sizing: .stretch
+    }
+
+    additionalVerifiedSenders = text {
+      left: 1021px,
+      top: 445px,
+      fill: c.color.ink,
+      contents: "Additional verified senders",
+      font-size: typography.size.row,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    rule12 = frame {
+      left: 989px,
+      top: 479px,
+      width: 371px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    getPro = frame : actions.pro {
+      left: 989px,
+      top: 522px
+    }
+  }
+
+  questions = frame {
+    width: grid.layout.desktop,
+    height: 628px,
+    fill: c.color.canvas,
+    children: [
+      rule,
+      indexSquare,
+      item04Faq,
+      goodToKnow,
+      whatHappensWhenIForward,
+      minus,
+      weCheckTheSenderAgainst,
+      rule2,
+      whatDoesMyAccountantActually,
+      plus,
+      rule3,
+      myPortugueseSuppliersAlreadyReport,
+      plus2,
+      rule4,
+      whoCanSendDocumentsTo,
+      plus3,
+      rule5,
+      whichFileTypesAreSupported,
+      plus4,
+      rule6,
+      doesMyAccountantNeedTo,
+      plus5,
+      rule7
+    ],
+
+    rule = frame {
+      left: 80px,
+      top: 1px,
+      width: grid.layout.content,
+      height: 1px,
+      fill: c.color.ink
+    }
+
+    indexSquare = frame {
+      left: 80px,
+      top: 83px,
+      width: 10px,
+      height: 10px,
+      fill: c.color.accent
+    }
+
+    item04Faq = text {
+      left: 101px,
+      top: 80px,
+      fill: c.color.ink,
+      contents: "04   /   FAQ",
+      font-size: typography.size.small,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.7692%
+    }
+
+    goodToKnow = text {
+      left: 77px,
+      top: 141px,
+      fill: c.color.ink,
+      contents: "Good to know.",
+      font-size: typography.size.faq,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: typography.leading.heading,
+      letter-spacing: -5.9%
+    }
+
+    whatHappensWhenIForward = text {
+      left: 579px,
+      top: 79px,
+      fill: c.color.ink,
+      contents: "What happens when I forward an email?",
+      font-size: typography.size.lead,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    minus = asset {
+      left: 1336px,
+      top: 81px,
+      width: 21px,
+      height: 21px,
+      fill: c.color.ink,
+      contents: iconMinusArt,
+      sizing: .stretch
+    }
+
+    weCheckTheSenderAgainst = text {
+      left: 579px,
+      top: 124px,
+      fill: c.color.muted,
+      contents: "We check the sender against your trusted addresses, store the PDF attachments and file\nthe document in the month it arrives. One accepted email creates one row in your collection.",
+      font-size: typography.size.row,
+      font-family: typography.font.sans,
+      font-style: "Regular",
+      line-height: typography.leading.copy,
+      letter-spacing: -2.2%
+    }
+
+    rule2 = frame {
+      left: 579px,
+      top: 210px,
+      width: 781px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    whatDoesMyAccountantActually = text {
+      left: 579px,
+      top: 228px,
+      fill: c.color.ink,
+      contents: "What does my accountant actually receive?",
+      font-size: typography.size.lead,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    plus = asset {
+      left: 1336px,
+      top: 230px,
+      width: 21px,
+      height: 21px,
+      fill: c.color.ink,
+      contents: iconPlusArt,
+      sizing: .stretch
+    }
+
+    rule3 = frame {
+      left: 579px,
+      top: 278px,
+      width: 781px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    myPortugueseSuppliersAlreadyReport = text {
+      left: 579px,
+      top: 296px,
+      fill: c.color.ink,
+      contents: "My Portuguese suppliers already report to e-Fatura. Why do I need this?",
+      font-size: typography.size.lead,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    plus2 = asset {
+      left: 1336px,
+      top: 298px,
+      width: 21px,
+      height: 21px,
+      fill: c.color.ink,
+      contents: iconPlusArt,
+      sizing: .stretch
+    }
+
+    rule4 = frame {
+      left: 579px,
+      top: 346px,
+      width: 781px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    whoCanSendDocumentsTo = text {
+      left: 579px,
+      top: 364px,
+      fill: c.color.ink,
+      contents: "Who can send documents to my collection address?",
+      font-size: typography.size.lead,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    plus3 = asset {
+      left: 1336px,
+      top: 366px,
+      width: 21px,
+      height: 21px,
+      fill: c.color.ink,
+      contents: iconPlusArt,
+      sizing: .stretch
+    }
+
+    rule5 = frame {
+      left: 579px,
+      top: 414px,
+      width: 781px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    whichFileTypesAreSupported = text {
+      left: 579px,
+      top: 432px,
+      fill: c.color.ink,
+      contents: "Which file types are supported?",
+      font-size: typography.size.lead,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    plus4 = asset {
+      left: 1336px,
+      top: 434px,
+      width: 21px,
+      height: 21px,
+      fill: c.color.ink,
+      contents: iconPlusArt,
+      sizing: .stretch
+    }
+
+    rule6 = frame {
+      left: 579px,
+      top: 482px,
+      width: 781px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    doesMyAccountantNeedTo = text {
+      left: 579px,
+      top: 500px,
+      fill: c.color.ink,
+      contents: "Does my accountant need to sign up?",
+      font-size: typography.size.lead,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    plus5 = asset {
+      left: 1336px,
+      top: 502px,
+      width: 21px,
+      height: 21px,
+      fill: c.color.ink,
+      contents: iconPlusArt,
+      sizing: .stretch
+    }
+
+    rule7 = frame {
+      left: 579px,
+      top: 550px,
+      width: 781px,
+      height: 1px,
+      fill: c.color.rule
+    }
+  }
+
+  callToAction = frame {
+    width: grid.layout.desktop,
+    height: 258px,
+    fill: c.color.accent,
+    children: [fileYourNextInvoice, startCollectingFree],
+
+    fileYourNextInvoice = text {
+      left: 76px,
+      top: 89px,
+      fill: c.color.ink,
+      contents: "File your next invoice.",
+      font-size: typography.size.display,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: typography.leading.heading,
+      letter-spacing: -5.9%
+    }
+
+    startCollectingFree = frame : actions.startDark {
+      left: 1094px,
+      top: 101px
+    }
+  }
+
+  footer = frame {
+    width: grid.layout.desktop,
+    height: 125px,
+    fill: c.color.canvas,
+    children: [
+      mailtobills,
+      howItWorks,
+      pricing,
+      faq,
+      terms,
+      privacy,
+      item2026Mailtobills
+    ],
+
+    mailtobills = frame : brand.logo {
+      left: 80px,
+      top: 44px
+    }
+
+    howItWorks = text {
+      left: 470px,
+      top: 54px,
+      fill: c.color.ink,
+      contents: "How it works",
+      font-size: typography.size.body,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    pricing = text {
+      left: 618px,
+      top: 54px,
+      fill: c.color.ink,
+      contents: "Pricing",
+      font-size: typography.size.body,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    faq = text {
+      left: 724px,
+      top: 54px,
+      fill: c.color.ink,
+      contents: "FAQ",
+      font-size: typography.size.body,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    terms = text {
+      left: 809px,
+      top: 54px,
+      fill: c.color.ink,
+      contents: "Terms",
+      font-size: typography.size.body,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    privacy = text {
+      left: 902px,
+      top: 54px,
+      fill: c.color.ink,
+      contents: "Privacy",
+      font-size: typography.size.body,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    item2026Mailtobills = text {
+      left: 1140px,
+      top: 56px,
+      width: 220px,
+      fill: c.color.ink,
+      contents: "© 2026 MailToBills",
+      font-size: typography.size.caption,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.7143%,
+      align: .right
+    }
+  }
+}

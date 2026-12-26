@@ -1,0 +1,335 @@
+use "resources/fonts/inter-600.woff2"
+use "resources/fonts/ibm-plex-mono-500.woff2"
+
+import "resources/assets/icon-arrow-right.svg" as iconArrowRightArt
+import "resources/assets/icon-arrow-up-right.svg" as iconArrowUpRightArt
+import "resources/assets/icon-copy.svg" as iconCopyArt
+import "resources/assets/icon-download.svg" as iconDownloadArt
+import "tokens/colors.elyx" as c
+import "tokens/layout.elyx" as grid
+import "tokens/typography.elyx" as typography
+
+export downloadZip = frame {
+  left: 0px,
+  top: 0px,
+  height: 46px,
+  layout: {stack: {align-items: .center, item-gap: 14px}},
+  fill: c.color.ink,
+  corner-radius: grid.layout.radius,
+  padding: [0px, 16px],
+  children: [downloadZip, download],
+
+  downloadZip = text {
+    fill: c.color.paper,
+    contents: "Download ZIP",
+    font-size: typography.size.body,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  download = asset {
+    width: 17px,
+    height: 17px,
+    fill: c.color.paper,
+    contents: iconDownloadArt,
+    sizing: .stretch
+  }
+}
+
+export downloadPdf = frame {
+  left: 335px,
+  top: 0px,
+  height: 44px,
+  layout: {stack: {align-items: .center, item-gap: 14px}},
+  fill: c.color.ink,
+  corner-radius: grid.layout.radius,
+  padding: [0px, 16px],
+  children: [downloadPdf, download],
+
+  downloadPdf = text {
+    fill: c.color.paper,
+    contents: "Download PDF",
+    font-size: typography.size.caption,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  download = asset {
+    width: 16px,
+    height: 16px,
+    fill: c.color.paper,
+    contents: iconDownloadArt,
+    sizing: .stretch
+  }
+}
+
+export send = frame {
+  left: 670px,
+  top: 0px,
+  height: 46px,
+  layout: {stack: {align-items: .center, item-gap: 14px}},
+  border: c.color.stroke,
+  corner-radius: grid.layout.radius,
+  padding: [0px, 16px],
+  children: [sendToAccountant, plan],
+
+  sendToAccountant = text {
+    fill: c.color.ink,
+    contents: "Send to accountant",
+    font-size: typography.size.body,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  plan = frame {
+    width: 35px,
+    height: 19px,
+    border: rgb(60%, 60%, 57.2549%),
+    corner-radius: 3px,
+    children: pro,
+
+    pro = text {
+      left: 0px,
+      top: 2px,
+      width: 35px,
+      fill: c.color.ink,
+      contents: "PRO",
+      font-size: typography.size.fine,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.9091%,
+      align: .center
+    }
+  }
+}
+
+export copy = frame {
+  left: 0px,
+  top: 130px,
+  height: 44px,
+  layout: {stack: {align-items: .center, item-gap: 14px}},
+  fill: c.color.ink,
+  corner-radius: grid.layout.radius,
+  padding: [0px, 16px],
+  children: [copy, copy2],
+
+  copy = text {
+    fill: c.color.paper,
+    contents: "Copy",
+    font-size: typography.size.body,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  copy2 = asset {
+    width: 17px,
+    height: 17px,
+    fill: c.color.paper,
+    contents: iconCopyArt,
+    sizing: .stretch
+  }
+}
+
+export upgrade = frame {
+  left: 335px,
+  top: 130px,
+  height: 44px,
+  layout: {stack: {align-items: .center, item-gap: 12px}},
+  border: rgb(63.1373%, 65.4902%, 69.8039%),
+  corner-radius: grid.layout.radius,
+  padding: [0px, 17px],
+  children: [upgradeToPro, arrowUpRight],
+
+  upgradeToPro = text {
+    fill: c.color.ink,
+    contents: "Upgrade to Pro",
+    font-size: typography.size.body,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: 1.24,
+    letter-spacing: -2.5%
+  }
+
+  arrowUpRight = asset {
+    width: 17px,
+    height: 17px,
+    fill: c.color.ink,
+    contents: iconArrowUpRightArt,
+    sizing: .stretch
+  }
+}
+
+export save = frame {
+  left: 670px,
+  top: 130px,
+  height: 44px,
+  layout: {stack: {align-items: .center, item-gap: 12px}},
+  fill: c.color.ink,
+  corner-radius: grid.layout.radius,
+  padding: [0px, 17px],
+  children: saveAccountant,
+
+  saveAccountant = text {
+    fill: c.color.paper,
+    contents: "Save accountant",
+    font-size: typography.size.body,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: 1.24,
+    letter-spacing: -2.5%
+  }
+}
+
+export start = frame {
+  left: 0px,
+  top: 260px,
+  height: 58px,
+  layout: {stack: {align-items: .center, item-gap: 28px}},
+  fill: c.color.accent,
+  corner-radius: grid.layout.radius,
+  padding: [0px, 22px],
+  children: [startCollectingFree, arrowRight],
+
+  startCollectingFree = text {
+    fill: c.color.ink,
+    contents: "Start collecting free",
+    font-size: typography.size.action,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  arrowRight = asset {
+    width: 19px,
+    height: 19px,
+    fill: c.color.ink,
+    contents: iconArrowRightArt,
+    sizing: .stretch
+  }
+}
+
+export startDark = frame {
+  left: 335px,
+  top: 260px,
+  height: 58px,
+  layout: {stack: {align-items: .center, item-gap: 28px}},
+  fill: c.color.ink,
+  corner-radius: grid.layout.radius,
+  padding: [0px, 22px],
+  children: [startCollectingFree, arrowUpRight],
+
+  startCollectingFree = text {
+    fill: c.color.paper,
+    contents: "Start collecting free",
+    font-size: typography.size.lead,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  arrowUpRight = asset {
+    width: 20px,
+    height: 20px,
+    fill: c.color.paper,
+    contents: iconArrowUpRightArt,
+    sizing: .stretch
+  }
+}
+
+export signUp = frame {
+  left: 670px,
+  top: 260px,
+  height: 44px,
+  layout: {stack: {align-items: .center, item-gap: 14px}},
+  fill: c.color.ink,
+  corner-radius: grid.layout.radius,
+  padding: [0px, 16px],
+  children: [getStarted, arrowUpRight],
+
+  getStarted = text {
+    fill: c.color.paper,
+    contents: "Get started",
+    font-size: typography.size.body,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  arrowUpRight = asset {
+    width: 17px,
+    height: 17px,
+    fill: c.color.paper,
+    contents: iconArrowUpRightArt,
+    sizing: .stretch
+  }
+}
+
+export free = frame {
+  left: 0px,
+  top: 390px,
+  height: 50px,
+  layout: {stack: {align-items: .center, item-gap: 14px}},
+  fill: c.color.ink,
+  corner-radius: grid.layout.radius,
+  padding: [0px, 16px],
+  children: [startFree, arrowUpRight],
+
+  startFree = text {
+    fill: c.color.paper,
+    contents: "Start free",
+    font-size: typography.size.row,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  arrowUpRight = asset {
+    width: 18px,
+    height: 18px,
+    fill: c.color.paper,
+    contents: iconArrowUpRightArt,
+    sizing: .stretch
+  }
+}
+
+export pro = frame {
+  left: 335px,
+  top: 390px,
+  height: 50px,
+  layout: {stack: {align-items: .center, item-gap: 14px}},
+  fill: c.color.accent,
+  corner-radius: grid.layout.radius,
+  padding: [0px, 16px],
+  children: [getPro, arrowUpRight],
+
+  getPro = text {
+    fill: c.color.ink,
+    contents: "Get Pro",
+    font-size: typography.size.row,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  arrowUpRight = asset {
+    width: 18px,
+    height: 18px,
+    fill: c.color.ink,
+    contents: iconArrowUpRightArt,
+    sizing: .stretch
+  }
+}

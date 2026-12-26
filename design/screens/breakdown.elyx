@@ -1,0 +1,168 @@
+use "resources/fonts/inter-400.woff2"
+use "resources/fonts/inter-600.woff2"
+use "resources/fonts/ibm-plex-mono-500.woff2"
+
+import "tokens/typography.elyx" as typography
+import "tokens/colors.elyx" as c
+import "screens/document.elyx" as detail
+import "blocks/breakdown.elyx" as line
+
+export desktop = frame {
+  doc: "Proposta. A pré-visualização do original continua acessível. Cada fatura tem o seu total e o ficheiro entra apenas uma vez no ZIP.",
+  width: 1440px,
+  height: 1000px,
+  children: [viewer, records],
+
+  viewer = frame : detail.desktop {
+    left: 0px,
+    top: 0px,
+
+    preview {
+      primary {
+        left: 265px
+      }
+
+      invoice {
+        display: .none
+      }
+
+      ft20260348Pdf {
+        contents: "linha-dez-2026.pdf"
+      }
+
+      emailDetails {
+        fatura0348MaterialDeEscritorio {
+          contents: "Fatura mensal e detalhe de consumo"
+        }
+
+        faturasPapelariaExample {
+          contents: "clientes@linha.example"
+        }
+
+        item12Dec2026 {
+          contents: "11 Dec 2026"
+        }
+
+        item11Dec2026 {
+          contents: "10 Dec 2026"
+        }
+      }
+    }
+
+    select6 {
+      top: 455px,
+
+      sequence {
+        contents: "005"
+      }
+
+      sender {
+        contents: "Linha Fibra"
+      }
+
+      filename {
+        contents: "linha-dez-2026.pdf"
+      }
+    }
+
+    select5 {
+      top: 366px,
+
+      sequence {
+        contents: "006"
+      }
+
+      sender {
+        contents: "Papelaria do Cais"
+      }
+
+      filename {
+        contents: "FT-2026-0348.pdf"
+      }
+    }
+  }
+
+  records = frame {
+    left: 556px,
+    top: 377px,
+    width: 816px,
+    height: 382px,
+    fill: c.color.paper,
+    border: c.color.rule,
+    shadow: {
+      drop-shadow: {
+        color: rgb(14.5098%, 13.7255%, 10.1961%, 14.902%),
+        offset: point(0px, 10px),
+        blur-radius: 21px
+      }
+    },
+    children: [label, heading, note, rule, rows],
+
+    label = text {
+      left: 48px,
+      top: 33px,
+      fill: c.color.muted,
+      contents: "DOCUMENT 005   /   1 PDF",
+      font-size: typography.size.label,
+      font-family: typography.font.mono
+    }
+
+    heading = text {
+      left: 47px,
+      top: 64px,
+      fill: c.color.ink,
+      contents: "3 invoices in this PDF",
+      font-size: typography.size.subhead,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      letter-spacing: -4%
+    }
+
+    note = text {
+      left: 48px,
+      top: 106px,
+      fill: c.color.muted,
+      contents: "The original PDF is included once in your export.",
+      font-size: typography.size.body,
+      font-family: typography.font.sans,
+      letter-spacing: -2.2%
+    }
+
+    rule = frame {
+      left: 48px,
+      top: 144px,
+      width: 720px,
+      height: 1px,
+      fill: c.color.ink
+    }
+
+    rows = frame {
+      left: 48px,
+      top: 145px,
+      layout: {stack: {direction: .column}},
+      children: [first, second, third],
+
+      first = frame : line.record {}
+
+      second = frame : line.record {
+        number {
+          contents: "FT 2026/855"
+        }
+
+        total {
+          contents: "12,90 €"
+        }
+      }
+
+      third = frame : line.record {
+        number {
+          contents: "FT 2026/856"
+        }
+
+        total {
+          contents: "4,50 €"
+        }
+      }
+    }
+  }
+}

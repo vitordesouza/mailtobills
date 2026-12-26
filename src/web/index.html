@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="arquivo" content="SESSION_TAG" />
+    <title>Arquivo · MailToBills</title>
+    <link rel="icon" href="/assets/postmark.svg" />
+    <link rel="stylesheet" href="/app.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <nav class="wrap navigation" aria-label="Arquivo">
+      <a class="brand" href="#" aria-label="MailToBills, voltar à coleção"
+        ><img
+          src="/assets/postmark.svg"
+          width="24"
+          height="24"
+          alt=""
+        />MailToBills</a
+      >
+      <form role="search" id="search">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          width="18"
+          aria-hidden="true"
+        >
+          <circle cx="10.5" cy="10.5" r="7.5" />
+          <path d="m16 16 5 5" />
+        </svg>
+        <input
+          type="search"
+          aria-label="Pesquisar em todo o arquivo"
+          placeholder="Pesquisar fornecedor, número ou valor"
+          maxlength="160"
+          autocomplete="off"
+        />
+        <button type="submit" aria-label="Pesquisar">
+          <img src="/assets/icon-arrow-right.svg" alt="" />
+        </button>
+      </form>
+      <div class="tools">
+        <button id="review">A conferir <b></b></button
+        ><button class="btn" id="import">
+          <img src="/assets/icon-plus.svg" alt="" />Adicionar PDF
+        </button>
+        <button id="settings" title="Email e conta" aria-label="Email e conta">
+          <img src="/assets/icon-settings.svg" alt="" width="19" height="19" />
+        </button>
+      </div>
+    </nav>
+    <div id="rail"></div>
+    <main aria-busy="true"></main>
+    <dialog aria-labelledby="modal-title"></dialog>
+    <div id="notice" role="status" hidden></div>
+  </body>
+</html>

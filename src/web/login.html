@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Entrar · MailToBills</title>
+    <link rel="icon" href="/assets/postmark.svg" />
+    <link rel="stylesheet" href="/app.css" />
+    <script type="module" src="/login.js"></script>
+  </head>
+  <body class="login">
+    <header class="navigation wrap">
+      <a class="brand" href="/"
+        ><img
+          src="/assets/postmark.svg"
+          width="24"
+          height="24"
+          alt=""
+        />MailToBills</a
+      >
+    </header>
+    <main>
+      <section class="wrap empty access">
+        <div>
+          <small>Arquivo privado</small>
+          <h1>Entrar no Arquivo</h1>
+          <form method="post" id="access">
+            <p id="instructions">
+              Recebe um código de acesso no email associado à tua conta.
+            </p>
+            <label id="email-label"
+              >Email
+              <input
+                name="email"
+                type="email"
+                required
+                maxlength="254"
+                autocomplete="email"
+                placeholder="nome@exemplo.pt"
+              />
+            </label>
+            <label id="code-label" hidden
+              >Código de acesso
+              <input
+                name="code"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]{8}"
+                required
+                maxlength="8"
+                autocomplete="one-time-code"
+                placeholder="00000000"
+                disabled
+              />
+            </label>
+            <button type="submit" class="btn dark">
+              <span>Receber código</span
+              ><img src="/assets/icon-arrow-right.svg" alt="" />
+            </button>
+            <div class="login-options" hidden>
+              <button type="button" id="change">Alterar email</button>
+              <button type="button" id="resend">Pedir novo código</button>
+            </div>
+            <output role="status"></output>
+          </form>
+        </div>
+        <img src="/assets/empty.png" alt="" />
+      </section>
+    </main>
+  </body>
+</html>

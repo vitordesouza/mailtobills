@@ -1,0 +1,10 @@
+export layout = tokens {
+  desktop: 1440,
+  gutter: 80,
+  content: 1280,
+  navigation: 76,
+  folder: 103,
+  rail: 198,
+  row: 69,
+  radius: 5
+}

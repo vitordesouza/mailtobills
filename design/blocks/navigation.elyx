@@ -1,0 +1,147 @@
+use "resources/fonts/inter-500.woff2"
+use "resources/fonts/inter-600.woff2"
+use "resources/fonts/inter-700.woff2"
+use "resources/fonts/ibm-plex-mono-500.woff2"
+
+import "controls/brand.elyx" as brand
+import "tokens/colors.elyx" as c
+import "tokens/typography.elyx" as typography
+import "resources/assets/icon-copy.svg" as iconCopyArt
+import "resources/assets/icon-message-square.svg" as iconMessageSquareArt
+import "resources/assets/icon-settings.svg" as iconSettingsArt
+import "tokens/layout.elyx" as grid
+
+export navigation = frame {
+  left: 0px,
+  top: 0px,
+  width: grid.layout.desktop,
+  height: grid.layout.navigation,
+  fill: c.color.canvas,
+  children: [
+    logo,
+    addressTitle,
+    address,
+    copy,
+    messageSquare,
+    feedback,
+    settingsIcon,
+    settingsLabel,
+    account,
+    initial,
+    rule
+  ],
+
+  logo = frame : brand.logo {
+    left: 80px,
+    top: 20px
+  }
+
+  addressTitle = text {
+    left: 430px,
+    top: 30px,
+    fill: c.color.muted,
+    contents: "Collection address",
+    font-size: typography.size.caption,
+    font-family: typography.font.sans,
+    font-style: "Medium",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  address = text {
+    left: 580px,
+    top: 29px,
+    fill: c.color.ink,
+    contents: "inbox@mailtobills.com",
+    font-size: typography.size.body,
+    font-family: typography.font.mono,
+    font-style: "Regular",
+    line-height: typography.leading.ui,
+    letter-spacing: 0.6667%
+  }
+
+  copy = asset {
+    left: 787px,
+    top: 29px,
+    width: 16px,
+    height: 16px,
+    fill: c.color.ink,
+    contents: iconCopyArt,
+    sizing: .stretch
+  }
+
+  messageSquare = asset {
+    left: 1010px,
+    top: 29px,
+    width: 17px,
+    height: 17px,
+    fill: c.color.ink,
+    contents: iconMessageSquareArt,
+    sizing: .stretch
+  }
+
+  feedback = text {
+    left: 1037px,
+    top: 29px,
+    fill: c.color.ink,
+    contents: "Feedback",
+    font-size: typography.size.caption,
+    font-family: typography.font.sans,
+    font-style: "Medium",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  settingsIcon = asset {
+    left: 1153px,
+    top: 29px,
+    width: 17px,
+    height: 17px,
+    fill: c.color.ink,
+    contents: iconSettingsArt,
+    sizing: .stretch
+  }
+
+  settingsLabel = text {
+    left: 1180px,
+    top: 29px,
+    fill: c.color.ink,
+    contents: "Settings",
+    font-size: typography.size.caption,
+    font-family: typography.font.sans,
+    font-style: "Medium",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  account = frame {
+    left: 1323px,
+    top: 19px,
+    width: 37px,
+    height: 37px,
+    fill: c.color.ink,
+    corner-radius: 19px
+  }
+
+  initial = text {
+    left: 1323px,
+    top: 28px,
+    width: 37px,
+    fill: c.color.paper,
+    contents: "C",
+    font-size: typography.size.body,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%,
+    align: .center
+  }
+
+  rule = frame {
+    left: 0px,
+    top: 75px,
+    width: grid.layout.desktop,
+    height: 1px,
+    fill: c.color.rule
+  }
+}

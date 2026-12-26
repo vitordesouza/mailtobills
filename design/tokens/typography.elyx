@@ -1,0 +1,38 @@
+export font = tokens {
+  sans: "Inter",
+  mono: "IBM Plex Mono Medium",
+  document: "Public Sans Thin",
+  documentMono: "Courier Prime",
+  documentTitle: "Archivo SemiBold"
+}
+
+export size = tokens {
+  fine: 11,
+  label: 12,
+  small: 13,
+  caption: 14,
+  body: 15,
+  row: 16,
+  action: 17,
+  lead: 18,
+  intro: 19,
+  month: 20,
+  year: 21,
+  brand: 23,
+  section: 25,
+  subhead: 26,
+  title: 45,
+  pricing: 53,
+  welcome: 54,
+  faq: 55,
+  feature: 56,
+  handover: 62,
+  display: 71,
+  hero: 82
+}
+
+export leading = tokens {
+  heading: 1.02,
+  ui: 1.26,
+  copy: 1.5
+}

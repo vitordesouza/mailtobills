@@ -1,0 +1,64 @@
+import "screens/landing.elyx" as site
+import "screens/first-collection.elyx" as welcome
+import "screens/collection.elyx" as month
+import "screens/document.elyx" as viewer
+import "screens/settings.elyx" as account
+
+Landing = frame : site.desktop {
+  left: 0px,
+  top: 0px,
+
+  hero {
+    start {
+      connections[0].target: FirstCollection,
+      connections[0].label: "Start collecting"
+    }
+  }
+}
+
+FirstCollection = frame : welcome.desktop {
+  left: 1810px,
+  top: 0px,
+
+  demo {
+    connections[0].target: December,
+    connections[0].label: "Open sample"
+  }
+}
+
+December = frame : month.desktop {
+  left: 3620px,
+  top: 0px,
+
+  register {
+    entry6 {
+      connections[0].target: Document,
+      connections[0].label: "Open PDF"
+    }
+  }
+
+  navigation {
+    settingsLabel {
+      connections[0].target: Settings,
+      connections[0].label: "Settings"
+    }
+  }
+}
+
+Document = frame : viewer.desktop {
+  left: 5430px,
+  top: 0px,
+
+  back {
+    connections[0].target: December
+  }
+}
+
+Settings = frame : account.desktop {
+  left: 3620px,
+  top: 1480px,
+
+  backToCollection {
+    connections[0].target: December
+  }
+}

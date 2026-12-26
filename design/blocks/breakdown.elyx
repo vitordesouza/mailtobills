@@ -1,0 +1,62 @@
+use "resources/fonts/inter-600.woff2"
+use "resources/fonts/ibm-plex-mono-500.woff2"
+
+import "tokens/typography.elyx" as typography
+import "tokens/colors.elyx" as c
+
+export record = frame {
+  meta: {code: "poc/review.ts#record"},
+  left: 0px,
+  top: 0px,
+  width: 720px,
+  height: 68px,
+  children: [kind, number, issued, total, rule],
+
+  kind = text {
+    left: 0px,
+    top: 25px,
+    fill: c.color.muted,
+    contents: "FT",
+    font-size: typography.size.small,
+    font-family: typography.font.mono
+  }
+
+  number = text {
+    left: 70px,
+    top: 24px,
+    fill: c.color.ink,
+    contents: "FT 2026/854",
+    font-size: typography.size.row,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    letter-spacing: -2.2%
+  }
+
+  issued = text {
+    left: 354px,
+    top: 25px,
+    fill: c.color.ink,
+    contents: "10 Dec 2026",
+    font-size: typography.size.caption,
+    font-family: typography.font.mono
+  }
+
+  total = text {
+    left: 542px,
+    top: 24px,
+    width: 178px,
+    fill: c.color.ink,
+    contents: "32,00 €",
+    font-size: typography.size.row,
+    font-family: typography.font.mono,
+    align: .right
+  }
+
+  rule = frame {
+    left: 0px,
+    top: 67px,
+    width: 720px,
+    height: 1px,
+    fill: c.color.rule
+  }
+}

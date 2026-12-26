@@ -1,0 +1,67 @@
+name: mailtobills
+services:
+  arquivo:
+    image: mailtobills:${GIT_SHA:?set GIT_SHA}
+    build:
+      context: .
+      args:
+        GIT_SHA: ${GIT_SHA}
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid,nodev
+    cpus: 1
+    mem_limit: 1024m
+    pids_limit: 128
+    environment:
+      MTB_PUBLIC_ORIGIN: https://arquivo.mailtobills.com
+      MTB_FROM: acesso@in.mailtobills.com
+      MTB_INBOUND_DOMAIN: in.mailtobills.com
+    volumes:
+      - type: bind
+        source: /opt/mailtobills/data
+        target: /data
+        bind: {create_host_path: false}
+      - type: bind
+        source: /opt/mailtobills/config/app
+        target: /home/node/.config/mailtobills-rebuild
+        read_only: true
+        bind: {create_host_path: false}
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          require('node:http').get({host:'127.0.0.1',port:4317,path:'/',headers:{host:new URL(process.env.MTB_PUBLIC_ORIGIN).host,'x-forwarded-proto':'https'}},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))
+      interval: 30s
+      timeout: 5s
+      start_period: 12s
+      start_interval: 2s
+      retries: 3
+    logging: &logs
+      driver: local
+      options: {max-size: "5m", max-file: "3"}
+
+  connector:
+    image: cloudflare/cloudflared@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
+    command: tunnel --no-autoupdate run --token-file /run/connector
+    depends_on:
+      arquivo: {condition: service_healthy}
+    user: "1000:1000"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 192m
+    pids_limit: 64
+    volumes:
+      - type: bind
+        source: /opt/mailtobills/config/connector
+        target: /run/connector
+        read_only: true
+        bind: {create_host_path: false}
+    logging: *logs

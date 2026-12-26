@@ -1,0 +1,221 @@
+import "controls/brand.elyx" as brand
+import "tokens/colors.elyx" as c
+import "controls/actions.elyx" as actions
+import "tokens/layout.elyx" as grid
+import "controls/folder.elyx" as folders
+import "controls/type.elyx" as styles
+import "blocks/register.elyx" as entries
+
+Arquivo = frame {
+  doc: "Referência do sistema. Edita a paleta em tokens/colors, a tipografia em tokens/typography e os componentes em controls e blocks.",
+  width: grid.layout.desktop,
+  layout: {stack: {direction: .column, item-gap: 38px}},
+  fill: c.color.canvas,
+  padding: [60px, grid.layout.gutter],
+  children: [head, rule, palette, samples, row, tools],
+
+  head = frame {
+    width: grid.layout.content,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [mark, version],
+
+    mark = frame : brand.logo {}
+
+    version = text : styles.label {
+      contents: "ARQUIVO   /   MAILTOBILLS     +     DESIGN SYSTEM"
+    }
+  }
+
+  rule = frame {
+    width: grid.layout.content,
+    height: 1px,
+    fill: c.color.ink
+  }
+
+  palette = frame {
+    layout: {stack: {item-gap: 16px}},
+    children: [canvas, paper, ink, muted, rule, manila, accent, selection],
+
+    canvas = frame {
+      layout: {stack: {direction: .column, item-gap: 12px}},
+      children: [swatch, caption],
+
+      swatch = frame {
+        width: 146px,
+        height: 85px,
+        fill: c.color.canvas,
+        border: c.color.rule
+      }
+
+      caption = text : styles.label {
+        contents: "CANVAS"
+      }
+    }
+
+    paper = frame {
+      layout: {stack: {direction: .column, item-gap: 12px}},
+      children: [swatch, caption],
+
+      swatch = frame {
+        width: 146px,
+        height: 85px,
+        fill: c.color.paper,
+        border: c.color.rule
+      }
+
+      caption = text : styles.label {
+        contents: "PAPER"
+      }
+    }
+
+    ink = frame {
+      layout: {stack: {direction: .column, item-gap: 12px}},
+      children: [swatch, caption],
+
+      swatch = frame {
+        width: 146px,
+        height: 85px,
+        fill: c.color.ink
+      }
+
+      caption = text : styles.label {
+        contents: "INK"
+      }
+    }
+
+    muted = frame {
+      layout: {stack: {direction: .column, item-gap: 12px}},
+      children: [swatch, caption],
+
+      swatch = frame {
+        width: 146px,
+        height: 85px,
+        fill: c.color.muted
+      }
+
+      caption = text : styles.label {
+        contents: "MUTED"
+      }
+    }
+
+    rule = frame {
+      layout: {stack: {direction: .column, item-gap: 12px}},
+      children: [swatch, caption],
+
+      swatch = frame {
+        width: 146px,
+        height: 85px,
+        fill: c.color.rule
+      }
+
+      caption = text : styles.label {
+        contents: "RULE"
+      }
+    }
+
+    manila = frame {
+      layout: {stack: {direction: .column, item-gap: 12px}},
+      children: [swatch, caption],
+
+      swatch = frame {
+        width: 146px,
+        height: 85px,
+        fill: c.color.manila
+      }
+
+      caption = text : styles.label {
+        contents: "MANILA"
+      }
+    }
+
+    accent = frame {
+      layout: {stack: {direction: .column, item-gap: 12px}},
+      children: [swatch, caption],
+
+      swatch = frame {
+        width: 146px,
+        height: 85px,
+        fill: c.color.accent
+      }
+
+      caption = text : styles.label {
+        contents: "ACTIVE"
+      }
+    }
+
+    selection = frame {
+      layout: {stack: {direction: .column, item-gap: 12px}},
+      children: [swatch, caption],
+
+      swatch = frame {
+        width: 146px,
+        height: 85px,
+        fill: c.color.selection
+      }
+
+      caption = text : styles.label {
+        contents: "SELECTION"
+      }
+    }
+  }
+
+  samples = frame {
+    width: grid.layout.content,
+    layout: {stack: {justify-content: .space-between, align-items: .end}},
+    children: [typeScale, choices],
+
+    typeScale = frame {
+      layout: {stack: {direction: .column, item-gap: 18px}},
+      children: [label, title, copy],
+
+      label = text : styles.label {
+        contents: "INTER   /   IBM PLEX MONO"
+      }
+
+      title = text : styles.title {}
+
+      copy = text : styles.body {}
+    }
+
+    choices = frame {
+      layout: {stack: {item-gap: 4px}},
+      children: [nov, dec, jan],
+
+      nov = frame : folders.filed {
+        month {
+          contents: "Nov"
+        }
+      }
+
+      dec = frame : folders.current {}
+
+      jan = frame : folders.empty {}
+    }
+  }
+
+  row = frame {
+    layout: {stack: {direction: .column}},
+    children: [rule, sample],
+
+    rule = frame {
+      width: grid.layout.content,
+      height: 1px,
+      fill: c.color.ink
+    }
+
+    sample = frame : entries.entry {}
+  }
+
+  tools = frame {
+    layout: {stack: {align-items: .center, item-gap: 20px}},
+    children: [start, download, send, copy],
+
+    start = frame : actions.start {}
+
+    download = frame : actions.downloadZip {}
+
+    send = frame : actions.send {}
+
+    copy = frame : actions.copy {}
+  }
+}

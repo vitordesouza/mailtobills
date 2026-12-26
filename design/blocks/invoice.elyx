@@ -1,0 +1,334 @@
+use "resources/fonts/archivo-700.woff2"
+use "resources/fonts/public-sans-400.woff2"
+use "resources/fonts/public-sans-600.woff2"
+use "resources/fonts/public-sans-700.woff2"
+use "resources/fonts/courier-prime-700.woff2"
+
+import "tokens/colors.elyx" as c
+import "tokens/typography.elyx" as typography
+
+export original = frame {
+  left: 0px,
+  top: 0px,
+  width: 582px,
+  height: 382px,
+  fill: c.color.paper,
+  border: rgb(86.2745%, 87.8431%, 89.0196%),
+  shadow: [
+    {
+      drop-shadow: {
+        color: rgb(0%, 0%, 0%, 7.0588%),
+        offset: point(0px, 2px),
+        blur-radius: 3px
+      }
+    },
+    {
+      drop-shadow: {
+        color: rgb(14.5098%, 13.7255%, 10.1961%, 14.902%),
+        offset: point(0px, 10px),
+        blur-radius: 21px
+      }
+    }
+  ],
+  children: [
+    papelariaDoCais,
+    lisboaPortugal,
+    faturaFt20260348,
+    item11Dez2026,
+    rule,
+    descricao,
+    qtd,
+    total,
+    rule2,
+    papelA4500Folhas,
+    item4,
+    item2400,
+    rule3,
+    cadernoPautadoA5,
+    item2,
+    item1200,
+    rule4,
+    canetaDeTintaAzul,
+    item3,
+    item600,
+    rule5,
+    exemplo,
+    total2,
+    item4200
+  ],
+
+  papelariaDoCais = text {
+    left: 33px,
+    top: 33px,
+    fill: c.color.invoiceGreen,
+    contents: "Papelaria do Cais",
+    font-size: typography.size.subhead,
+    font-family: typography.font.documentTitle,
+    font-style: "Bold",
+    line-height: 1.24,
+    letter-spacing: -3.8462%
+  }
+
+  lisboaPortugal = text {
+    left: 34px,
+    top: 71px,
+    fill: c.color.invoiceText,
+    contents: "Lisboa, Portugal",
+    font-size: typography.size.caption,
+    font-family: typography.font.document,
+    font-style: "Regular",
+    line-height: 1.24
+  }
+
+  faturaFt20260348 = text {
+    left: 314px,
+    top: 42px,
+    width: 234px,
+    fill: c.color.invoice,
+    contents: "FATURA  FT 2026/0348",
+    font-size: typography.size.caption,
+    font-family: typography.font.documentMono,
+    font-style: "Bold",
+    line-height: 1.24,
+    letter-spacing: 4.1429%,
+    align: .right
+  }
+
+  item11Dez2026 = text {
+    left: 314px,
+    top: 69px,
+    width: 234px,
+    fill: c.color.invoiceText,
+    contents: "11 dez 2026",
+    font-size: typography.size.caption,
+    font-family: typography.font.document,
+    font-style: "Regular",
+    line-height: 1.24,
+    align: .right
+  }
+
+  rule = frame {
+    left: 34px,
+    top: 116px,
+    width: 514px,
+    height: 2px,
+    fill: c.color.invoiceGreen
+  }
+
+  descricao = text {
+    left: 34px,
+    top: 133px,
+    fill: c.color.invoice,
+    contents: "Descrição",
+    font-size: typography.size.caption,
+    font-family: typography.font.document,
+    font-style: "Bold",
+    line-height: 1.24
+  }
+
+  qtd = text {
+    left: 329px,
+    top: 133px,
+    width: 52px,
+    fill: c.color.invoice,
+    contents: "Qtd.",
+    font-size: typography.size.caption,
+    font-family: typography.font.document,
+    font-style: "Bold",
+    line-height: 1.24,
+    align: .right
+  }
+
+  total = text {
+    left: 403px,
+    top: 133px,
+    width: 145px,
+    fill: c.color.invoice,
+    contents: "Total",
+    font-size: typography.size.caption,
+    font-family: typography.font.document,
+    font-style: "Bold",
+    line-height: 1.24,
+    align: .right
+  }
+
+  rule2 = frame {
+    left: 34px,
+    top: 160px,
+    width: 514px,
+    height: 1px,
+    fill: c.color.invoiceRule
+  }
+
+  papelA4500Folhas = text {
+    left: 34px,
+    top: 172px,
+    fill: c.color.invoice,
+    contents: "Papel A4 · 500 folhas",
+    font-size: typography.size.caption,
+    font-family: typography.font.document,
+    font-style: "Regular",
+    line-height: 1.24
+  }
+
+  item4 = text {
+    left: 329px,
+    top: 172px,
+    width: 52px,
+    fill: c.color.invoice,
+    contents: "4",
+    font-size: typography.size.caption,
+    font-family: typography.font.document,
+    font-style: "Regular",
+    line-height: 1.24,
+    align: .right
+  }
+
+  item2400 = text {
+    left: 403px,
+    top: 172px,
+    width: 145px,
+    fill: c.color.invoice,
+    contents: "24,00 €",
+    font-size: typography.size.caption,
+    font-family: typography.font.document,
+    font-style: "Regular",
+    line-height: 1.24,
+    align: .right
+  }
+
+  rule3 = frame {
+    left: 34px,
+    top: 199px,
+    width: 514px,
+    height: 1px,
+    fill: c.color.invoiceRule
+  }
+
+  cadernoPautadoA5 = text {
+    left: 34px,
+    top: 211px,
+    fill: c.color.invoice,
+    contents: "Caderno pautado A5",
+    font-size: typography.size.caption,
+    font-family: typography.font.document,
+    font-style: "Regular",
+    line-height: 1.24
+  }
+
+  item2 = text {
+    left: 329px,
+    top: 211px,
+    width: 52px,
+    fill: c.color.invoice,
+    contents: "2",
+    font-size: typography.size.caption,
+    font-family: typography.font.document,
+    font-style: "Regular",
+    line-height: 1.24,
+    align: .right
+  }
+
+  item1200 = text {
+    left: 403px,
+    top: 211px,
+    width: 145px,
+    fill: c.color.invoice,
+    contents: "12,00 €",
+    font-size: typography.size.caption,
+    font-family: typography.font.document,
+    font-style: "Regular",
+    line-height: 1.24,
+    align: .right
+  }
+
+  rule4 = frame {
+    left: 34px,
+    top: 238px,
+    width: 514px,
+    height: 1px,
+    fill: c.color.invoiceRule
+  }
+
+  canetaDeTintaAzul = text {
+    left: 34px,
+    top: 250px,
+    fill: c.color.invoice,
+    contents: "Caneta de tinta azul",
+    font-size: typography.size.caption,
+    font-family: typography.font.document,
+    font-style: "Regular",
+    line-height: 1.24
+  }
+
+  item3 = text {
+    left: 329px,
+    top: 250px,
+    width: 52px,
+    fill: c.color.invoice,
+    contents: "3",
+    font-size: typography.size.caption,
+    font-family: typography.font.document,
+    font-style: "Regular",
+    line-height: 1.24,
+    align: .right
+  }
+
+  item600 = text {
+    left: 403px,
+    top: 250px,
+    width: 145px,
+    fill: c.color.invoice,
+    contents: "6,00 €",
+    font-size: typography.size.caption,
+    font-family: typography.font.document,
+    font-style: "Regular",
+    line-height: 1.24,
+    align: .right
+  }
+
+  rule5 = frame {
+    left: 34px,
+    top: 277px,
+    width: 514px,
+    height: 1px,
+    fill: c.color.invoiceRule
+  }
+
+  exemplo = text {
+    left: 34px,
+    top: 326px,
+    fill: c.color.invoiceText,
+    contents: "EXEMPLO",
+    font-size: typography.size.label,
+    font-family: typography.font.documentMono,
+    font-style: "Bold",
+    line-height: 1.24,
+    letter-spacing: 4.8333%
+  }
+
+  total2 = text {
+    left: 346px,
+    top: 318px,
+    fill: c.color.invoice,
+    contents: "Total",
+    font-size: typography.size.action,
+    font-family: typography.font.document,
+    font-style: "SemiBold",
+    line-height: 1.24
+  }
+
+  item4200 = text {
+    left: 420px,
+    top: 315px,
+    width: 128px,
+    fill: c.color.invoiceGreen,
+    contents: "42,00 €",
+    font-size: typography.size.year,
+    font-family: typography.font.documentTitle,
+    font-style: "Bold",
+    line-height: 1.24,
+    letter-spacing: -2.1429%,
+    align: .right
+  }
+}

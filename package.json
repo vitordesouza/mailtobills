@@ -1,0 +1,50 @@
+{
+  "name": "mailtobills-rebuild",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "volta": {
+    "node": "24.22.2"
+  },
+  "engines": {
+    "node": ">=24.22.2"
+  },
+  "scripts": {
+    "build": "node scripts/build-web.ts",
+    "start": "pnpm build && node src/server.ts",
+    "dev": "pnpm build && node src/server.ts",
+    "app:import": "node scripts/load-archive.ts",
+    "check:design": "cd design && elyx diagnostics",
+    "check:links": "node scripts/check-design.ts",
+    "test": "pnpm check:design && pnpm check:links && tsc --noEmit && pnpm build && node --test tests/*.test.ts",
+    "poc": "node poc/analyze.ts",
+    "review": "node poc/review.ts",
+    "ocr": "node poc/ocr.ts",
+    "gemini": "node poc/gemini.ts",
+    "measure": "node poc/measure.ts",
+    "holdout": "node poc/holdout.ts",
+    "holdout:score": "node poc/evaluate.ts",
+    "extract": "node poc/extract.ts",
+    "archive": "node poc/reconcile.ts",
+    "archive:score": "node poc/compare.ts"
+  },
+  "devDependencies": {
+    "@elyx-design/cli": "1.0.2",
+    "@tesseract.js-data/por": "1.0.0",
+    "@types/node": "^24.0.0",
+    "tesseract.js": "7.0.0",
+    "typescript": "5.9.3"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "24.22.2",
+      "onFail": "download"
+    }
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "pdfjs-dist": "6.5.438",
+    "zxing-wasm": "3.1.9"
+  }
+}

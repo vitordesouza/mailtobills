@@ -1,0 +1,453 @@
+use "resources/fonts/inter-400.woff2"
+use "resources/fonts/inter-500.woff2"
+use "resources/fonts/inter-600.woff2"
+use "resources/fonts/inter-700.woff2"
+use "resources/fonts/ibm-plex-mono-500.woff2"
+
+import "controls/type.elyx" as styles
+import "tokens/typography.elyx" as typography
+import "tokens/colors.elyx" as c
+import "blocks/navigation.elyx" as nav
+import "tokens/layout.elyx" as grid
+import "blocks/register.elyx" as entries
+import "blocks/year.elyx" as archive
+import "resources/assets/icon-arrow-down.svg" as iconArrowDownArt
+import "controls/actions.elyx" as actions
+import "resources/assets/icon-archive.svg" as iconArchiveArt
+import "resources/assets/icon-calendar-clock.svg" as iconCalendarClockArt
+
+export desktop = frame {
+  left: 0px,
+  top: 0px,
+  width: grid.layout.desktop,
+  height: 1000px,
+  fill: c.color.canvas,
+  overflow: .clip,
+  children: [navigation, year, summary, register, archiveFooter],
+
+  navigation = frame : nav.navigation {
+    left: 0px,
+    top: 0px
+  }
+
+  year = frame : archive.year {
+    left: 0px,
+    top: 76px
+  }
+
+  summary = frame {
+    left: 80px,
+    top: 308px,
+    width: grid.layout.content,
+    height: 108px,
+    children: [
+      title,
+      count,
+      download,
+      send,
+      calendarClock,
+      automateMonthlyDelivery,
+      pro
+    ],
+
+    title = text : styles.title {
+      left: 0px,
+      top: 0px,
+      contents: "December 2026"
+    }
+
+    count = text : styles.body {
+      left: 0px,
+      top: 67px,
+      contents: "6 documents   ·   7 PDF attachments   ·   6 primary PDFs"
+    }
+
+    download = frame : actions.downloadZip {
+      left: 1120px,
+      top: 2px
+    }
+
+    send = frame : actions.send {
+      left: 887px,
+      top: 2px
+    }
+
+    calendarClock = asset {
+      left: 1029px,
+      top: 67px,
+      width: 17px,
+      height: 17px,
+      fill: c.color.muted,
+      contents: iconCalendarClockArt,
+      sizing: .stretch
+    }
+
+    automateMonthlyDelivery = text {
+      left: 1054px,
+      top: 67px,
+      fill: c.color.muted,
+      contents: "Automate monthly delivery",
+      font-size: typography.size.caption,
+      font-family: typography.font.sans,
+      font-style: "Medium",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%
+    }
+
+    pro = frame {
+      left: 1245px,
+      top: 66px,
+      width: 35px,
+      height: 19px,
+      border: rgb(60%, 60%, 57.2549%),
+      corner-radius: 3px,
+      children: pro,
+
+      pro = text {
+        left: 0px,
+        top: 2px,
+        width: 35px,
+        fill: c.color.ink,
+        contents: "PRO",
+        font-size: typography.size.fine,
+        font-family: typography.font.mono,
+        font-style: "Regular",
+        line-height: typography.leading.ui,
+        letter-spacing: 0.9091%,
+        align: .center
+      }
+    }
+  }
+
+  register = frame {
+    left: 80px,
+    top: 418px,
+    width: grid.layout.content,
+    height: 469px,
+    children: [
+      rule,
+      no,
+      received,
+      sender,
+      document,
+      pdfs,
+      arrowDown,
+      rule2,
+      entry6,
+      entry5,
+      entry4,
+      entry3,
+      entry2,
+      entry1
+    ],
+
+    rule = frame {
+      left: 0px,
+      top: 0px,
+      width: grid.layout.content,
+      height: 1px,
+      fill: c.color.ink
+    }
+
+    no = text : styles.label {
+      left: 0px,
+      top: 18px,
+      contents: "NO."
+    }
+
+    received = text : styles.label {
+      left: 100px,
+      top: 18px,
+      contents: "RECEIVED"
+    }
+
+    sender = text : styles.label {
+      left: 296px,
+      top: 18px,
+      contents: "SENDER"
+    }
+
+    document = text : styles.label {
+      left: 626px,
+      top: 18px,
+      contents: "DOCUMENT"
+    }
+
+    pdfs = text : styles.label {
+      left: 1144px,
+      top: 18px,
+      contents: "PDFS"
+    }
+
+    arrowDown = asset {
+      left: 174px,
+      top: 18px,
+      width: 14px,
+      height: 14px,
+      fill: c.color.muted,
+      contents: iconArrowDownArt,
+      sizing: .stretch
+    }
+
+    rule2 = frame {
+      left: 0px,
+      top: 49px,
+      width: grid.layout.content,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    entry6 = frame : entries.entry {
+      left: 0px,
+      top: 50px,
+
+      sequence {
+        contents: "006"
+      }
+
+      received {
+        contents: "12 Dec 2026"
+      }
+
+      sender {
+        contents: "Papelaria do Cais"
+      }
+
+      email {
+        contents: "faturas@papelaria.example"
+      }
+
+      filename {
+        contents: "FT-2026-0348.pdf"
+      }
+
+      subject {
+        contents: "Fatura 0348 · Material de escritório"
+      }
+
+      pdfs {
+        contents: "1"
+      }
+    }
+
+    entry5 = frame : entries.entry {
+      left: 0px,
+      top: 119px,
+
+      sequence {
+        contents: "005"
+      }
+
+      received {
+        contents: "11 Dec 2026"
+      }
+
+      sender {
+        contents: "Linha Fibra"
+      }
+
+      email {
+        contents: "clientes@linha.example"
+      }
+
+      filename {
+        contents: "linha-dez-2026.pdf"
+      }
+
+      subject {
+        contents: "Fatura mensal e detalhe de consumo"
+      }
+
+      pdfs {
+        contents: "2"
+      }
+    }
+
+    entry4 = frame : entries.entry {
+      left: 0px,
+      top: 188px,
+
+      sequence {
+        contents: "004"
+      }
+
+      received {
+        contents: "10 Dec 2026"
+      }
+
+      sender {
+        contents: "Estúdio Norte"
+      }
+
+      email {
+        contents: "billing@norte.example"
+      }
+
+      filename {
+        contents: "invoice-7421.pdf"
+      }
+
+      subject {
+        contents: "Studio hire · December"
+      }
+
+      pdfs {
+        contents: "1"
+      }
+    }
+
+    entry3 = frame : entries.entry {
+      left: 0px,
+      top: 257px,
+
+      sequence {
+        contents: "003"
+      }
+
+      received {
+        contents: "08 Dec 2026"
+      }
+
+      sender {
+        contents: "Oficina Central"
+      }
+
+      email {
+        contents: "recibos@oficina.example"
+      }
+
+      filename {
+        contents: "recibo-245.pdf"
+      }
+
+      subject {
+        contents: "Recibo n.º 245"
+      }
+
+      pdfs {
+        contents: "1"
+      }
+    }
+
+    entry2 = frame : entries.entry {
+      left: 0px,
+      top: 326px,
+
+      sequence {
+        contents: "002"
+      }
+
+      received {
+        contents: "04 Dec 2026"
+      }
+
+      sender {
+        contents: "Cloudbase"
+      }
+
+      email {
+        contents: "billing@cloudbase.example"
+      }
+
+      filename {
+        contents: "cloudbase-2026-12.pdf"
+      }
+
+      subject {
+        contents: "Your monthly subscription"
+      }
+
+      pdfs {
+        contents: "1"
+      }
+    }
+
+    entry1 = frame : entries.entry {
+      left: 0px,
+      top: 395px,
+
+      rule {
+        fill[0].color: c.color.ink
+      }
+
+      subject {
+        contents: "Demo expense document"
+      }
+
+      filename {
+        contents: "mailtobills-demo-receipt.pdf"
+      }
+
+      email {
+        contents: "billing@example.com"
+      }
+
+      sender {
+        contents: "Example"
+      }
+
+      received {
+        contents: "02 Dec 2026"
+      }
+
+      sequence {
+        contents: "001"
+      }
+    }
+  }
+
+  archiveFooter = frame {
+    left: 80px,
+    top: 899px,
+    width: grid.layout.content,
+    height: 64px,
+    children: [
+      archive,
+      item202612Zip,
+      item6PrimaryPdfsManifestCsv,
+      item3FewerDocumentsThanNovember
+    ],
+
+    archive = asset {
+      left: 0px,
+      top: 21px,
+      width: 20px,
+      height: 20px,
+      fill: c.color.ink,
+      contents: iconArchiveArt,
+      sizing: .stretch
+    }
+
+    item202612Zip = text {
+      left: 33px,
+      top: 21px,
+      fill: c.color.ink,
+      contents: "2026-12.zip",
+      font-size: typography.size.body,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: 0.6667%
+    }
+
+    item6PrimaryPdfsManifestCsv = text : styles.body {
+      left: 179px,
+      top: 21px,
+      contents: "6 primary PDFs + manifest.csv"
+    }
+
+    item3FewerDocumentsThanNovember = text {
+      left: 962px,
+      top: 22px,
+      width: 318px,
+      fill: c.color.muted,
+      contents: "3 fewer documents than November",
+      font-size: typography.size.caption,
+      font-family: typography.font.sans,
+      font-style: "Regular",
+      line-height: typography.leading.ui,
+      letter-spacing: -2.2%,
+      align: .right
+    }
+  }
+}

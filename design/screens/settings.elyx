@@ -1,0 +1,986 @@
+use "resources/fonts/inter-400.woff2"
+use "resources/fonts/inter-500.woff2"
+use "resources/fonts/inter-600.woff2"
+use "resources/fonts/inter-700.woff2"
+use "resources/fonts/ibm-plex-mono-500.woff2"
+
+import "controls/type.elyx" as styles
+import "tokens/typography.elyx" as typography
+import "tokens/colors.elyx" as c
+import "blocks/navigation.elyx" as nav
+import "tokens/layout.elyx" as grid
+import "controls/actions.elyx" as actions
+import "resources/assets/icon-arrow-up-right.svg" as iconArrowUpRightArt
+import "resources/assets/icon-arrow-left.svg" as iconArrowLeftArt
+import "resources/assets/icon-chevron-down.svg" as iconChevronDownArt
+import "resources/assets/icon-circle-check.svg" as iconCircleCheckArt
+import "resources/assets/icon-mail.svg" as iconMailArt
+import "resources/assets/icon-monitor.svg" as iconMonitorArt
+import "resources/assets/icon-moon.svg" as iconMoonArt
+import "resources/assets/icon-sun.svg" as iconSunArt
+
+export desktop = frame {
+  meta: {code: "src/web/app.ts#settings"},
+  left: 0px,
+  top: 0px,
+  width: grid.layout.desktop,
+  height: 1830px,
+  fill: c.color.canvas,
+  overflow: .clip,
+  children: [
+    navigation,
+    rule,
+    arrowLeft,
+    backToCollection,
+    settings,
+    claraExampleComFreePlan,
+    rule2,
+    collectionAddress,
+    trustedSenders,
+    accountant,
+    schedule,
+    preferences,
+    billing
+  ],
+
+  navigation = frame : nav.navigation {
+    left: 0px,
+    top: 0px
+  }
+
+  rule = frame {
+    left: 1149px,
+    top: 73px,
+    width: 92px,
+    height: 3px,
+    fill: c.color.accent
+  }
+
+  arrowLeft = asset {
+    left: 170px,
+    top: 122px,
+    width: 17px,
+    height: 17px,
+    fill: c.color.ink,
+    contents: iconArrowLeftArt,
+    sizing: .stretch
+  }
+
+  backToCollection = text {
+    left: 197px,
+    top: 121px,
+    fill: c.color.ink,
+    contents: "Back to collection",
+    font-size: typography.size.body,
+    font-family: typography.font.sans,
+    font-style: "Medium",
+    line-height: typography.leading.ui,
+    letter-spacing: -2.2%
+  }
+
+  settings = text {
+    left: 167px,
+    top: 171px,
+    fill: c.color.ink,
+    contents: "Settings",
+    font-size: typography.size.welcome,
+    font-family: typography.font.sans,
+    font-style: "SemiBold",
+    line-height: typography.leading.heading,
+    letter-spacing: -5.9%
+  }
+
+  claraExampleComFreePlan = text {
+    left: 909px,
+    top: 200px,
+    width: 361px,
+    fill: c.color.muted,
+    contents: "CLARA@EXAMPLE.COM   /   FREE PLAN",
+    font-size: typography.size.small,
+    font-family: typography.font.mono,
+    font-style: "Regular",
+    line-height: typography.leading.ui,
+    letter-spacing: 0.7692%,
+    align: .right
+  }
+
+  rule2 = frame {
+    left: 170px,
+    top: 266px,
+    width: 1100px,
+    height: 1px,
+    fill: c.color.ink
+  }
+
+  collectionAddress = frame {
+    left: 170px,
+    top: 267px,
+    width: 1100px,
+    height: 192px,
+    children: [
+      item01,
+      collectionAddress,
+      yourPrivateAddressForIncoming,
+      rule,
+      privateCollectionAddress
+    ],
+
+    item01 = text {
+      left: 0px,
+      top: 41px,
+      fill: c.color.muted,
+      contents: "01",
+      font-size: typography.size.caption,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: 1.24
+    }
+
+    collectionAddress = text {
+      left: 50px,
+      top: 37px,
+      fill: c.color.ink,
+      contents: "Collection address",
+      font-size: typography.size.section,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: 1.24,
+      letter-spacing: -4.2%
+    }
+
+    yourPrivateAddressForIncoming = text {
+      left: 50px,
+      top: 88px,
+      fill: c.color.muted,
+      contents: "Your private address for incoming\nPDFs. It can’t be changed.",
+      font-size: typography.size.body,
+      font-family: typography.font.sans,
+      font-style: "Regular",
+      line-height: 1.54,
+      letter-spacing: -2.5%
+    }
+
+    rule = frame {
+      left: 0px,
+      top: 191px,
+      width: 1100px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    privateCollectionAddress = frame {
+      left: 465px,
+      top: 52px,
+      width: 635px,
+      height: 64px,
+      fill: c.color.paper,
+      border: rgb(70.5882%, 70.5882%, 67.451%),
+      corner-radius: 6px,
+      children: [mail, inboxMailtobillsCom, copy],
+
+      mail = asset {
+        left: 20px,
+        top: 21px,
+        width: 21px,
+        height: 21px,
+        fill: c.color.muted,
+        contents: iconMailArt,
+        sizing: .stretch
+      }
+
+      inboxMailtobillsCom = text {
+        left: 56px,
+        top: 22px,
+        fill: c.color.ink,
+        contents: "inbox@mailtobills.com",
+        font-size: typography.size.action,
+        font-family: typography.font.mono,
+        font-style: "Regular",
+        line-height: 1.24
+      }
+
+      copy = frame : actions.copy {
+        left: 523px,
+        top: 10px,
+        height: 44px
+      }
+    }
+  }
+
+  trustedSenders = frame {
+    left: 170px,
+    top: 459px,
+    width: 1100px,
+    height: 240px,
+    children: [
+      item02,
+      trustedSenders,
+      onlyEmailsForwardedFromVerified,
+      rule,
+      claraExampleCom,
+      circleCheck,
+      primaryForwardingAddress,
+      rule2,
+      additionalForwardingAddresses,
+      pro,
+      upgradeToPro,
+      arrowUpRight
+    ],
+
+    item02 = text {
+      left: 0px,
+      top: 41px,
+      fill: c.color.muted,
+      contents: "02",
+      font-size: typography.size.caption,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: 1.24
+    }
+
+    trustedSenders = text {
+      left: 50px,
+      top: 37px,
+      fill: c.color.ink,
+      contents: "Trusted senders",
+      font-size: typography.size.section,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: 1.24,
+      letter-spacing: -4.2%
+    }
+
+    onlyEmailsForwardedFromVerified = text {
+      left: 50px,
+      top: 88px,
+      fill: c.color.muted,
+      contents: "Only emails forwarded from verified\naddresses enter your collection.",
+      font-size: typography.size.body,
+      font-family: typography.font.sans,
+      font-style: "Regular",
+      line-height: 1.54,
+      letter-spacing: -2.5%
+    }
+
+    rule = frame {
+      left: 0px,
+      top: 239px,
+      width: 1100px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    claraExampleCom = text {
+      left: 465px,
+      top: 43px,
+      fill: c.color.ink,
+      contents: "clara@example.com",
+      font-size: typography.size.action,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: 1.24,
+      letter-spacing: -2.5%
+    }
+
+    circleCheck = asset {
+      left: 1078px,
+      top: 44px,
+      width: 19px,
+      height: 19px,
+      fill: c.color.ink,
+      contents: iconCircleCheckArt,
+      sizing: .stretch
+    }
+
+    primaryForwardingAddress = text : styles.label {
+      left: 465px,
+      top: 75px,
+      contents: "PRIMARY FORWARDING ADDRESS"
+    }
+
+    rule2 = frame {
+      left: 465px,
+      top: 112px,
+      width: 635px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    additionalForwardingAddresses = text {
+      left: 465px,
+      top: 135px,
+      fill: c.color.ink,
+      contents: "Additional forwarding addresses",
+      font-size: typography.size.body,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: 1.24,
+      letter-spacing: -2.5%
+    }
+
+    pro = frame {
+      left: 719px,
+      top: 133px,
+      width: 40px,
+      height: 21px,
+      fill: rgb(100%, 86.6667%, 78.0392%),
+      corner-radius: 3px,
+      children: pro,
+
+      pro = text {
+        left: 0px,
+        top: 4px,
+        width: 40px,
+        fill: c.color.ink,
+        contents: "PRO",
+        font-size: typography.size.label,
+        font-family: typography.font.mono,
+        font-style: "Regular",
+        line-height: 1.24,
+        align: .center
+      }
+    }
+
+    upgradeToPro = text {
+      left: 465px,
+      top: 176px,
+      fill: c.color.ink,
+      contents: "Upgrade to Pro",
+      font-size: typography.size.body,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: 1.24,
+      letter-spacing: -2.5%
+    }
+
+    arrowUpRight = asset {
+      left: 585px,
+      top: 176px,
+      width: 17px,
+      height: 17px,
+      fill: c.color.ink,
+      contents: iconArrowUpRightArt,
+      sizing: .stretch
+    }
+  }
+
+  accountant = frame {
+    left: 170px,
+    top: 699px,
+    width: 1100px,
+    height: 274px,
+    children: [
+      item03,
+      accountant,
+      directExportsGoToYour,
+      rule,
+      nameOptional,
+      accountantEmail,
+      inputMartaSilva,
+      inputAccountantExampleCom,
+      saveAccountant
+    ],
+
+    item03 = text {
+      left: 0px,
+      top: 41px,
+      fill: c.color.muted,
+      contents: "03",
+      font-size: typography.size.caption,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: 1.24
+    }
+
+    accountant = text {
+      left: 50px,
+      top: 37px,
+      fill: c.color.ink,
+      contents: "Accountant",
+      font-size: typography.size.section,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: 1.24,
+      letter-spacing: -4.2%
+    }
+
+    directExportsGoToYour = text {
+      left: 50px,
+      top: 88px,
+      fill: c.color.muted,
+      contents: "Direct exports go to your accountant,\nwith a copy to you.",
+      font-size: typography.size.body,
+      font-family: typography.font.sans,
+      font-style: "Regular",
+      line-height: 1.54,
+      letter-spacing: -2.5%
+    }
+
+    rule = frame {
+      left: 0px,
+      top: 273px,
+      width: 1100px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    nameOptional = text {
+      left: 465px,
+      top: 43px,
+      fill: c.color.ink,
+      contents: "Name (optional)",
+      font-size: typography.size.body,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: 1.24,
+      letter-spacing: -2.5%
+    }
+
+    accountantEmail = text {
+      left: 743px,
+      top: 43px,
+      fill: c.color.ink,
+      contents: "Accountant email",
+      font-size: typography.size.body,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: 1.24,
+      letter-spacing: -2.5%
+    }
+
+    inputMartaSilva = frame {
+      left: 465px,
+      top: 78px,
+      width: 260px,
+      height: 46px,
+      fill: c.color.paper,
+      border: rgb(70.5882%, 70.5882%, 67.451%),
+      corner-radius: grid.layout.radius,
+      children: martaSilva,
+
+      martaSilva = text {
+        left: 15px,
+        top: 14px,
+        fill: c.color.muted,
+        contents: "Marta Silva",
+        font-size: typography.size.body,
+        font-family: typography.font.sans,
+        font-style: "Regular",
+        line-height: 1.24,
+        letter-spacing: -2.5%
+      }
+    }
+
+    inputAccountantExampleCom = frame {
+      left: 743px,
+      top: 78px,
+      width: 357px,
+      height: 46px,
+      fill: c.color.paper,
+      border: rgb(70.5882%, 70.5882%, 67.451%),
+      corner-radius: grid.layout.radius,
+      children: accountantExampleCom,
+
+      accountantExampleCom = text {
+        left: 15px,
+        top: 14px,
+        fill: c.color.muted,
+        contents: "accountant@example.com",
+        font-size: typography.size.body,
+        font-family: typography.font.sans,
+        font-style: "Regular",
+        line-height: 1.24,
+        letter-spacing: -2.5%
+      }
+    }
+
+    saveAccountant = frame : actions.save {
+      left: 465px,
+      top: 156px
+    }
+  }
+
+  schedule = frame {
+    left: 170px,
+    top: 973px,
+    width: 1100px,
+    height: 199px,
+    children: [
+      item04,
+      exportSchedule,
+      automateYourMonthlyHandover,
+      rule,
+      pro,
+      sendThePreviousMonthS,
+      upgradeToPro
+    ],
+
+    item04 = text {
+      left: 0px,
+      top: 41px,
+      fill: c.color.muted,
+      contents: "04",
+      font-size: typography.size.caption,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: 1.24
+    }
+
+    exportSchedule = text {
+      left: 50px,
+      top: 37px,
+      fill: c.color.ink,
+      contents: "Export schedule",
+      font-size: typography.size.section,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: 1.24,
+      letter-spacing: -4.2%
+    }
+
+    automateYourMonthlyHandover = text {
+      left: 50px,
+      top: 88px,
+      fill: c.color.muted,
+      contents: "Automate your monthly handover.",
+      font-size: typography.size.body,
+      font-family: typography.font.sans,
+      font-style: "Regular",
+      line-height: 1.54,
+      letter-spacing: -2.5%
+    }
+
+    rule = frame {
+      left: 0px,
+      top: 198px,
+      width: 1100px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    pro = frame {
+      left: 264px,
+      top: 43px,
+      width: 40px,
+      height: 21px,
+      fill: rgb(100%, 86.6667%, 78.0392%),
+      corner-radius: 3px,
+      children: pro,
+
+      pro = text {
+        left: 0px,
+        top: 4px,
+        width: 40px,
+        fill: c.color.ink,
+        contents: "PRO",
+        font-size: typography.size.label,
+        font-family: typography.font.mono,
+        font-style: "Regular",
+        line-height: 1.24,
+        align: .center
+      }
+    }
+
+    sendThePreviousMonthS = text {
+      left: 465px,
+      top: 39px,
+      fill: c.color.ink,
+      contents: "Send the previous month’s ZIP automatically. Each archive includes\nthe primary PDFs and a CSV manifest.",
+      font-size: typography.size.row,
+      font-family: typography.font.sans,
+      font-style: "Regular",
+      line-height: 1.54,
+      letter-spacing: -2.5%
+    }
+
+    upgradeToPro = frame : actions.upgrade {
+      left: 465px,
+      top: 112px
+    }
+  }
+
+  preferences = frame {
+    left: 170px,
+    top: 1172px,
+    width: 1100px,
+    height: 279px,
+    children: [
+      item05,
+      preferences,
+      chooseYourThemeAndLanguage,
+      rule,
+      theme,
+      appliesToThisBrowser,
+      appearance,
+      rule2,
+      language,
+      savedToYourAccount,
+      languageSelector
+    ],
+
+    item05 = text {
+      left: 0px,
+      top: 41px,
+      fill: c.color.muted,
+      contents: "05",
+      font-size: typography.size.caption,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: 1.24
+    }
+
+    preferences = text {
+      left: 50px,
+      top: 37px,
+      fill: c.color.ink,
+      contents: "Preferences",
+      font-size: typography.size.section,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: 1.24,
+      letter-spacing: -4.2%
+    }
+
+    chooseYourThemeAndLanguage = text {
+      left: 50px,
+      top: 88px,
+      fill: c.color.muted,
+      contents: "Choose your theme and language.",
+      font-size: typography.size.body,
+      font-family: typography.font.sans,
+      font-style: "Regular",
+      line-height: 1.54,
+      letter-spacing: -2.5%
+    }
+
+    rule = frame {
+      left: 0px,
+      top: 278px,
+      width: 1100px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    theme = text {
+      left: 465px,
+      top: 42px,
+      fill: c.color.ink,
+      contents: "Theme",
+      font-size: typography.size.row,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: 1.24,
+      letter-spacing: -2.5%
+    }
+
+    appliesToThisBrowser = text {
+      left: 465px,
+      top: 73px,
+      fill: c.color.muted,
+      contents: "Applies to this browser.",
+      font-size: typography.size.caption,
+      font-family: typography.font.sans,
+      font-style: "Regular",
+      line-height: 1.24,
+      letter-spacing: -2.5%
+    }
+
+    appearance = frame {
+      left: 802px,
+      top: 44px,
+      width: 298px,
+      height: 45px,
+      border: rgb(70.5882%, 70.5882%, 67.451%),
+      corner-radius: grid.layout.radius,
+      children: [lightSelected, sun, light, moon, dark, monitor, system],
+
+      lightSelected = frame {
+        left: 3px,
+        top: 3px,
+        width: 93px,
+        height: 39px,
+        fill: c.color.ink,
+        corner-radius: 4px
+      }
+
+      sun = asset {
+        left: 15px,
+        top: 14px,
+        width: 16px,
+        height: 16px,
+        fill: c.color.paper,
+        contents: iconSunArt,
+        sizing: .stretch
+      }
+
+      light = text {
+        left: 39px,
+        top: 14px,
+        fill: c.color.paper,
+        contents: "Light",
+        font-size: typography.size.caption,
+        font-family: typography.font.sans,
+        font-style: "SemiBold",
+        line-height: 1.24,
+        letter-spacing: -2.5%
+      }
+
+      moon = asset {
+        left: 109px,
+        top: 14px,
+        width: 16px,
+        height: 16px,
+        fill: c.color.muted,
+        contents: iconMoonArt,
+        sizing: .stretch
+      }
+
+      dark = text {
+        left: 133px,
+        top: 14px,
+        fill: c.color.ink,
+        contents: "Dark",
+        font-size: typography.size.caption,
+        font-family: typography.font.sans,
+        font-style: "SemiBold",
+        line-height: 1.24,
+        letter-spacing: -2.5%
+      }
+
+      monitor = asset {
+        left: 194px,
+        top: 14px,
+        width: 16px,
+        height: 16px,
+        fill: c.color.muted,
+        contents: iconMonitorArt,
+        sizing: .stretch
+      }
+
+      system = text {
+        left: 218px,
+        top: 14px,
+        fill: c.color.ink,
+        contents: "System",
+        font-size: typography.size.caption,
+        font-family: typography.font.sans,
+        font-style: "SemiBold",
+        line-height: 1.24,
+        letter-spacing: -2.5%
+      }
+    }
+
+    rule2 = frame {
+      left: 465px,
+      top: 129px,
+      width: 635px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    language = text {
+      left: 465px,
+      top: 162px,
+      fill: c.color.ink,
+      contents: "Language",
+      font-size: typography.size.row,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: 1.24,
+      letter-spacing: -2.5%
+    }
+
+    savedToYourAccount = text {
+      left: 465px,
+      top: 194px,
+      fill: c.color.muted,
+      contents: "Saved to your account.",
+      font-size: typography.size.caption,
+      font-family: typography.font.sans,
+      font-style: "Regular",
+      line-height: 1.24,
+      letter-spacing: -2.5%
+    }
+
+    languageSelector = frame {
+      left: 802px,
+      top: 164px,
+      width: 298px,
+      height: 45px,
+      fill: c.color.paper,
+      border: rgb(70.5882%, 70.5882%, 67.451%),
+      corner-radius: grid.layout.radius,
+      children: [english, chevronDown],
+
+      english = text {
+        left: 16px,
+        top: 13px,
+        fill: c.color.ink,
+        contents: "English",
+        font-size: typography.size.body,
+        font-family: typography.font.sans,
+        font-style: "Medium",
+        line-height: 1.24,
+        letter-spacing: -2.5%
+      }
+
+      chevronDown = asset {
+        left: 265px,
+        top: 13px,
+        width: 17px,
+        height: 17px,
+        fill: c.color.ink,
+        contents: iconChevronDownArt,
+        sizing: .stretch
+      }
+    }
+  }
+
+  billing = frame {
+    left: 170px,
+    top: 1451px,
+    width: 1100px,
+    height: 311px,
+    children: [
+      item06,
+      planBilling,
+      pricesInEurExcludingVat,
+      rule,
+      free,
+      currentPlan,
+      unlimitedCollectionAndManualZip,
+      rule2,
+      pro,
+      item9Month,
+      directExportsMonthlyDeliveryAnd,
+      upgradeToPro
+    ],
+
+    item06 = text {
+      left: 0px,
+      top: 41px,
+      fill: c.color.muted,
+      contents: "06",
+      font-size: typography.size.caption,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: 1.24
+    }
+
+    planBilling = text {
+      left: 50px,
+      top: 37px,
+      fill: c.color.ink,
+      contents: "Plan & billing",
+      font-size: typography.size.section,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: 1.24,
+      letter-spacing: -4.2%
+    }
+
+    pricesInEurExcludingVat = text {
+      left: 50px,
+      top: 88px,
+      fill: c.color.muted,
+      contents: "Prices in EUR, excluding VAT.",
+      font-size: typography.size.body,
+      font-family: typography.font.sans,
+      font-style: "Regular",
+      line-height: 1.54,
+      letter-spacing: -2.5%
+    }
+
+    rule = frame {
+      left: 0px,
+      top: 310px,
+      width: 1100px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    free = text {
+      left: 465px,
+      top: 37px,
+      fill: c.color.ink,
+      contents: "Free",
+      font-size: typography.size.brand,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: 1.24,
+      letter-spacing: -2.5%
+    }
+
+    currentPlan = text {
+      left: 534px,
+      top: 46px,
+      fill: c.color.ink,
+      contents: "CURRENT PLAN",
+      font-size: typography.size.label,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: 1.24
+    }
+
+    unlimitedCollectionAndManualZip = text {
+      left: 465px,
+      top: 83px,
+      fill: c.color.muted,
+      contents: "Unlimited collection and manual ZIP downloads.",
+      font-size: typography.size.row,
+      font-family: typography.font.sans,
+      font-style: "Regular",
+      line-height: 1.54,
+      letter-spacing: -2.5%
+    }
+
+    rule2 = frame {
+      left: 465px,
+      top: 133px,
+      width: 635px,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    pro = text {
+      left: 465px,
+      top: 162px,
+      fill: c.color.ink,
+      contents: "Pro",
+      font-size: typography.size.brand,
+      font-family: typography.font.sans,
+      font-style: "SemiBold",
+      line-height: 1.24,
+      letter-spacing: -2.5%
+    }
+
+    item9Month = text {
+      left: 526px,
+      top: 171px,
+      fill: c.color.ink,
+      contents: "€9 / MONTH",
+      font-size: typography.size.small,
+      font-family: typography.font.mono,
+      font-style: "Regular",
+      line-height: 1.24
+    }
+
+    directExportsMonthlyDeliveryAnd = text {
+      left: 465px,
+      top: 209px,
+      fill: c.color.muted,
+      contents: "Direct exports, monthly delivery and additional\nverified forwarding addresses.",
+      font-size: typography.size.body,
+      font-family: typography.font.sans,
+      font-style: "Regular",
+      line-height: 1.54,
+      letter-spacing: -2.5%
+    }
+
+    upgradeToPro = frame : actions.upgrade {
+      left: 933px,
+      top: 200px,
+      height: 45px
+    }
+  }
+}

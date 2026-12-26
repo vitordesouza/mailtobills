@@ -1,0 +1,17 @@
+node_modules/
+.env*
+.DS_Store
+.elyx/
+*.pdf
+*.eml
+*.mbox
+*.zip
+*.csv
+*.jsonl
+*.sqlite*
+*.log
+private/
+corpus/
+results/
+output/
+dist/
