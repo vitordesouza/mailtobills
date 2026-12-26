@@ -1,6 +1,6 @@
 # Operação do Arquivo
 
-O serviço vive na VPS da Boomich em `/opt/mailtobills`, como projeto Compose `mailtobills`. O túnel gerido `mtb-arquivo` da Cloudflare liga exclusivamente `arquivo.mailtobills.com` a `http://arquivo:4317`. A última regra devolve 404. Só o conector e a aplicação partilham a rede do projeto. Nenhuma porta é publicada. O Caddy e os serviços anteriores são independentes.
+O Dokploy mantém uma instância do Arquivo e o conector Cloudflare na mesma rede privada, sem publicar portas. A página pública em `mailtobills.com` serve apenas a demonstração e os recursos públicos. A aplicação em `app.mailtobills.com` recebe os pedidos autenticados. Os endereços antigos `www` e `arquivo` redirecionam para os respetivos destinos. Os quatro nomes usam o mesmo túnel, com uma última regra de 404.
 
 O modo alojado exige `MTB_PUBLIC_ORIGIN` com HTTPS, Host correspondente e o protocolo indicado pelo túnel. **Mantém o processo inacessível a ligações diretas**. O cookie é exclusivo do domínio, Secure, HttpOnly e SameSite Strict. Há um processo de aplicação, uma base SQLite por conta e códigos temporários em memória. Pede outro código se o processo reiniciar durante a entrada.
 
@@ -13,7 +13,7 @@ O modo alojado exige `MTB_PUBLIC_ORIGIN` com HTTPS, Host correspondente e o prot
 
 ## Preparar o lançamento
 
-Esta versão mantém a autenticação em `/` e `/#conta`. Acrescenta `/exemplo` e `/privacidade` no mesmo serviço, com a diretiva de não indexação. Não alterar o domínio principal, o site anterior, a sua caixa de correio nem os registos de DNS. A receção automática não constitui uma autorização de leitura.
+A autenticação vive em `https://app.mailtobills.com/`. A demonstração pública usa documentos fictícios. A receção automática não constitui uma autorização de leitura.
 
 Antes de admitir documentos reais de convidados, validar no ambiente de destino os pontos seguintes.
 
@@ -67,9 +67,7 @@ O utilitário identifica o produto pelo campo `custom_data.mailtobills`, verific
 
 ### Contacto para privacidade e convites
 
-A [política do serviço anterior](https://mailtobills.com/privacy) indica `support@mailtobills.com`. Na verificação de 25 de dezembro de 2026, esse endereço não tinha uma regra ativa na Cloudflare e a regra geral estava desligada. O endereço publicado não basta para concluir que os pedidos chegam.
-
-O contacto está por decidir. Manter o correio inalterado. Antes de usar este endereço no Arquivo, confirmar quem acompanha os pedidos. Com autorização para alterar o correio, criar apenas a [regra de encaminhamento](https://developers.cloudflare.com/email-service/configuration/email-routing-addresses/) para esse endereço e um destino verificado. Preservar as regras existentes, o MX e o subdomínio do Resend. Verificar receção e remetente da resposta com uma mensagem fictícia autorizada. [Responder diretamente da caixa de destino pode revelar esse endereço](https://developers.cloudflare.com/email-service/reference/postmaster/). Não solicitar PDFs ou códigos de acesso por este canal.
+O correio do domínio principal usa o Google Workspace. Antes de abrir os registos, confirmar o acompanhamento de `support@mailtobills.com` e o remetente das respostas. Nunca pedir PDFs ou códigos de acesso por este canal.
 
 ### Verificar o Gemini para convidados em Portugal
 
@@ -77,37 +75,16 @@ O contacto está por decidir. Manter o correio inalterado. Antes de usar este en
 2. No [AI Studio](https://aistudio.google.com/api-keys), identificar o projeto da chave usada pela instalação. Confirmar no [projeto](https://aistudio.google.com/projects) que está associado a uma conta Cloud Billing ativa. Se houver acesso administrativo por linha de comandos, `gcloud billing projects describe "$PROJECT_ID" --format='value(billingEnabled)'` deve devolver `True` para esse mesmo projeto. Registar o resultado e a data em privado, sem copiar chaves. A mera existência da chave e a variável `MTB_GEMINI_PAID` não demonstram o estado da faturação.
 3. Rever o [acordo de tratamento](https://business.safety.google/processorterms/) e as transferências. No serviço pago, os [termos](https://ai.google.dev/gemini-api/terms#data-use-paid) excluem o uso normal de pedidos e respostas para melhorar os produtos da Google. A Google admite processamento temporário fora do EEE. Para [monitorização de abusos](https://ai.google.dev/gemini-api/docs/usage-policies), indica retenção de 55 dias e possível revisão de conteúdo sinalizado.
 4. Verificar no [AI Studio](https://aistudio.google.com/logs) se o registo de conteúdo de `generateContent` está desligado. A Google ativa-o por omissão nos projetos criados a partir de 26 de outubro de 2026. A aplicação envia [`store: false` por pedido](https://ai.google.dev/gemini-api/docs/logs-datasets#request-logging), independentemente da configuração do projeto. Esta escolha não elimina o controlo de abusos nem o histórico anterior. Não incluir dados de clientes em conjuntos de dados, partilhas ou comentários à Google. Consultar a [política de registos](https://ai.google.dev/gemini-api/docs/logs-policy).
-5. Ensaiar com contas fictícias e respostas simuladas. Um envio real à Google precisa de autorização própria. Só após as verificações anteriores, ativar as permissões por conta conforme o [README](README.md). Repetir a verificação ao mudar de projeto ou chave. Se a faturação deixar de estar confirmada, remover a declaração e a lista de leitura e reiniciar a aplicação.
+5. Ensaiar com contas fictícias e respostas simuladas. Um envio real à Google precisa de autorização própria. Só após as verificações anteriores, ativar as permissões por conta conforme o [README](README.pt-PT.md). Repetir a verificação ao mudar de projeto ou chave. Se a faturação deixar de estar confirmada, remover a declaração e a lista de leitura e reiniciar a aplicação.
 
 ## Publicar uma versão
 
-Na raiz do rebuild, usa um commit limpo para o código e os recursos da versão. O Elyx e o compilador ficam no Mac. Só os recursos usados em execução, o código de servidor, as dependências de produção e os ficheiros de lançamento seguem para a VPS. Define `DEPLOY_HOST` como o destino SSH autorizado na rede privada e verifica a chave do servidor.
+O [Dockerfile](Dockerfile) instala as dependências bloqueadas, valida os desenhos, verifica os tipos, gera a demonstração e executa os testes. A etapa final copia os recursos compilados para uma imagem de execução sem as ferramentas de desenvolvimento.
 
-```sh
-set -eo pipefail
-pnpm install --frozen-lockfile
-pnpm test
-rev=$(git rev-parse HEAD)
-git diff --exit-code HEAD -- src poc/fields.ts poc/pdf.ts design/resources design/tokens scripts ops package.json pnpm-lock.yaml pnpm-workspace.yaml Dockerfile .dockerignore compose.yaml
-COPYFILE_DISABLE=1 tar --no-xattrs -cf - Dockerfile .dockerignore compose.yaml package.json pnpm-lock.yaml pnpm-workspace.yaml src/*.ts src/web/*.html poc/fields.ts poc/pdf.ts scripts/snapshot.ts scripts/backup.ts ops/mailtobills-*.{service,timer} design/resources/assets/*.{png,svg,txt} design/resources/fonts/*.{woff2,txt} dist/app.js dist/login.js dist/app.css dist/example/{index.html,launch.html,tour.js,folheto.pdf,fatura.jpg,recibo.jpg,folheto.jpg,2026-01-001.pdf,2026-01-002.pdf,2026-01.zip} |
-  ssh "$DEPLOY_HOST" "set -eu; cd /opt/mailtobills/releases; mkdir -m700 $rev; cd $rev; tar -xf -; export GIT_SHA=$rev; docker compose config --quiet; docker compose build arquivo"
-```
-
-Na VPS, define `rev` com o mesmo identificador de commit e ativa a versão após validar a imagem. Em caso de falha, conserva os dados e volta à versão anterior compatível através da mesma sequência com o identificador anterior. Uma alteração de esquema incompatível exige restaurar uma cópia correspondente antes de voltar.
-
-```sh
-set -eu
-cd "/opt/mailtobills/releases/$rev"
-export GIT_SHA="$rev"
-docker compose up -d --wait --wait-timeout 90
-docker compose ps
-curl -fsS https://arquivo.mailtobills.com/ | grep 'Entrar no Arquivo'
-curl -fsS https://arquivo.mailtobills.com/exemplo | grep 'Ver um exemplo'
-curl -fsS https://arquivo.mailtobills.com/privacidade | grep 'Privacidade no Arquivo'
-ln -sfn "releases/$rev" /opt/mailtobills/current
-```
-
-Para suspender o acesso público, para apenas o serviço `connector` neste projeto. Confirmar sempre a página de entrada, a rejeição de um pedido sem sessão, a receção e os dados da conta. Não imprimir sessões, emails, códigos ou PDFs nos relatórios.
+1. Validar o commit de `main` com `pnpm test` e `docker build --build-arg GIT_SHA="$(git rev-parse HEAD)" .`.
+2. Rever e integrar a versão em `production`. O servidor verifica essa referência, compila a imagem exata e guarda uma cópia consistente antes da troca. O Dokploy aplica a configuração privada. O ficheiro Compose deste projeto serve de referência para uma instalação independente. Nunca iniciar outra instância com os mesmos dados ou destinatários.
+3. Verificar a página pública, a entrada e os redirecionamentos. Confirmar a rejeição de um pedido sem sessão. Não imprimir sessões, emails, códigos ou PDFs nos relatórios.
+4. Se a verificação falhar, confirmar que a imagem anterior foi reposta e que as publicações estão suspensas. Uma alteração de esquema incompatível exige restaurar uma cópia correspondente antes de voltar.
 
 ## Cópia local de todas as contas
 
@@ -117,7 +94,7 @@ Com a imagem em execução, cria um diretório de cópia privado, fora da pasta 
 cd /opt/mailtobills
 umask 077
 mkdir -p snapshots
-rev=$(basename "$(readlink current)")
+rev=${REVISION:?Indica a revisão em execução no Dokploy}
 docker run --rm --network none --read-only --cap-drop=ALL \
   -v "$PWD/data:/data:ro" -v "$PWD/snapshots:/snapshots" -e MTB_HOME=/data \
   "mailtobills:$rev" node scripts/snapshot.ts "/snapshots/$(date -u +%Y%m%dT%H%M%SZ)"
