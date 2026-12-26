@@ -804,3 +804,92 @@ test("public example uses the real monthly export and leaves login and privacy a
   assert.equal(codes.size, 0);
   assert.equal(db.collection("2026-01").docs.length, 0);
 });
+
+test("the public site only serves the demo and redirects old entry points without forwarding credentials", async (t) => {
+  const db = fixture(t);
+  const { mock, codes } = provider();
+  const server = application(db, access, mock, "https://app.mailtobills.com");
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => server.close());
+  const addr = server.address();
+  assert.ok(addr && typeof addr !== "string");
+  const { request } = await import("node:http");
+  async function visit(
+    path: string,
+    host = "mailtobills.com",
+    method = "GET",
+    proto = "https",
+  ) {
+    const req = request({
+      host: "127.0.0.1",
+      port: (addr as import("node:net").AddressInfo).port,
+      path,
+      method,
+      headers: {
+        host,
+        "x-forwarded-proto": proto,
+        "sec-fetch-site": "cross-site",
+      },
+    });
+    const response = once(req, "response");
+    req.end();
+    const [res] = (await response) as [import("node:http").IncomingMessage];
+    let body = "";
+    for await (const chunk of res) body += chunk;
+    return { status: res.statusCode, headers: res.headers, body };
+  }
+  const home = await visit("/?utm_source=github");
+  assert.equal(home.status, 200);
+  assert.match(home.body, /href="https:\/\/app\.mailtobills\.com\/"/);
+  assert.match(home.body, /Beta privada/);
+  assert.equal(home.headers["set-cookie"], undefined);
+  assert.equal(home.headers["x-robots-tag"], undefined);
+  for (const path of [
+    "/privacidade",
+    "/exemplo",
+    "/exemplo/tour.js",
+    "/assets/postmark.svg",
+    "/app.css",
+    "/exemplo/2026-01.zip",
+  ])
+    assert.equal((await visit(path)).status, 200);
+  for (const path of [
+    "/app.js",
+    "/pdf/" + "a".repeat(64),
+    "/auth/start",
+    "/assets/../server.ts",
+    "/exemplo/../index.html",
+    "/assets/missing.svg",
+  ])
+    assert.equal((await visit(path)).status, 404);
+  for (const host of [
+    "www.mailtobills.com",
+    "mailtobills.com",
+    "arquivo.mailtobills.com",
+  ])
+    assert.equal((await visit("/auth/start", host, "POST")).status, 403);
+  assert.equal(codes.size, 0);
+  assert.equal((await visit("/", "mailtobills.com.evil.example")).status, 403);
+  assert.equal(
+    (await visit("/", "www.mailtobills.com")).headers.location,
+    "https://mailtobills.com/",
+  );
+  assert.equal(
+    (await visit("//evil.example/?secret=x", "arquivo.mailtobills.com")).headers
+      .location,
+    "https://app.mailtobills.com/",
+  );
+  assert.equal(
+    (await visit("/privacidade", "arquivo.mailtobills.com")).headers.location,
+    "https://mailtobills.com/privacidade",
+  );
+  assert.equal(
+    (await visit("/", "mailtobills.com", "GET", "http")).headers.location,
+    "https://mailtobills.com/",
+  );
+  assert.equal((await visit("/", "mailtobills.com", "GET", "")).status, 403);
+  const login = await visit("/", "app.mailtobills.com");
+  assert.match(login.body, /Entrar no Arquivo/);
+  assert.match(login.headers["x-robots-tag"] as string, /noindex/);
+});

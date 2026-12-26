@@ -52,7 +52,7 @@ for (const [source, target] of [
 ]) {
   const page = readFileSync(source, "utf8")
     .replace('type="module"', "defer")
-    .replaceAll('href="/"', 'href="https://arquivo.mailtobills.com/"')
+    .replaceAll('href="/"', 'href="https://app.mailtobills.com/"')
     .replaceAll('href="/privacidade', 'href="privacidade.html')
     .replace(/href="\/exemplo(?=["#])/g, 'href="index.html')
     .replace(/(src|href)="\//g, '$1="');

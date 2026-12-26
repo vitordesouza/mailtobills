@@ -1,3 +1,4 @@
+import { appOrigin, companionSite, publicFiles } from "./public-site.ts";
 import { createServer, type IncomingMessage } from "node:http";
 import { readFileSync } from "node:fs";
 import { setTimeout as wait } from "node:timers/promises";
@@ -80,7 +81,7 @@ export function application(
   const refresh = () => {
     for (const box of boxes.values()) void box.sync();
   };
-  const css = readFileSync("dist/app.css");
+  const servePublic = publicFiles(!!config.openSignup);
   const script = readFileSync("dist/app.js");
   const login = readFileSync("dist/login.js");
   const options = { requestTimeout: 60000, headersTimeout: 10000 };
@@ -102,6 +103,11 @@ export function application(
     try {
       const host = siteURL?.host ?? "127.0.0.1:" + req.socket.localPort;
       const origin = siteURL?.origin ?? "http://" + host;
+      if (origin === appOrigin && req.headers.host !== host) {
+        const path = companionSite(req, res);
+        if (path === undefined || servePublic(path, send, true)) return;
+        throw new Problem("Página não encontrada.", 404);
+      }
       if (siteURL) {
         res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
         if (req.headers.host !== host)
@@ -141,37 +147,7 @@ export function application(
         ["/", "/exemplo", "/privacidade"].includes(path)
       )
         return send("text/html; charset=utf-8", "");
-      if (req.method === "GET") {
-        if (path === "/privacidade")
-          return send(
-            "text/html; charset=utf-8",
-            readFileSync("src/web/privacy.html"),
-          );
-        if (path === "/exemplo")
-          return send(
-            "text/html; charset=utf-8",
-            readFileSync(
-              config.openSignup
-                ? "dist/example/launch.html"
-                : "dist/example/index.html",
-            ),
-          );
-        const sample =
-          /^\/exemplo\/(tour\.js|(?:fatura|recibo|folheto)\.jpg|2026-01\.zip|(?:2026-01-00[12]|folheto)\.pdf)$/.exec(
-            path,
-          );
-        if (sample) {
-          const file = sample[1];
-          const type = file.endsWith(".zip")
-            ? "application/zip"
-            : file.endsWith(".pdf")
-              ? "application/pdf"
-              : file.endsWith(".jpg")
-                ? "image/jpeg"
-                : "text/javascript";
-          return send(type, readFileSync("dist/example/" + file));
-        }
-      }
+      if (req.method === "GET" && servePublic(path, send)) return;
       const cookie = siteURL
         ? "__Host-arquivo="
         : "mtb_" + req.socket.localPort + "=";
@@ -213,21 +189,8 @@ export function application(
                   config.openSignup ? "open" : "private",
                 ),
           );
-        if (path === "/app.css") return send("text/css", css);
         if (path === "/login.js") return send("text/javascript", login);
         if (path === "/app.js") return send("text/javascript", script);
-        const asset = /^\/(assets|fonts)\/[a-z0-9-]+\.(woff2|svg|png)$/.exec(
-          path,
-        );
-        if (asset)
-          return send(
-            asset[2] === "woff2"
-              ? "font/woff2"
-              : asset[2] === "svg"
-                ? "image/svg+xml"
-                : "image/png",
-            readFileSync("design/resources" + path),
-          );
         const doc = /^\/pdf\/([a-f0-9]{64})(?:\/(\d+))?$/.exec(path);
         if (doc) {
           const { store } = requireAccess();
