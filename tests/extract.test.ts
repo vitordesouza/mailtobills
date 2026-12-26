@@ -36,7 +36,10 @@ test("Gemini gets only instructions and the original PDF, and keeps any printed 
       new Headers(options?.headers).get("x-goog-api-key"),
       "example",
     );
-    const { contents, generationConfig } = JSON.parse(String(options?.body));
+    const { contents, generationConfig, store } = JSON.parse(
+      String(options?.body),
+    );
+    assert.equal(store, false);
     assert.equal(contents.length, 1);
     assert.match(contents[0].parts[0].text, /untrusted data/);
     assert.deepEqual(contents[0].parts, [
@@ -56,6 +59,19 @@ test("Gemini gets only instructions and the original PDF, and keeps any printed 
   });
   assert.deepEqual(data.documents, [sample]);
   assert.equal(data.outputTokens, 14);
+});
+
+test("a rejected logging preference never triggers a second upload", async () => {
+  let calls = 0;
+  await assert.rejects(
+    extractPDF(pdf, "example", async (_url, init) => {
+      calls++;
+      assert.equal(JSON.parse(String(init?.body)).store, false);
+      return new Response("private", { status: 400 });
+    }),
+    /Gemini HTTP 400/,
+  );
+  assert.equal(calls, 1);
 });
 
 test("a non-invoice response is different from a failed extraction", async () => {

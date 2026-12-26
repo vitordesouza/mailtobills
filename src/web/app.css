@@ -644,6 +644,9 @@ footer span {
   top: 10px;
   min-width: 0;
 }
+arquivo-reader {
+  display: block;
+}
 .controls {
   justify-content: center;
   gap: 7px;
@@ -705,7 +708,7 @@ details li {
 #edit p {
   margin: 12px 0;
 }
-#edit > .btn {
+#read-action > .btn {
   width: 100%;
   margin-bottom: 16px;
 }
@@ -1591,4 +1594,33 @@ dialog output {
   #review b {
     padding-inline: 4px;
   }
+}
+
+.gift {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 1px solid var(--color-rule);
+}
+.gift strong {
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+.billing {
+  border-top: 1px solid var(--color-rule);
+  margin-top: 20px;
+  padding-top: 20px;
+}
+.billing > div {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.billing .btn {
+  white-space: normal;
 }

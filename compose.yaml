@@ -17,7 +17,7 @@ services:
     mem_limit: 1024m
     pids_limit: 128
     environment:
-      MTB_PUBLIC_ORIGIN: https://arquivo.mailtobills.com
+      MTB_PUBLIC_ORIGIN: https://app.mailtobills.com
       MTB_FROM: acesso@in.mailtobills.com
       MTB_INBOUND_DOMAIN: in.mailtobills.com
     volumes:

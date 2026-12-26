@@ -469,6 +469,17 @@ test("hosted mode accepts only the configured origin and issues a Secure host-on
     (await send("/", undefined, { host: "not-allowed.example.org" })).status,
     403,
   );
+  for (const path of ["/exemplo", "/privacidade"]) {
+    assert.equal(
+      (await send(path, undefined, { "Sec-Fetch-Site": "cross-site" })).status,
+      200,
+    );
+    assert.equal(
+      (await send(path, undefined, { "X-Forwarded-Proto": "http" })).headers
+        .location,
+      origin + path,
+    );
+  }
   const http = await send("/", undefined, { "X-Forwarded-Proto": "http" });
   assert.equal(http.status, 308);
   assert.equal(http.headers.location, origin + "/");
@@ -563,4 +574,336 @@ test("the snapshot preserves the private archive and credentials never move with
     restored.db.close();
   }
   await assert.rejects(snapshot(store.root, target), /EEXIST/);
+});
+
+test("guest PDF consent, isolation, limits and failure handling at the HTTP boundary", async (t) => {
+  const home = fixture(t);
+  const { codes, mock } = provider();
+  const blocked = "other@example.test";
+  const config = {
+    ...access,
+    guests: [guest, blocked],
+    readers: [guest],
+    paidGemini: true,
+  };
+  const bytes = pdf("approved");
+  const shared = home.addFile(bytes, 1, null);
+  const privateHash = home.addFile(pdf("not shared"), 1, null);
+  let attempts = 0;
+  let release!: () => void;
+  const wait = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let sent!: () => void;
+  const dispatched = new Promise<void>((resolve) => {
+    sent = resolve;
+  });
+  const server = application(home, config, mock, undefined, async (input) => {
+    attempts++;
+    assert.deepEqual(input, bytes);
+    if (attempts === 1) throw Error("secret upstream debug text");
+    sent();
+    await wait;
+    return { model: "test", documents: [], inputTokens: 1, outputTokens: 1 };
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => server.close());
+  const addr = server.address();
+  assert.ok(addr && typeof addr !== "string");
+  const base = "http://127.0.0.1:" + addr.port;
+  const post = (
+    path: string,
+    body: unknown,
+    headers: Record<string, string> = {},
+  ) =>
+    fetch(base + path, {
+      method: "POST",
+      headers: { origin: base, "X-Arquivo": "1", ...headers },
+      body: JSON.stringify(body),
+    });
+  async function login(email: string) {
+    const { id } = await (await post("/auth/start", { email })).json();
+    const res = await post("/auth/verify", {
+      email,
+      id,
+      code: codes.get(email),
+    });
+    const cookie = res.headers.get("set-cookie")!.split(";")[0];
+    const html = await (await fetch(base, { headers: { cookie } })).text();
+    return {
+      cookie,
+      "X-Session": /name="arquivo" content="(.*?)"/.exec(html)![1],
+    };
+  }
+  const authorized = await login(guest);
+  const other = await login(blocked);
+  const collection = async (headers: Record<string, string>) =>
+    (
+      await post(
+        "/collection",
+        { scope: "month", month: "2026-01", term: "" },
+        headers,
+      )
+    ).json();
+  assert.equal((await collection(authorized)).configured, true);
+  assert.equal((await collection(other)).configured, false);
+  for (const headers of [authorized, other]) {
+    const res = await fetch(base + "/import", {
+      method: "POST",
+      body: new Uint8Array(bytes),
+      headers: {
+        ...headers,
+        origin: base,
+        "X-Arquivo": "1",
+        "X-Received": "2026-01-03",
+        "content-type": "application/pdf",
+      },
+    });
+    assert.equal(res.status, 200);
+  }
+  const request = { hash: shared, version: 0, authorize: true };
+  assert.equal(
+    (await post("/read", { ...request, email: guest }, other)).status,
+    403,
+  );
+  for (const authorize of [undefined, false, 1, "true"])
+    assert.equal(
+      (await post("/read", { ...request, authorize }, authorized)).status,
+      400,
+    );
+  assert.equal(
+    (await post("/read", { ...request, hash: privateHash }, authorized)).status,
+    404,
+  );
+  assert.equal(
+    (await post("/read", { ...request, version: 2 }, authorized)).status,
+    409,
+  );
+  assert.equal(attempts, 0);
+  const failed = await post("/read", request, authorized);
+  assert.equal(failed.status, 502);
+  assert.equal(failed.headers.get("X-Reads-Left"), "9");
+  assert.doesNotMatch(await failed.text(), /secret/);
+  assert.equal((await collection(authorized)).docs[0].files[0].reading, null);
+  const next = post("/read", request, authorized);
+  await dispatched;
+  assert.equal((await post("/read", request, authorized)).status, 429);
+  release();
+  assert.equal((await next).status, 200);
+  assert.equal(attempts, 2);
+  assert.equal((await collection(authorized)).readsLeft, 8);
+  assert.deepEqual(
+    (await collection(authorized)).docs[0].files[0].reading.records,
+    [],
+  );
+  assert.equal(home.file(shared).reading, null);
+  assert.equal((await collection(other)).docs[0].files[0].reading, null);
+  assert.equal(
+    (await post("/read", { ...request, version: 1 }, authorized)).status,
+    409,
+  );
+  home.db
+    .prepare("UPDATE reading_usage SET attempts=10 WHERE email=?")
+    .run(guest);
+  assert.equal((await post("/read", request, authorized)).status, 429);
+  assert.equal(attempts, 2);
+});
+
+test("usage persists across restarts, resets at Lisbon midnight and needs both guest grants", async (t) => {
+  const { readings } = await import("../src/readings.ts");
+  const db = fixture(t);
+  const { mock } = provider();
+  const auth = accounts(db, { ...access, sendCode: mock.sendCode });
+  t.after(() => auth.close());
+  const member = auth.members.get(guest)!;
+  const config = { ...access, readers: [guest], paidGemini: true };
+  const fake = async () => {
+    throw Error("failed");
+  };
+  let now = new Date("2026-06-30T22:59Z");
+  const clock = () => now;
+  assert.equal(readings(db, config, null).allowed(member), false);
+  assert.equal(
+    readings(db, { ...config, paidGemini: false }, fake).allowed(member),
+    false,
+  );
+  assert.equal(
+    readings(db, { ...config, readers: [] }, fake).allowed(member),
+    false,
+  );
+  const requests = readings(db, config, fake, clock);
+  await assert.rejects(
+    requests.read(member, member.store.addFile(pdf("data"), 1, null), 0),
+    /falhou/,
+  );
+  assert.equal(readings(db, config, fake, clock).remaining(member), 9);
+  db.db
+    .prepare("INSERT INTO reading_usage VALUES(?,?,?)")
+    .run(owner, "2026-06-30", 49);
+  assert.equal(requests.remaining(member), 0);
+  now = new Date("2026-06-30T23:00Z");
+  assert.equal(requests.remaining(member), 10);
+});
+
+test("public example uses the real monthly export and leaves login and privacy accessible", async (t) => {
+  const { execFileSync } = await import("node:child_process");
+  const { writeFileSync } = await import("node:fs");
+  const db = fixture(t);
+  const { mock, codes } = provider();
+  const server = application(db, access, mock);
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => server.close());
+  const addr = server.address();
+  assert.ok(addr && typeof addr !== "string");
+  const base = "http://127.0.0.1:" + addr.port;
+  const get = (path: string) => fetch(base + path);
+  assert.match(await (await get("/")).text(), /Entrar no Arquivo/);
+  const example = await (await get("/exemplo")).text();
+  assert.match(example, /Ver um exemplo/);
+  assert.doesNotMatch(example, /target="_blank"/);
+  for (const id of ["recibo", "fatura", "folheto"]) {
+    assert.ok(example.includes(`data-reader="${id}"`));
+    assert.ok(
+      example.includes(`<arquivo-reader data-src="/exemplo/${id}.jpg"`),
+    );
+    const page = await get(`/exemplo/${id}.jpg`);
+    assert.equal(page.headers.get("content-type"), "image/jpeg");
+    const bytes = Buffer.from(await page.arrayBuffer());
+    assert.equal(bytes.readUInt16BE(), 0xffd8);
+  }
+  assert.equal((await get("/exemplo/outro.jpg")).status, 404);
+  assert.match(await (await get("/privacidade")).text(), /email completo/);
+  const zip = join(db.root, "sample.zip");
+  writeFileSync(
+    zip,
+    Buffer.from(await (await get("/exemplo/2026-01.zip")).arrayBuffer()),
+  );
+  const entry = (name: string) => execFileSync("unzip", ["-p", zip, name]);
+  assert.deepEqual(
+    execFileSync("unzip", ["-Z1", zip], { encoding: "utf8" })
+      .trim()
+      .split("\n")
+      .sort(),
+    ["2026-01-001.pdf", "2026-01-002.pdf", "manifest.csv", "registos.csv"],
+  );
+  const index = entry("manifest.csv").toString();
+  assert.equal(index.trim().split("\n").length, 3);
+  assert.doesNotMatch(index, /Folheto/);
+  const data = entry("registos.csv").toString().trim().split("\n");
+  assert.equal(data.length, 2);
+  assert.match(data[1], /2026-01-002.pdf.*Nuvem Azul.*24,90.*EUR/);
+  for (const name of ["2026-01-001.pdf", "2026-01-002.pdf"]) {
+    assert.deepEqual(
+      entry(name),
+      Buffer.from(await (await get("/exemplo/" + name)).arrayBuffer()),
+    );
+  }
+  assert.equal((await get("/exemplo/archive.sqlite")).status, 404);
+  assert.equal(codes.size, 0);
+  assert.equal(db.collection("2026-01").docs.length, 0);
+});
+
+test("the public site only serves the demo and redirects old entry points without forwarding credentials", async (t) => {
+  const db = fixture(t);
+  const { mock, codes } = provider();
+  const server = application(db, access, mock, "https://app.mailtobills.com");
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => server.close());
+  const addr = server.address();
+  assert.ok(addr && typeof addr !== "string");
+  const { request } = await import("node:http");
+  async function visit(
+    path: string,
+    host = "mailtobills.com",
+    method = "GET",
+    proto = "https",
+  ) {
+    const req = request({
+      host: "127.0.0.1",
+      port: (addr as import("node:net").AddressInfo).port,
+      path,
+      method,
+      headers: {
+        host,
+        "x-forwarded-proto": proto,
+        "sec-fetch-site": "cross-site",
+      },
+    });
+    const response = once(req, "response");
+    req.end();
+    const [res] = (await response) as [import("node:http").IncomingMessage];
+    let body = "";
+    for await (const chunk of res) body += chunk;
+    return { status: res.statusCode, headers: res.headers, body };
+  }
+  const home = await visit("/?utm_source=github");
+  assert.equal(home.status, 200);
+  assert.match(home.body, /href="https:\/\/app\.mailtobills\.com\/"/);
+  assert.match(home.body, /Beta privada/);
+  assert.equal(home.headers["set-cookie"], undefined);
+  assert.equal(home.headers["x-robots-tag"], undefined);
+  for (const path of [
+    "/privacidade",
+    "/exemplo",
+    "/exemplo/tour.js",
+    "/assets/postmark.svg",
+    "/app.css",
+    "/exemplo/2026-01.zip",
+  ])
+    assert.equal((await visit(path)).status, 200);
+  for (const path of [
+    "/app.js",
+    "/pdf/" + "a".repeat(64),
+    "/auth/start",
+    "/assets/../server.ts",
+    "/exemplo/../index.html",
+    "/assets/missing.svg",
+  ])
+    assert.equal((await visit(path)).status, 404);
+  for (const host of [
+    "www.mailtobills.com",
+    "mailtobills.com",
+    "arquivo.mailtobills.com",
+  ])
+    assert.equal((await visit("/auth/start", host, "POST")).status, 403);
+  assert.equal(codes.size, 0);
+  assert.equal((await visit("/", "mailtobills.com.evil.example")).status, 403);
+  assert.equal(
+    (await visit("/", "www.mailtobills.com")).headers.location,
+    "https://mailtobills.com/",
+  );
+  assert.equal(
+    (await visit("//evil.example/?secret=x", "arquivo.mailtobills.com")).headers
+      .location,
+    "https://app.mailtobills.com/",
+  );
+  assert.equal(
+    (await visit("/privacidade", "arquivo.mailtobills.com")).headers.location,
+    "https://mailtobills.com/privacidade",
+  );
+  assert.equal(
+    (await visit("/", "mailtobills.com", "GET", "http")).headers.location,
+    "https://mailtobills.com/",
+  );
+  assert.equal((await visit("/", "mailtobills.com", "GET", "")).status, 403);
+  for (const path of ["/privacy", "/en/privacy", "/pt-PT/privacy/"])
+    assert.equal(
+      (await visit(path)).headers.location,
+      "https://mailtobills.com/privacidade",
+    );
+  assert.equal(
+    (await visit("/pt-PT")).headers.location,
+    "https://mailtobills.com/",
+  );
+  assert.equal(
+    (await visit("/signin?next=//evil.example", "app.mailtobills.com")).headers
+      .location,
+    "https://app.mailtobills.com/",
+  );
+  const login = await visit("/", "app.mailtobills.com");
+  assert.match(login.body, /Entrar no Arquivo/);
+  assert.match(login.headers["x-robots-tag"] as string, /noindex/);
 });

@@ -26,7 +26,10 @@
     "holdout:score": "node poc/evaluate.ts",
     "extract": "node poc/extract.ts",
     "archive": "node poc/reconcile.ts",
-    "archive:score": "node poc/compare.ts"
+    "archive:score": "node poc/compare.ts",
+    "paddle:catalog": "node scripts/paddle-catalog.ts",
+    "paddle:sandbox": "pnpm build && node scripts/paddle-sandbox.ts",
+    "exemplo": "pnpm build && node scripts/preview.ts"
   },
   "devDependencies": {
     "@elyx-design/cli": "1.0.2",

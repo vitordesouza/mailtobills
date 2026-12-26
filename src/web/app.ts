@@ -80,7 +80,20 @@ type Route = {
   focus?: string;
 };
 let route: Route = { month: "", mode: "month", term: "" };
-let data: Collection & { configured: boolean; inbox: MailStatus },
+let data: Collection & {
+    plan: "owner" | "free" | "gift" | "paid";
+    billing?: {
+      cents: number;
+      status: "free" | "pending" | "paid" | "expired" | "inactive";
+      until: number | null;
+      portal: string | null;
+      renewing: boolean;
+    };
+    gifts?: string[];
+    configured: boolean;
+    readsLeft: number;
+    inbox: MailStatus;
+  },
   current: Entry,
   file: Attachment;
 let dirty = false,
@@ -112,6 +125,15 @@ async function request(
     body: isFile ? payload : JSON.stringify(payload),
   });
   if (response.status === 401) leaveSession();
+  if (path === "read" && response.headers.has("X-Reads-Left")) {
+    data.readsLeft = Number(response.headers.get("X-Reads-Left"));
+    const counter = document.getElementById("reads-left");
+    if (counter) counter.textContent = count(data.readsLeft, "tentativa");
+    if (!data.readsLeft) {
+      const area = document.getElementById("read-action");
+      if (area) area.innerHTML = readingAction();
+    }
+  }
   if (!response.ok) throw Error((await response.json()).error);
   if (path === "export") return response.blob();
   return response.json();
@@ -147,6 +169,7 @@ async function navigate(next: Route, replace = false, restore = false) {
   try {
     const result = await request("collection", {
       scope: next.mode,
+      settings: !!next.settings,
       month: next.month,
       term: next.term,
     });
@@ -418,12 +441,21 @@ function evidence(f: Attachment) {
     ${rows ? "<ul>" + rows + "</ul>" : ""}${notes}${qr && read.review ? "<b>QR fiscal</b>" : ""}${qr}</details>`;
 }
 
+function readingAction() {
+  if (!data.configured)
+    return "<p>A leitura automática está indisponível nesta conta. Podes preencher os dados à mão.</p>";
+  if (!data.readsLeft)
+    return "<p>Limite diário atingido. Podes preencher os dados à mão ou tentar amanhã.</p>";
+  return `<p>Podes preencher os dados ou pedir sugestões à Google.</p>
+    <button type="button" class="btn" data-act="analyze">Ler com Gemini</button>`;
+}
+
 function form(f: Attachment) {
   const rows = records(f);
   return `<form id="edit" autocomplete="off">
     <div class="section-title"><h2>${f.confirmed ? "Confirmado" : f.reading ? "Leitura do Gemini" : "Dados do PDF"}</h2>
     ${f.confirmed ? '<button type="button" data-act="reset">Repor</button>' : ""}</div>
-    ${!f.reading && !f.confirmed ? `<p>${data.configured ? "Podes preencher os dados ou enviar este PDF ao Gemini." : "A leitura automática está indisponível nesta conta. Podes preencher os dados à mão."}</p>${data.configured ? '<button type="button" class="btn" data-act="analyze">Ler com Gemini</button>' : ""}` : ""}
+    ${!f.reading && !f.confirmed ? `<div id="read-action">${readingAction()}</div>` : ""}
     ${evidence(f)}
     <div id="records">${rows.map(editor).join("")}</div>
     <p class="only-original">Sem registos. O PDF fica no arquivo.</p>
@@ -457,15 +489,8 @@ export function viewer(index: number) {
    <button data-act="back" aria-label="Fechar">${icon("x")}</button></div>
    ${current.files.length > 1 ? `<div class="attachments">${tabs}${primary ? "" : '<button data-act="primary">Tornar principal</button>'}</div>` : ""}
    <div class="split">
-   <section class="preview"><div class="controls">
-   <button data-act="previous" aria-label="Página anterior" disabled>${icon("chevron-left")}</button>
-   <span id="pages">1 / ${file.pages}</span>
-   <button data-act="next" aria-label="Página seguinte" ${file.pages === 1 ? "disabled" : ""}>${icon("chevron-right")}</button>
-   <button data-act="less" aria-label="Reduzir">${icon("minus")}</button>
-   <button data-act="fit" aria-label="Ajustar à largura">100%</button>
-   <button data-act="more" aria-label="Ampliar">${icon("plus")}</button>
-   </div>
-   <div class="sheet"><img id="page" src="${path}/1" data-page="1" alt="Primeira página do PDF"><p hidden>Não foi possível pré-visualizar esta página. Usa «Abrir original» para consultar o PDF.</p></div>
+   <section class="preview">
+   <arquivo-reader data-src="${path}/{page}" data-pages="${file.pages}"></arquivo-reader>
    <div class="meta">${esc(current.origin)} · Recebido a ${date(current.received)}</div>
    </section>
    ${form(file)}</div>
@@ -519,7 +544,8 @@ function showModal(
       error(err);
     } finally {
       busy = false;
-      button.disabled = false;
+      button.disabled =
+        !!document.getElementById("reads-left") && !data.readsLeft;
       button.textContent = label;
     }
   };
@@ -620,33 +646,6 @@ function download() {
   update();
 }
 
-function adjust(action: string) {
-  const img = $<HTMLImageElement>("#page");
-  if (action === "next" || action === "previous") {
-    const page = Number(img.dataset.page) + (action === "next" ? 1 : -1);
-    img.dataset.page = String(page);
-    img.alt = "Página " + page + " do PDF";
-    img.hidden = false;
-    $(".sheet p").hidden = true;
-    img.src = "/pdf/" + file.hash + "/" + page;
-    $(".sheet").scrollTop = 0;
-    $("#pages").textContent = page + " / " + file.pages;
-    $<HTMLButtonElement>('[data-act="previous"]').disabled = page === 1;
-    $<HTMLButtonElement>('[data-act="next"]').disabled = page === file.pages;
-    return;
-  }
-  const zoom = Math.max(
-    50,
-    Math.min(
-      250,
-      action === "fit"
-        ? 100
-        : parseInt(img.style.width || "100") + (action === "more" ? 25 : -25),
-    ),
-  );
-  img.style.width = zoom + "%";
-  $('[data-act="fit"]').textContent = zoom + "%";
-}
 async function confirmRecords() {
   if (busy) return;
   const items = readEditor(),
@@ -704,14 +703,121 @@ export function settings() {
   return `<section class="account wrap">
     <button data-act="return">${icon("arrow-left")} Voltar à coleção</button>
     <div class="heading"><h1>Email e conta</h1><button class="btn" data-act="logout">Terminar sessão</button></div>
-    <section><div><h2>Endereço de receção</h2><p>Encaminha as tuas faturas para este endereço privado. Guardamos os PDFs no mês em que chegam.</p></div>
+    <section><div><h2>Endereço de receção</h2><p>O Resend recebe o email completo. Guardamos os PDFs no mês em que chegam. Só enviamos um PDF à Google se autorizares a leitura desse ficheiro. <a class="policy-link" href="/privacidade">Privacidade e eliminação</a></p></div>
     <div>${mailbox()}<small>Até 20 PDFs por email, 15 MB e 50 páginas por PDF e 30 MB no total.</small></div></section>
     <section><div><h2>Remetentes autorizados</h2><p>Só aceitamos emails enviados a partir destes endereços. Envia diretamente para o Arquivo, sem outros destinatários no campo Para.</p></div>
     <div>${box.senders.map((email, i) => `<div class="sender"><strong>${esc(email)}</strong>${icon("circle-check")}<small>${i ? "Endereço de envio" : "Email de acesso"}</small></div>`).join("")}</div></section>
     <section><div><h2>Receção de emails</h2><p>Verificamos a caixa a cada dois minutos enquanto o servidor estiver ligado. Podes fechar o navegador.</p></div>
     <div id="activity" aria-live="polite">${activity(box)}</div></section>
+    ${accountPlan()}
   </section>`;
 }
+// @elyx design/blocks/plano.elyx#ofertas
+export function accountPlan() {
+  const status =
+    data.plan === "owner"
+      ? "Titular"
+      : data.plan === "gift"
+        ? "Premium oferecido"
+        : data.plan === "paid"
+          ? "Premium"
+          : "Gratuito";
+  const detail = data.configured
+    ? "Podes pedir ao Gemini que leia cada PDF depois de o autorizares."
+    : data.billing?.status === "free"
+      ? "Preenche os dados à mão ou guarda apenas os originais."
+      : "A leitura assistida está indisponível. Podes preencher os dados à mão.";
+  const plan = `<section id="plan"><div><h2>O teu plano</h2><p>O arquivo, a conferência manual e a entrega em ZIP estão incluídos.</p></div>
+    <div><strong>${status}</strong>${data.plan === "gift" ? "<small>Sem cobrança nem renovação automática.</small>" : ""}<small>${detail}</small>${billingOptions()}</div></section>`;
+  if (!data.gifts) return plan;
+  return (
+    plan +
+    `<section id="offers"><div><h2>Ofertas Premium</h2><p>Oferece Premium a quem já tem conta. A oferta fica ativa até a retirares.</p></div>
+    <div><button class="btn dark" data-act="grant">Oferecer Premium ${icon("plus")}</button>
+    ${data.gifts.map((email, i) => `<div class="gift"><strong>${esc(email)}</strong><button class="btn" data-act="revoke" data-index="${i}">Retirar oferta</button></div>`).join("")}</div></section>`
+  );
+}
+
+function billingOptions() {
+  const bill = data.billing;
+  if (!bill) return "";
+  const price = new Intl.NumberFormat("pt-PT", {
+    style: "currency",
+    currency: "EUR",
+  }).format(bill.cents / 100);
+  const due = bill.until
+    ? new Date(bill.until).toLocaleDateString("pt-PT", {
+        timeZone: "Europe/Lisbon",
+      })
+    : "";
+  const message = {
+    free: "Com a tua autorização, o Gemini lê o PDF completo e sugere o fornecedor, a data e o total. Tu confirmas os dados. A subscrição renova-se todos os meses. Podes consultar as faturas e cancelar no Paddle.",
+    pending:
+      "O pagamento ainda não foi confirmado. Se já pagaste, verifica o estado.",
+    inactive:
+      "A subscrição está inativa. Consulta o pagamento no portal do Paddle.",
+    expired: "O período pago terminou. Verifica se a subscrição foi renovada.",
+    paid:
+      (bill.renewing
+        ? "Próxima renovação a "
+        : "Renovação cancelada. Acesso até ") +
+      due +
+      ".",
+  }[bill.status];
+  return `<div class="billing"><strong>${bill.status === "paid" ? "Subscrição" : "Premium"} · ${price} por mês</strong><small>${message}</small><small>Teste no Paddle, sem cobrança.</small>
+    <div>${bill.status === "pending" || bill.status === "free" ? `<button class="btn dark" data-act="checkout">${bill.status === "pending" ? "Retomar pagamento" : "Experimentar subscrição"}</button>` : ""}
+    ${bill.portal ? `<a class="btn dark" href="${esc(bill.portal)}" target="_blank" rel="noopener noreferrer">Faturas e cancelamento no Paddle</a>` : ""}
+    ${bill.status === "free" ? "" : '<button class="btn" data-act="check-payment">Verificar pagamento</button>'}</div></div>`;
+}
+async function payment(action: string) {
+  busy = true;
+  try {
+    const result = await request("premium/payment", { action });
+    if (action === "check") {
+      if (!route.settings) return;
+      await navigate(route, true);
+      if (route.settings) {
+        const plan = document.getElementById("plan");
+        plan?.scrollIntoView({ block: "nearest" });
+        plan?.querySelector("button")?.focus({ preventScroll: true });
+        notify("Estado do pagamento atualizado.");
+      }
+    } else location.assign(result.url);
+  } catch (e) {
+    error(e);
+  } finally {
+    busy = false;
+  }
+}
+
+function changeGift(index?: number) {
+  const email = index === undefined ? undefined : data.gifts?.[index];
+  if (!data.gifts || (index !== undefined && !email)) return;
+  showModal(
+    email ? "Retirar oferta?" : "Oferecer Premium",
+    email
+      ? `<p>A conta <strong>${esc(email)}</strong> volta ao plano gratuito e mantém todos os PDFs e registos.</p>`
+      : `<label>Email da conta<input type="email" name="recipient" required maxlength="254" autocomplete="off" placeholder="nome@exemplo.pt"></label><p>A conta precisa de ter confirmado o email. Não há cobrança, renovação automática nem envio de convite. A leitura depende da configuração do Gemini.</p>`,
+    email ? "Retirar oferta" : "Oferecer Premium",
+    async () => {
+      const recipient =
+        email ?? $<HTMLInputElement>('[name="recipient"]', dialog).value;
+      const gifts = await request("premium/gift", {
+        email: recipient,
+        action: email ? "revoke" : "grant",
+      });
+      if (route.settings && data.gifts) {
+        data.gifts = gifts;
+        main.innerHTML = settings();
+        $<HTMLButtonElement>('[data-act="grant"]').focus({
+          preventScroll: true,
+        });
+      }
+      notify(email ? "Oferta retirada." : "Premium oferecido.");
+    },
+  );
+}
+
 function activity(box: MailStatus) {
   const state = box.busy
     ? "A verificar…"
@@ -811,6 +917,14 @@ function action(b: HTMLButtonElement) {
     return;
   }
   switch (act) {
+    case "checkout":
+      return payment(act);
+    case "check-payment":
+      return payment("check");
+    case "grant":
+      return changeGift();
+    case "revoke":
+      return changeGift(Number(b.dataset.index));
     case "copy":
       return copyAddress();
     case "sync":
@@ -833,12 +947,6 @@ function action(b: HTMLButtonElement) {
       return download();
     case "upload":
       return upload();
-    case "next":
-    case "previous":
-    case "more":
-    case "less":
-    case "fit":
-      return adjust(act);
     case "sort": {
       const ascending = b.getAttribute("aria-pressed") !== "true";
       b.setAttribute("aria-pressed", String(ascending));
@@ -865,19 +973,22 @@ function action(b: HTMLButtonElement) {
     }
     case "analyze": {
       if (!canLeave()) return;
+      const { name, hash, version } = file;
       return showModal(
         "Ler com Gemini?",
-        "<p>O PDF completo será enviado à Google para extrair os dados. Pode conter dados pessoais. O pedido usa a chave configurada no Arquivo e pode ter custos.</p>",
-        "Enviar este PDF",
+        `<p>Ao autorizar, envias <strong>${esc(name)}</strong> por inteiro à Google, incluindo eventuais dados pessoais. O Gemini sugere dados que deves conferir junto ao original.</p>
+        <p>A Google indica 55 dias de conservação para deteção de abusos. <a class="policy-link" href="/privacidade#leitura" target="_blank" rel="noopener">Consultar privacidade</a></p>
+        <p>Até <span id="reads-left">${count(data.readsLeft, "tentativa")}</span> hoje. Mesmo uma falha pode consumir uma tentativa e ter custos. Se preferires, cancela e preenche à mão.</p>`,
+        "Autorizar e enviar este PDF",
         async () => {
-          await request("read", {
-            hash: file.hash,
-            version: file.version,
-            authorize: true,
-          });
+          await request("read", { hash, version, authorize: true });
           dirty = false;
           await navigate(route, true);
-          notify("Leitura concluída. Confere as sugestões.");
+          notify(
+            file.reading?.records.length
+              ? "Leitura concluída. Confere as sugestões."
+              : "Leitura concluída. Não foram sugeridos registos.",
+          );
         },
       );
     }
@@ -937,7 +1048,12 @@ function action(b: HTMLButtonElement) {
 }
 document.addEventListener("click", (e) => {
   const button = (e.target as Element).closest("button");
-  if (!button || (button.type === "submit" && button.form)) return;
+  if (
+    !button ||
+    button.closest("arquivo-reader") ||
+    (button.type === "submit" && button.form)
+  )
+    return;
   if (busy || (!data && button.dataset.act !== "retry")) return;
   if (button.id === "settings")
     return void navigate({ ...list(), settings: !route.settings });
@@ -978,17 +1094,6 @@ main.addEventListener("submit", (e) => {
   e.preventDefault();
   void confirmRecords();
 });
-main.addEventListener(
-  "error",
-  (e) => {
-    const img = e.target as HTMLElement;
-    if (img.id === "page") {
-      img.hidden = true;
-      $(".sheet p").hidden = false;
-    }
-  },
-  true,
-);
 rail.onchange = (e) => {
   if (!busy)
     void navigate(

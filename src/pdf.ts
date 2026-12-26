@@ -1,4 +1,4 @@
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { parseEnv } from "node:util";
@@ -9,7 +9,7 @@ import { renderPage, openPDF } from "../poc/pdf.ts";
 import { uniqueFiscal } from "../poc/fields.ts";
 import { printed, type Page } from "./printed.ts";
 import { verify } from "./verify.ts";
-import { extractPDF, type ResponseData } from "./gemini.ts";
+import type { ResponseData } from "./gemini.ts";
 import {
   Problem,
   hashOf,
@@ -103,17 +103,20 @@ export async function preview(store: Archive, hash: string, page: number) {
   }
 }
 
-function key() {
+export function serverKey() {
   const path = join(homedir(), ".config/mailtobills-rebuild/gemini.env");
+  if (
+    !process.env.GEMINI_API_KEY?.trim() &&
+    existsSync(path) &&
+    statSync(path).mode & 0o077
+  )
+    return "";
   return (
     process.env.GEMINI_API_KEY?.trim() ||
     (existsSync(path) &&
       parseEnv(readFileSync(path, "utf8")).GEMINI_API_KEY?.trim()) ||
     ""
   );
-}
-export function configured() {
-  return !!key();
 }
 async function evidence(root: string, hash: string) {
   const task = openPDF(root, hash + ".pdf");
@@ -164,8 +167,7 @@ export async function analyze(
   store: Archive,
   hash: string,
   version: number,
-  send: (pdf: Buffer) => Promise<ResponseData> = (pdf) =>
-    extractPDF(pdf, key()),
+  send: (pdf: Buffer) => Promise<ResponseData>,
 ) {
   const doc = store.file(hash);
   const job = store.root + ":" + hash;
@@ -183,10 +185,13 @@ export async function analyze(
   try {
     const pdf = store.original(hash);
     const local = await evidence(store.root, hash);
+    if (store.file(hash).version !== version)
+      throw new Problem("O PDF mudou. Atualiza antes de continuar.", 409);
     let response: ResponseData;
     try {
       response = await send(pdf);
-    } catch {
+    } catch (e) {
+      if (e instanceof Problem) throw e;
       throw new Problem(
         "A leitura pelo Gemini falhou. O PDF continua guardado. Podes tentar novamente.",
         502,

@@ -31,7 +31,8 @@ export function mailConfig() {
     throw Error("Domínio anterior de receção inválido.");
   const guests = env.MTB_GUESTS?.split(",").filter(Boolean).map(address) ?? [];
   const from = address(env.MTB_FROM ?? "onboarding@resend.dev");
-  if (guests.length && from.endsWith("@resend.dev"))
+  const openSignup = env.MTB_OPEN_SIGNUP === "1";
+  if ((guests.length || openSignup) && from.endsWith("@resend.dev"))
     throw Error(
       "Para convidar outras contas, configura um remetente verificado.",
     );
@@ -39,6 +40,9 @@ export function mailConfig() {
     owner: address(env.MTB_OWNER),
     ownerSender: env.MTB_OWNER_SENDER,
     guests,
+    openSignup,
+    readers: env.MTB_GEMINI_GUESTS?.split(",").filter(Boolean).map(address),
+    paidGemini: env.MTB_GEMINI_PAID === "1",
     domain,
     previousDomain,
     key,

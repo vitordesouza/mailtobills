@@ -1,5 +1,5 @@
-import { createHash } from "node:crypto";
-import { readFileSync, realpathSync } from "node:fs";
+import { readPDF } from "../src/original.ts";
+import { realpathSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createCanvas } from "@napi-rs/canvas";
@@ -7,6 +7,8 @@ import {
   getDocument,
   type PDFPageProxy,
 } from "pdfjs-dist/legacy/build/pdf.mjs";
+
+export { readPDF };
 
 const base = dirname(
   fileURLToPath(import.meta.resolve("pdfjs-dist/package.json")),
@@ -23,14 +25,6 @@ export function corpus(): string {
     throw Error("Keep the corpus outside the project");
   return root;
 }
-export function readPDF(root: string, file: string): Buffer {
-  if (!/^[a-f0-9]{64}\.pdf$/.test(file)) throw Error("Invalid PDF reference");
-  const input = readFileSync(join(root, "pdf", file));
-  if (createHash("sha256").update(input).digest("hex") + ".pdf" !== file)
-    throw Error("Content mismatch");
-  return input;
-}
-
 export function openPDF(root: string, file: string) {
   const input = readPDF(root, file);
   return getDocument({

@@ -1,0 +1,113 @@
+import "screens/apresentacao.elyx" as site
+import "tokens/colors.elyx" as c
+import "tokens/typography.elyx" as typography
+import "controls/type.elyx" as t
+import "controls/actions.elyx" as a
+import "blocks/plano.elyx" as plan
+
+Apresentacao = frame {
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  layout: {stack: {direction: .column}},
+  fill: c.color.canvas,
+  children: [nav, rule, hero],
+
+  nav = frame : site.desktop.nav {}
+
+  rule = frame : site.desktop.rule {}
+
+  hero = frame {
+    width: 100%,
+    height: 704px,
+    children: [photo, copy],
+
+    photo = frame : site.desktop.hero.photo {
+      left: 685px,
+      top: 0px
+    }
+
+    copy = frame {
+      left: 80px,
+      top: 87px,
+      width: 660px,
+      layout: {stack: {direction: .column, item-gap: 32px}},
+      children: [kicker, headline, description, actions],
+
+      kicker = frame : site.desktop.hero.copy.kicker {
+        label {
+          contents: "ARQUIVO  /  PORTUGAL"
+        }
+      }
+
+      headline = text : site.desktop.hero.copy.headline {}
+
+      description = text : site.desktop.hero.copy.description {}
+
+      actions = frame {
+        layout: {stack: {align-items: .center, item-gap: 24px}},
+        children: [create, example],
+
+        create = frame : a.start {
+          startCollectingFree {
+            contents: "Criar conta gratuita"
+          }
+        }
+
+        example = text : t.body {
+          contents: "Ver um exemplo",
+          fill[0].color: c.color.ink
+        }
+      }
+    }
+  }
+}
+
+Titular = frame : plan.ofertas {
+  left: 0px,
+  top: 890px
+}
+
+Subscricao = frame {
+  left: 0px,
+  top: 1480px,
+  width: 1100px,
+  layout: {stack: {item-gap: 55px}},
+  fill: c.color.canvas,
+  padding: [42px, 0px],
+  children: [title, state],
+
+  title = frame : plan.ofertas.plan.title {}
+
+  state = frame {
+    width: 638px,
+    layout: {stack: {direction: .column, item-gap: 16px}},
+    children: [name, detail, rule, renewal, portal],
+
+    name = text : t.supplier {
+      contents: "Premium"
+    }
+
+    detail = text : t.body {
+      contents: "Podes pedir ao Gemini que leia cada PDF depois de o autorizares.",
+      font-size: typography.size.caption
+    }
+
+    rule = frame : plan.ofertas.rule {}
+
+    renewal = text : t.body {
+      contents: "Renovação cancelada. Acesso até 31/01/2027.",
+      font-size: typography.size.caption
+    }
+
+    portal = frame : a.copy {
+      copy2 {
+        display: .none
+      }
+
+      copy {
+        contents: "Faturas e cancelamento no Paddle"
+      }
+    }
+  }
+}

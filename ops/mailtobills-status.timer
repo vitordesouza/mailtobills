@@ -1,0 +1,10 @@
+[Unit]
+Description=Detetar cópias em falta no Arquivo
+
+[Timer]
+OnCalendar=*-*-* 09:00:00 UTC
+Persistent=true
+Unit=mailtobills-status.service
+
+[Install]
+WantedBy=timers.target

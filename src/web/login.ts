@@ -7,6 +7,15 @@ const submit = pick<HTMLButtonElement>("[type=submit]");
 const resend = pick<HTMLButtonElement>("#resend");
 const change = pick<HTMLButtonElement>("#change");
 const status = pick("output");
+const openSignup = document.body.dataset.signup === "open";
+if (openSignup) {
+  document.querySelector(".access small")!.textContent = "Conta gratuita";
+  document.querySelector("h1")!.textContent = "Entrar ou criar conta";
+  pick("#instructions").textContent =
+    "Recebe um código por email. Se é a primeira vez, criamos o teu Arquivo quando confirmares o código.";
+}
+const heading = document.querySelector("h1")!.textContent!;
+const instructions = pick("#instructions").textContent!;
 let id = "",
   timer = 0,
   sending = false;
@@ -19,12 +28,16 @@ function stage(check: boolean) {
   code.value = "";
   document.querySelector("h1")!.textContent = check
     ? "Confere o teu email"
-    : "Entrar no Arquivo";
+    : heading;
   pick("#instructions").textContent = check
-    ? "Se " +
-      email.value +
-      " estiver associado a uma conta, receberás um código de 8 dígitos válido durante 10 minutos."
-    : "Recebe um código de acesso no email associado à tua conta.";
+    ? openSignup
+      ? "Introduz o código de 8 dígitos enviado para " +
+        email.value +
+        ". É válido durante 10 minutos."
+      : "Se " +
+        email.value +
+        " estiver associado a uma conta, receberás um código de 8 dígitos válido durante 10 minutos."
+    : instructions;
   pick("[type=submit] span").textContent = check ? "Entrar" : "Receber código";
   status.textContent = "";
   clearInterval(timer);
