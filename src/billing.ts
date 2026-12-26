@@ -1,4 +1,5 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { monthlyPrice, paddleSandbox, type PaddlePrice } from "./paddle.ts";
 import type { Account } from "./accounts.ts";
 import { Problem, type Archive } from "./store.ts";
 
@@ -15,12 +16,7 @@ export type PaddleSandbox = {
 
 type Line = {
   quantity: number;
-  price: {
-    id: string;
-    billing_cycle: { interval: string; frequency: number } | null;
-    unit_price: { amount: string; currency_code: string };
-    trial_period: unknown;
-  };
+  price: PaddlePrice & { id: string };
 };
 type Subscription = {
   id: string;
@@ -91,7 +87,6 @@ export function billing(home: Archive, config: PaddleSandbox, now = Date.now) {
     !Number.isSafeInteger(priceCents) ||
     priceCents <= 0 ||
     !/^pri_[a-z0-9]{26}$/.test(priceId) ||
-    !key.startsWith("pdl_sdbx_apikey_") ||
     !webhookSecret.trim() ||
     !/^https:\/\/sandbox\.pay\.paddle\.io\/(?:checkout|pay)\/hsc_[a-z0-9_-]+$/i.test(
       checkoutURL,
@@ -101,6 +96,7 @@ export function billing(home: Archive, config: PaddleSandbox, now = Date.now) {
     )
   )
     throw Error("Configuração do Paddle Sandbox inválida.");
+  const request = paddleSandbox(key, http);
   db.exec(`CREATE TABLE IF NOT EXISTS paddle_sandbox (
     id TEXT PRIMARY KEY, email TEXT NOT NULL REFERENCES accounts(email), cents INTEGER NOT NULL,
     price TEXT NOT NULL, txn TEXT UNIQUE NOT NULL, subscription TEXT UNIQUE, status TEXT NOT NULL,
@@ -137,19 +133,7 @@ export function billing(home: Archive, config: PaddleSandbox, now = Date.now) {
   }
   async function api<T>(path: string, body?: object): Promise<T> {
     try {
-      const response = await http("https://sandbox-api.paddle.com/" + path, {
-        method: body ? "POST" : "GET",
-        redirect: "error",
-        signal: AbortSignal.timeout(8000),
-        headers: {
-          Authorization: "Bearer " + key,
-          "Content-Type": "application/json",
-          "Paddle-Version": "1",
-        },
-        body: body && JSON.stringify(body),
-      });
-      if (!response.ok) invalid();
-      return (await response.json()).data;
+      return (await request<T>(path, body)).data;
     } catch {
       return invalid();
     }
@@ -159,18 +143,13 @@ export function billing(home: Archive, config: PaddleSandbox, now = Date.now) {
     price: string,
     cents: number,
   ) {
-    const item = record.items?.[0],
-      cycle = item?.price?.billing_cycle;
+    const item = record.items?.[0];
     return (
       record.currency_code === "EUR" &&
       record.items?.length === 1 &&
       item.quantity === 1 &&
       item.price?.id === price &&
-      item.price.unit_price?.currency_code === "EUR" &&
-      item.price.unit_price.amount === String(cents) &&
-      !item.price.trial_period &&
-      cycle?.interval === "month" &&
-      cycle.frequency === 1
+      monthlyPrice(item.price, cents)
     );
   }
   async function checkout(email: string, row?: Order) {

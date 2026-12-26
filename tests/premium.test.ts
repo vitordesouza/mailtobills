@@ -374,6 +374,9 @@ test("Paddle Sandbox requires a bound completed transaction for each month, hand
   state.wrongCycle = true;
   await assert.rejects(order(), /confirmar/);
   state.wrongCycle = false;
+  state.extraTax = true;
+  await assert.rejects(order(), /confirmar/);
+  state.extraTax = false;
   const attempt = order();
   await assert.rejects(order(), /Aguarda/);
   assert.throws(() =>

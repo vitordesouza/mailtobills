@@ -35,7 +35,19 @@ O [Paddle](https://developer.paddle.com/get-started/how-paddle-works/saas/) é o
 
 **Ensaio sem rede.** `pnpm test` simula a API do Paddle, as notificações, o correio e o Gemini com dados fictícios. Valida o preço mensal em euros, a ligação da transação à conta, a renovação, o cancelamento agendado, o fim do acesso, o reembolso integral e a independência das ofertas. O teste não comprova emissão de faturas, receção de mensagens, impostos nem aceitação pelo fornecedor.
 
-**Ensaio com o Paddle Sandbox, ainda por executar.** Com autorização para usar o fornecedor, criar um preço de teste mensal em euros, sem período experimental, sem descontos e com quantidade fixa de uma unidade. Confirmar o valor final e os impostos na página de pagamento. Usar uma chave exclusiva do [ambiente de teste](https://developer.paddle.com/api-reference/about/authentication/) com permissões para criar e consultar transações e consultar subscrições. Guardar as variáveis seguintes fora do projeto, num ficheiro com permissões 600 carregado no ambiente do processo. Não incluir valores em comandos, registos ou ficheiros versionados.
+**Catálogo da sandbox.** A conta de teste e a conta live são independentes. Para preparar o catálogo, usar uma chave de teste em `MTB_PADDLE_SANDBOX_KEY` com as [permissões](https://developer.paddle.com/api-reference/about/permissions/) `product.write`, `price.write` e `transaction.read`. As permissões de escrita incluem leitura. O comando recusa chaves live. A simulação usa 5,99 € como hipótese, sem definir o preço de venda.
+
+```sh
+# Consulta o catálogo e pede uma simulação de IVA. Não cria produtos nem preços.
+pnpm paddle:catalog 599
+
+# Cria na sandbox apenas o produto e o preço em falta, se autorizado.
+pnpm paddle:catalog 599 --create
+```
+
+O utilitário identifica o produto pelo campo `custom_data.mailtobills`, verifica se há conflitos de nomes e não altera preços existentes. Usa a categoria SaaS, quantidade fixa de uma unidade, ciclo mensal e [imposto incluído no preço](https://developer.paddle.com/api-reference/prices/create-price/). Recusa períodos experimentais e preços específicos por país. A [pré-visualização para Lisboa](https://developer.paddle.com/api-reference/pricing-preview/preview-prices/) verifica o total final em euros com IVA e sem desconto. É uma simulação sem NIF, sem cliente e sem transação. As condições para empresas com identificação fiscal podem ser diferentes. O resultado fornece `priceId` e `cents` para o ensaio seguinte.
+
+**Ensaio do pagamento na sandbox.** Usar uma chave exclusiva do [ambiente de teste](https://developer.paddle.com/api-reference/about/authentication/) com permissões para criar e consultar transações e consultar subscrições. Guardar as variáveis seguintes fora do projeto, num ficheiro com permissões 600 carregado no ambiente do processo. Não incluir valores em comandos, registos ou ficheiros versionados.
 
 | Variável | Valor no ambiente de teste |
 | --- | --- |
