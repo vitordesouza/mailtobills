@@ -2,6 +2,8 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import ts from "typescript";
 import { buildExample } from "./example.ts";
+import { policies } from "../src/public-pages.ts";
+import { policyPage } from "../src/web/site.ts";
 import { apresentacao } from "../src/web/example.ts";
 
 function tokens() {
@@ -56,3 +58,7 @@ await buildExample();
 writeFileSync("dist/example/index.html", apresentacao());
 writeFileSync("dist/example/launch.html", apresentacao(true));
 writeFileSync("dist/example/tour.js", reader + compile("tour"));
+for (const [path, { title, source }] of policies) {
+  const content = readFileSync("src/web/" + source + ".html", "utf8");
+  writeFileSync("dist" + path + ".html", policyPage(path, title, content));
+}

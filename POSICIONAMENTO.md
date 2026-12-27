@@ -52,7 +52,7 @@ Enquanto o registo estiver fechado, usa **Ver um exemplo** e **Entrar no Arquivo
 
 ## Um produto para os primeiros utilizadores e para os clientes
 
-O Arquivo, o preenchimento manual e o ZIP mensal ficam no plano gratuito. O Premium acrescenta a leitura assistida, sempre por decisão do utilizador em cada PDF. Prevemos uma subscrição mensal renovável, com pagamento, faturação ao cliente e cancelamento através de um revendedor. O Paddle está em avaliação técnica. O preço continua por decidir.
+O Arquivo, o preenchimento manual e o ZIP mensal ficam no plano gratuito. O Premium acrescenta a leitura assistida, sempre por decisão do utilizador em cada PDF. O preço escolhido para Portugal é **5,99 € por mês, com IVA incluído**, com renovação mensal automática e cancelamento no Paddle. O Paddle é o revendedor escolhido para o pagamento e a faturação ao cliente. A venda ainda não está disponível. O site de apresentação distingue o preço da possibilidade de subscrever.
 
 O titular pode oferecer Premium a contas confirmadas, incluindo as dos primeiros utilizadores. A oferta não pede cartão nem inicia uma subscrição. Ao retirar a oferta, a conta mantém os documentos e o histórico. Para passar a pagar, o utilizador tem de escolher a subscrição e concluir o pagamento.
 
@@ -73,6 +73,6 @@ Usa dados fictícios. Começa pela pergunta «Onde está a fatura de 24,90 € d
 | Extração | As sugestões podem precisar de correção. A leitura depende de autorização por PDF. Está limitada ao titular na instalação original. No rebuild pode ser ativada para contas autorizadas. Só anunciar depois de validar a configuração e o percurso na conta em causa. |
 | Exportação | O ZIP inclui os PDFs principais e os anexos adicionais selecionados, um índice em `manifest.csv` e apenas registos confirmados em `registos.csv`. O cliente faz o envio ao contabilista. |
 | Privacidade | Explicar que o Resend recebe o email completo e que a leitura opcional envia o PDF à Google. A antiga promessa de nunca ler documentos é incompatível com esta versão. |
-| Acesso e preço | O serviço online continua privado. Só anunciar a subscrição quando o preço, os limites, a faturação, a renovação e o cancelamento estiverem validados. |
+| Acesso e preço | Apresentar o plano gratuito e o Premium, o limite por conta e o limite diário partilhado. Enquanto o acesso for por convite e a cobrança estiver desligada, indicá-lo sem oferecer uma compra. Só abrir a venda depois de validar o pagamento, a faturação, a renovação, o cancelamento e os reembolsos. |
 
 Antes de receber documentos reais de convidados, validar a leitura opcional e o isolamento por conta, testar a recuperação das cópias externas de todas as contas e publicar informação de privacidade que corresponda ao serviço. Consultar o [funcionamento do Arquivo](README.md) e a [operação da versão online](DEPLOY.md) ao atualizar estas mensagens.

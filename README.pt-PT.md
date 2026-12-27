@@ -14,6 +14,8 @@ Executa `pnpm exemplo` e abre `output/MailToBills/index.html` no navegador. A de
 
 A [apresentação](https://mailtobills.com/) inclui a demonstração e liga à [informação sobre os dados](https://mailtobills.com/privacidade). Na instalação local, abre `/exemplo` para a apresentação e `/` para entrar. O exemplo usa o exportador do Arquivo durante a compilação. O formulário compara as respostas localmente com a fatura fictícia. O ZIP descarregado é o exemplo fixo correspondente aos valores corretos. O servidor só disponibiliza os ficheiros públicos previstos.
 
+A secção de [preços](design/blocks/precos.elyx) compara o plano gratuito e o Premium. Os [termos](src/web/terms.html), os [reembolsos](src/web/refunds.html) e a [privacidade](src/web/privacy.html) são publicados em `/termos`, `/reembolsos` e `/privacidade`. O comando `pnpm exemplo` inclui as três páginas na cópia local.
+
 ## Uma conta, duas formas de ter Premium
 
 No [desenho do lançamento](design/flows/lancamento.elyx), a mesma conta serve para guardar os PDFs, conferir os dados à mão e descarregar o ZIP gratuitamente. O Premium acrescenta sugestões de leitura autorizadas por PDF. Há duas formas de acesso.
@@ -21,7 +23,7 @@ No [desenho do lançamento](design/flows/lancamento.elyx), a mesma conta serve p
 - **Oferta** — na versão local, o titular entra em **Email e conta → Ofertas Premium**, indica o email de uma conta que já iniciou sessão e confirma. Pode retirar a oferta nessa página. Não há cartão, email, cobrança nem renovação. Se a conta já tiver um pagamento em curso ou uma subscrição, primeiro é preciso resolver a situação no Paddle.
 - **Subscrição mensal** — a integração com o Paddle está limitada ao ambiente de teste. A subscrição renova-se mensalmente. O cliente consulta faturas ou cancela no portal. O acesso termina no fim do período pago se o cancelamento estiver agendado para essa data. O servidor só ativa o mês seguinte depois de confirmar o pagamento.
 
-O fim do Premium preserva a conta, o endereço de receção, os PDFs e os registos. Nem a oferta nem o pagamento enviam um PDF à Google. A instalação habitual não mostra compras. O preço usado nos testes é fictício. Consulta o [ensaio isolado e os requisitos de lançamento](DEPLOY.md#paddle-em-ambiente-de-teste).
+O fim do Premium preserva a conta, o endereço de receção, os PDFs e os registos. Nem a oferta nem o pagamento enviam um PDF à Google. A instalação habitual não mostra compras. O preço anunciado para Portugal é 5,99 € por mês, com IVA incluído. A subscrição ainda não está à venda. Consulta o [ensaio isolado e os requisitos de lançamento](DEPLOY.md#paddle-em-ambiente-de-teste).
 
 ## Entrar online
 

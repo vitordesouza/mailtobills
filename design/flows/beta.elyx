@@ -22,9 +22,11 @@ Computador = frame : site.desktop {
 
   hero {
     copy {
-      cta {
-        connections[0].target: Escolher,
-        connections[0].label: "Ver um exemplo"
+      actions {
+        cta {
+          connections[0].target: Escolher,
+          connections[0].label: "Ver um exemplo"
+        }
       }
     }
   }
@@ -92,9 +94,11 @@ Telemovel = frame : site.desktop {
 
   hero {
     copy {
-      cta {
-        connections[0].target: EscolherTelemovel,
-        height: 50px
+      actions {
+        cta {
+          connections[0].target: EscolherTelemovel,
+          height: 50px
+        }
       }
 
       left: 20px,
@@ -120,6 +124,34 @@ Telemovel = frame : site.desktop {
     }
 
     height: 752px
+  }
+
+  prices {
+    width: 100%,
+
+    intro {
+      width: 100%,
+
+      title {
+        font-size: 34
+      }
+
+      access {
+        font-size: typography.size.row
+      }
+    }
+
+    plans {
+      width: 100%
+    }
+
+    layout.stack.direction: .column,
+    layout.stack.item-gap: 32px,
+    padding-top: 48px,
+    padding-left: 20px,
+    padding-bottom: 48px,
+    padding-right: 20px,
+    layout.stack.justify-content: .start
   }
 
   questions {
@@ -172,9 +204,15 @@ Telemovel = frame : site.desktop {
   }
 
   footer {
-    privacy {
-      font-size: typography.size.small
+    layout.stack.direction: .column,
+
+    links {
+      layout.stack.direction: .column,
+      layout.stack.item-gap: 12px,
+      layout.stack.align-items: .start
     }
+
+    layout.stack.item-gap: 20px,
 
     logo {
       wordmark {
@@ -185,7 +223,8 @@ Telemovel = frame : site.desktop {
     padding-top: 28px,
     padding-left: 20px,
     padding-bottom: 28px,
-    padding-right: 20px
+    padding-right: 20px,
+    layout.stack.align-items: .start
   }
 }
 

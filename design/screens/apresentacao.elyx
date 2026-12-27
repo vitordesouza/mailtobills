@@ -1,7 +1,8 @@
-import "controls/brand.elyx" as brand
+import "blocks/precos.elyx" as pricing
 import "tokens/colors.elyx" as c
 import "tokens/typography.elyx" as typography
 import "controls/type.elyx" as t
+import "controls/brand.elyx" as brand
 import "controls/actions.elyx" as a
 import "tokens/layout.elyx" as grid
 import "blocks/demonstracao.elyx" as demo
@@ -13,7 +14,7 @@ export desktop = frame {
   layout: {stack: {direction: .column}},
   fill: c.color.canvas,
   overflow: .clip,
-  children: [nav, rule, hero, example, questions, footer],
+  children: [nav, rule, hero, example, prices, questions, footer],
 
   nav = frame {
     width: 100%,
@@ -26,7 +27,7 @@ export desktop = frame {
 
     links = frame {
       layout: {stack: {item-gap: 36px}},
-      children: [how, faq, privacy],
+      children: [how, prices, faq],
 
       how = text : t.body {
         contents: "Como funciona",
@@ -38,8 +39,8 @@ export desktop = frame {
         fill[0].color: c.color.ink
       }
 
-      privacy = text : t.body {
-        contents: "Privacidade",
+      prices = text : t.body {
+        contents: "Preços",
         fill[0].color: c.color.ink
       }
     }
@@ -84,7 +85,7 @@ export desktop = frame {
       top: 87px,
       width: 660px,
       layout: {stack: {direction: .column, item-gap: 32px}},
-      children: [kicker, headline, description, cta],
+      children: [kicker, headline, description, actions],
 
       kicker = frame {
         layout: {stack: {align-items: .center, item-gap: 10px}},
@@ -97,7 +98,7 @@ export desktop = frame {
         }
 
         label = text : t.label {
-          contents: "BETA PRIVADA  /  PORTUGAL",
+          contents: "ACESSO POR CONVITE  /  PORTUGAL",
           fill[0].color: c.color.ink
         }
       }
@@ -115,9 +116,19 @@ export desktop = frame {
         fill[0].color: c.color.ink
       }
 
-      cta = frame : a.start {
-        startCollectingFree {
-          contents: "Ver um exemplo"
+      actions = frame {
+        layout: {stack: {align-items: .center, item-gap: 24px}},
+        children: [cta, prices],
+
+        cta = frame : a.start {
+          startCollectingFree {
+            contents: "Ver um exemplo"
+          }
+        }
+
+        prices = text : t.body {
+          contents: "Ver preços",
+          fill[0].color: c.color.ink
         }
       }
     }
@@ -156,6 +167,8 @@ export desktop = frame {
     viewer = frame : demo.arquivo {}
   }
 
+  prices = frame : pricing.precos {}
+
   questions = frame {
     width: 100%,
     layout: {stack: {justify-content: .space-between}},
@@ -169,7 +182,17 @@ export desktop = frame {
     list = frame {
       width: 676px,
       layout: {stack: {direction: .column, item-gap: 22px}},
-      children: [one, line, two, rule, three],
+      children: [one, line, two, rule, three, extra, four],
+
+      extra = frame {
+        width: 100%,
+        height: 1px,
+        fill: c.color.rule
+      }
+
+      four = text : t.supplier {
+        contents: "O que acontece se cancelar o Premium?"
+      }
 
       one = text : t.supplier {
         contents: "E se a fatura for de dezembro?"
@@ -202,12 +225,38 @@ export desktop = frame {
     layout: {stack: {justify-content: .space-between, align-items: .center}},
     fill: c.color.accent,
     padding: [36px, 80px],
-    children: [logo, privacy],
+    children: [logo, links],
 
     logo = frame : brand.logo {}
 
-    privacy = text : t.supplier {
-      contents: "Privacidade e contactos"
+    links = frame {
+      layout: {stack: {align-items: .center, item-gap: 24px}},
+      children: [prices, terms, refunds, privacy, contact],
+
+      prices = text : t.supplier {
+        contents: "Preços",
+        font-size: typography.size.caption
+      }
+
+      terms = text : t.supplier {
+        contents: "Termos e condições",
+        font-size: typography.size.caption
+      }
+
+      refunds = text : t.supplier {
+        contents: "Política de reembolso",
+        font-size: typography.size.caption
+      }
+
+      privacy = text : t.supplier {
+        contents: "Privacidade",
+        font-size: typography.size.caption
+      }
+
+      contact = text : t.supplier {
+        contents: "Contactos",
+        font-size: typography.size.caption
+      }
     }
   }
 }

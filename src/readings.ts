@@ -1,3 +1,4 @@
+import { perAccount, perDay } from "./reading-limits.ts";
 import { address, type Access, type Account } from "./accounts.ts";
 import { extractPDF, type ResponseData } from "./gemini.ts";
 import { analyze, serverKey } from "./pdf.ts";
@@ -9,9 +10,6 @@ export function geminiReader(): Reader | null {
   const key = serverKey();
   return key ? (pdf) => extractPDF(pdf, key) : null;
 }
-
-const perAccount = 10;
-const perDay = 50;
 
 export function readings(
   home: Archive,
