@@ -780,6 +780,7 @@ test("public example uses the real monthly export and leaves login and privacy a
     const page = await get(path);
     assert.equal(page.status, 200);
     assert.equal(page.headers.get("set-cookie"), null);
+    assert.equal(page.headers.get("cache-control"), "no-store, no-transform");
     const html = await page.text();
     assert.ok(html.includes(`<h1>${title}</h1>`));
     assert.ok(html.includes(`href="${path}" aria-current="page"`));
@@ -898,6 +899,7 @@ test("the public site serves only the demo, policies and assets and redirects ol
     const policy = await visit(path + "?utm_source=test");
     assert.equal(policy.status, 200);
     assert.equal(policy.headers["set-cookie"], undefined);
+    assert.equal(policy.headers["cache-control"], "no-store, no-transform");
     assert.match(policy.body, /href="https:\/\/app\.mailtobills\.com\/"/);
     assert.match(policy.body, /href="\/#precos"/);
     assert.doesNotMatch(policy.body, /utm_source|href="\/exemplo/);
