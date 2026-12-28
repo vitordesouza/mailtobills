@@ -469,7 +469,7 @@ test("hosted mode accepts only the configured origin and issues a Secure host-on
     (await send("/", undefined, { host: "not-allowed.example.org" })).status,
     403,
   );
-  for (const path of ["/exemplo", "/privacidade"]) {
+  for (const path of ["/exemplo", "/privacidade", "/termos", "/reembolsos"]) {
     assert.equal(
       (await send(path, undefined, { "Sec-Fetch-Site": "cross-site" })).status,
       200,
@@ -762,6 +762,57 @@ test("public example uses the real monthly export and leaves login and privacy a
   assert.match(await (await get("/")).text(), /Entrar no Arquivo/);
   const example = await (await get("/exemplo")).text();
   assert.match(example, /Ver um exemplo/);
+  assert.match(example, /href="#precos"/);
+  assert.match(example, /id="precos"/);
+  assert.match(example, /5,99 €.*mês/);
+  assert.match(example, /IVA incluído/);
+  assert.match(example, /10 tentativas.*50 para o conjunto/);
+  assert.match(example, /Ainda não aceitamos pagamentos/);
+  assert.doesNotMatch(example, /Criar conta gratuita|sandbox|checkout/i);
+  const contacts = new Set<string>();
+  const operators = new Set<string>();
+  for (const [path, title] of [
+    ["/termos", "Termos e condições"],
+    ["/reembolsos", "Política de reembolso"],
+    ["/privacidade", "Privacidade"],
+  ]) {
+    assert.ok(example.includes(`href="${path}">${title}</a>`));
+    const page = await get(path);
+    assert.equal(page.status, 200);
+    assert.equal(page.headers.get("set-cookie"), null);
+    const html = await page.text();
+    assert.ok(html.includes(`<h1>${title}</h1>`));
+    assert.ok(html.includes(`href="${path}" aria-current="page"`));
+    assert.match(html, /href="\/exemplo#precos"/);
+    assert.match(html, /href="\/">Entrar no Arquivo/);
+    assert.doesNotMatch(html, /<script|<form|sandbox/i);
+    assert.equal((await fetch(base + path, { method: "HEAD" })).status, 200);
+    const contact = /href="mailto:([^"]+)">([^<]+)<\/a>/.exec(html);
+    assert.ok(contact);
+    assert.equal(contact[1], contact[2]);
+    contacts.add(contact[1]);
+    if (path === "/termos" || path === "/privacidade") {
+      const identity = /<strong>([^<]+)<\/strong>\s*\(NIF (\d{9})\)/.exec(html);
+      assert.ok(identity);
+      operators.add(identity[1] + " " + identity[2]);
+      assert.match(html, /nome comercial\s+<strong>[^<]+<\/strong>/);
+    }
+    if (path === "/termos") {
+      assert.match(html, /5,99 € por mês/);
+      assert.match(html, /id="limites"/);
+    }
+    if (path === "/reembolsos") {
+      assert.match(html, /id="cancelar"/);
+      assert.match(html, /14 dias/);
+      assert.match(html, /paddle.com\/legal\/refund-policy/);
+    }
+    if (path === "/privacidade") {
+      assert.match(html, /id="contactos"/);
+      assert.match(html, /paddle.com\/legal\/privacy/);
+    }
+  }
+  assert.equal(contacts.size, 1);
+  assert.equal(operators.size, 1);
   assert.doesNotMatch(example, /target="_blank"/);
   for (const id of ["recibo", "fatura", "folheto"]) {
     assert.ok(example.includes(`data-reader="${id}"`));
@@ -805,7 +856,7 @@ test("public example uses the real monthly export and leaves login and privacy a
   assert.equal(db.collection("2026-01").docs.length, 0);
 });
 
-test("the public site only serves the demo and redirects old entry points without forwarding credentials", async (t) => {
+test("the public site serves only the demo, policies and assets and redirects old entry points without forwarding credentials", async (t) => {
   const db = fixture(t);
   const { mock, codes } = provider();
   const server = application(db, access, mock, "https://app.mailtobills.com");
@@ -842,7 +893,23 @@ test("the public site only serves the demo and redirects old entry points withou
   const home = await visit("/?utm_source=github");
   assert.equal(home.status, 200);
   assert.match(home.body, /href="https:\/\/app\.mailtobills\.com\/"/);
-  assert.match(home.body, /Beta privada/);
+  assert.match(home.body, /Acesso por convite/);
+  for (const path of ["/termos", "/reembolsos", "/privacidade"]) {
+    const policy = await visit(path + "?utm_source=test");
+    assert.equal(policy.status, 200);
+    assert.equal(policy.headers["set-cookie"], undefined);
+    assert.match(policy.body, /href="https:\/\/app\.mailtobills\.com\/"/);
+    assert.match(policy.body, /href="\/#precos"/);
+    assert.doesNotMatch(policy.body, /utm_source|href="\/exemplo/);
+    assert.equal((await visit(path, "mailtobills.com", "HEAD")).status, 200);
+    assert.equal((await visit(path, "mailtobills.com", "POST")).status, 403);
+    assert.equal(
+      (await visit(path + "?token=private", "www.mailtobills.com")).headers
+        .location,
+      "https://mailtobills.com" + path,
+    );
+    assert.equal((await visit(path + ".html")).status, 404);
+  }
   assert.equal(home.headers["set-cookie"], undefined);
   assert.equal(home.headers["x-robots-tag"], undefined);
   for (const path of [

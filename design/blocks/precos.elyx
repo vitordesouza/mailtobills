@@ -1,0 +1,117 @@
+import "tokens/colors.elyx" as c
+import "tokens/typography.elyx" as typography
+import "controls/type.elyx" as t
+
+export precos = frame {
+  meta: {code: "src/web/example.ts#precos"},
+  width: 1440px,
+  layout: {stack: {justify-content: .space-between}},
+  fill: c.color.canvas,
+  padding: [96px, 80px],
+  children: [intro, plans],
+
+  intro = frame {
+    width: 350px,
+    layout: {stack: {direction: .column, item-gap: 20px}},
+    children: [title, access],
+
+    title = text : t.title {
+      contents: "Preços"
+    }
+
+    access = text : t.body {
+      width: 100%,
+      contents: "O acesso ao Arquivo é por convite. Ainda não aceitamos pagamentos.",
+      font-size: typography.size.lead,
+      line-height: typography.leading.copy
+    }
+  }
+
+  plans = frame {
+    width: 676px,
+    layout: {stack: {direction: .column, item-gap: 28px}},
+    children: [free, rule, premium],
+
+    free = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 12px}},
+      children: [heading, description],
+
+      heading = frame {
+        width: 100%,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        children: [name, price],
+
+        name = text : t.section {
+          contents: "Gratuito"
+        }
+
+        price = text : t.section {
+          contents: "0 €"
+        }
+      }
+
+      description = text : t.body {
+        width: 100%,
+        contents: "Recebe os PDFs por email, organiza-os por mês e preenche os dados à mão. Descarrega o ZIP com os originais, o índice e os registos confirmados.",
+        font-size: typography.size.row,
+        line-height: typography.leading.copy
+      }
+    }
+
+    rule = frame {
+      width: 100%,
+      height: 1px,
+      fill: c.color.rule
+    }
+
+    premium = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 12px}},
+      children: [heading, description, limits, payment],
+
+      heading = frame {
+        width: 100%,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        children: [name, amount],
+
+        name = text : t.section {
+          contents: "Premium"
+        }
+
+        amount = frame {
+          layout: {stack: {align-items: .center, item-gap: 6px}},
+          children: [price, period],
+
+          price = text : t.section {
+            contents: "5,99 €"
+          }
+
+          period = text : t.body {
+            contents: "/ mês"
+          }
+        }
+      }
+
+      description = text : t.body {
+        width: 100%,
+        contents: "Inclui o plano gratuito e a leitura assistida. Só enviamos o PDF completo à Google com a tua autorização para esse ficheiro. O Gemini sugere o fornecedor, a data e o total. Tu conferes e confirmas.",
+        font-size: typography.size.row,
+        line-height: typography.leading.copy
+      }
+
+      limits = text : t.body {
+        width: 100%,
+        contents: "Até 10 tentativas por conta e por dia, sujeitas ao limite diário de 50 para o conjunto das contas. Como são contadas",
+        line-height: typography.leading.copy
+      }
+
+      payment = text : t.body {
+        width: 100%,
+        contents: "IVA incluído. Renovação mensal automática. Podes cancelar no Paddle.",
+        line-height: typography.leading.copy,
+        fill[0].color: c.color.ink
+      }
+    }
+  }
+}

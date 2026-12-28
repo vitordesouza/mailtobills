@@ -1,3 +1,4 @@
+import { policies } from "../src/public-pages.ts";
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 // A local review copy with the same files as /exemplo. No mailbox, API keys or running service.
@@ -48,12 +49,17 @@ const css = readFileSync("dist/app.css", "utf8").replace(
 writeFileSync(dir + "/app.css", css);
 for (const [source, target] of [
   ["dist/example/index.html", "index.html"],
-  ["src/web/privacy.html", "privacidade.html"],
+  ...Array.from(policies.keys(), (path) => [
+    "dist" + path + ".html",
+    path.slice(1) + ".html",
+  ]),
 ]) {
-  const page = readFileSync(source, "utf8")
+  let page = readFileSync(source, "utf8");
+  for (const path of policies.keys())
+    page = page.replaceAll('href="' + path, 'href="' + path.slice(1) + ".html");
+  page = page
     .replace('type="module"', "defer")
     .replaceAll('href="/"', 'href="https://app.mailtobills.com/"')
-    .replaceAll('href="/privacidade', 'href="privacidade.html')
     .replace(/href="\/exemplo(?=["#])/g, 'href="index.html')
     .replace(/(src|href)="\//g, '$1="');
   writeFileSync(dir + "/" + target, page);

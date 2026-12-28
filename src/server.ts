@@ -1,3 +1,4 @@
+import { isPublicPage } from "./public-pages.ts";
 import { appOrigin, companionSite, publicFiles } from "./public-site.ts";
 import { createServer, type IncomingMessage } from "node:http";
 import { readFileSync } from "node:fs";
@@ -118,9 +119,7 @@ export function application(
           proto === "http" &&
           (req.method === "GET" || req.method === "HEAD")
         ) {
-          const page = ["/exemplo", "/privacidade"].includes(req.url ?? "")
-            ? req.url
-            : "/";
+          const page = isPublicPage(req.url ?? "") ? req.url : "/";
           res.writeHead(308, { Location: origin + page });
           res.end();
           return;
@@ -143,7 +142,7 @@ export function application(
         (site &&
           site !== "same-origin" &&
           site !== "none" &&
-          !["/", "/exemplo", "/privacidade"].includes(req.url ?? "")) ||
+          !isPublicPage(req.url ?? "")) ||
         (req.headers.origin && req.headers.origin !== origin)
       )
         throw new Problem("Origem não autorizada.", 403);
@@ -151,10 +150,7 @@ export function application(
       if (url.origin !== origin)
         throw new Problem("Pedido externo recusado.", 403);
       const path = url.pathname;
-      if (
-        req.method === "HEAD" &&
-        ["/", "/exemplo", "/privacidade"].includes(path)
-      )
+      if (req.method === "HEAD" && isPublicPage(path))
         return send("text/html; charset=utf-8", "");
       if (req.method === "GET" && servePublic(path, send)) return;
       const cookie = siteURL

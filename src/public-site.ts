@@ -1,3 +1,4 @@
+import { isPublicPage, policies } from "./public-pages.ts";
 import { readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { Problem } from "./store.ts";
@@ -25,14 +26,10 @@ export function companionSite(req: IncomingMessage, res: ServerResponse) {
     throw new Problem("Pedido não autorizado.", 403);
 
   // Never reflect a supplied host, absolute URL, query string or login token.
-  const path = req.url?.split("?")[0];
-  const legacyPrivacy = /^\/(?:(?:en|pt-PT)\/)?privacy\/?$/.test(path ?? "");
-  const legacyHome = /^\/(?:en|pt-PT)\/?$/.test(path ?? "");
-  const page = legacyPrivacy
-    ? "/privacidade"
-    : path === "/privacidade" || path === "/exemplo"
-      ? path
-      : "/";
+  const path = req.url?.split("?")[0] ?? "";
+  const legacyPrivacy = /^\/(?:(?:en|pt-PT)\/)?privacy\/?$/.test(path);
+  const legacyHome = /^\/(?:en|pt-PT)\/?$/.test(path);
+  const page = legacyPrivacy ? "/privacidade" : isPublicPage(path) ? path : "/";
   if (
     host === "arquivo.mailtobills.com" ||
     host === "www.mailtobills.com" ||
@@ -75,9 +72,9 @@ export function publicFiles(openSignup: boolean) {
     send: (type: string, data: Buffer | string) => void,
     onLanding = false,
   ) {
-    if (path === "/exemplo" || path === "/privacidade") {
+    if (path === "/exemplo" || policies.has(path)) {
       const html = readFileSync(
-        path === "/exemplo" ? example : "src/web/privacy.html",
+        path === "/exemplo" ? example : "dist" + path + ".html",
         "utf8",
       );
       send(
@@ -85,7 +82,7 @@ export function publicFiles(openSignup: boolean) {
         onLanding
           ? html
               .replaceAll('href="/"', 'href="' + appOrigin + '/"')
-              .replaceAll('href="/exemplo"', 'href="/"')
+              .replace(/href="\/exemplo(?=["#])/g, 'href="/')
           : html,
       );
     } else if (path === "/app.css") {

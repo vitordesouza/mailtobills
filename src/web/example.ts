@@ -1,4 +1,6 @@
-const brand = `<a class="brand" href="/exemplo"><img src="/assets/postmark.svg" width="24" height="24" alt="">MailToBills</a>`;
+import { perAccount, perDay } from "../reading-limits.ts";
+import { header, footer } from "./site.ts";
+
 const arrow = `<img src="/assets/icon-arrow-right.svg" width="19" height="19" alt="">`;
 const step = (n: number) =>
   `<div class="phase">0${n} / 03 &nbsp; Oficina Norte</div>`;
@@ -105,6 +107,28 @@ export function leitor() {
       .join("")}`;
 }
 
+// @elyx design/blocks/precos.elyx#precos
+export function precos(openSignup: boolean) {
+  return `<section class="public-columns wrap prices" id="precos" aria-labelledby="prices-title">
+    <div>
+      <h2 id="prices-title">Preços</h2>
+      <p class="availability">${openSignup ? "Podes criar uma conta gratuita." : "O acesso ao Arquivo é por convite."} Ainda não aceitamos pagamentos.</p>
+    </div>
+    <div class="plans">
+      <section>
+        <h3>Gratuito <span>0 €</span></h3>
+        <p>Recebe os PDFs por email, organiza-os por mês e preenche os dados à mão. Descarrega o ZIP com os originais, o índice e os registos confirmados.</p>
+      </section>
+      <section>
+        <h3>Premium <span>5,99 € <small>/ mês</small></span></h3>
+        <p>Inclui o plano gratuito e a leitura assistida. Só enviamos o PDF completo à Google com a tua autorização para esse ficheiro. O Gemini sugere o fornecedor, a data e o total. Tu conferes e confirmas.</p>
+        <p class="limits">Até ${perAccount} tentativas por conta e por dia, sujeitas ao limite diário de ${perDay} para o conjunto das contas. <a class="policy-link" href="/termos#limites">Como são contadas</a></p>
+        <p class="billing-terms">IVA incluído. Renovação mensal automática. Podes <a class="policy-link" href="/reembolsos#cancelar">cancelar no Paddle</a>.</p>
+      </section>
+    </div>
+  </section>`;
+}
+
 // @elyx design/screens/apresentacao.elyx#desktop
 export function apresentacao(openSignup = false) {
   return `<!doctype html>
@@ -119,18 +143,14 @@ export function apresentacao(openSignup = false) {
   <script type="module" src="/exemplo/tour.js"></script>
 </head>
 <body class="public">
-<header><nav class="wrap navigation" aria-label="Principal">
-  ${brand}
-  <div><a href="#exemplo">Como funciona</a><a href="#perguntas">Perguntas frequentes</a><a href="/privacidade">Privacidade</a></div>
-  <a class="btn dark" href="/">Entrar no Arquivo</a>
-</nav></header>
+${header()}
 <main>
   <section class="pitch">
     <div class="pitch-copy">
-      <span class="phase">${openSignup ? "Arquivo" : "Beta privada"} &nbsp;/&nbsp; Portugal</span>
+      <span class="phase">${openSignup ? "Arquivo" : "Acesso por convite"} &nbsp;/&nbsp; Portugal</span>
       <h1>As tuas despesas,<br>prontas para o<br>contabilista.</h1>
       <p>Reencaminha as faturas e os recibos à medida que chegam. No fim do mês, descarrega um único ZIP com os PDFs e os dados que confirmaste.</p>
-      ${openSignup ? `<div class="launch-actions"><a href="/" class="btn priority">Criar conta gratuita ${arrow}</a><a href="#exemplo" class="policy-link">Ver um exemplo</a></div>` : `<a href="#exemplo" class="btn priority">Ver um exemplo ${arrow}</a>`}
+      ${openSignup ? `<div class="launch-actions"><a href="/" class="btn priority">Criar conta gratuita ${arrow}</a><a href="#exemplo" class="policy-link">Ver um exemplo</a></div>` : `<div class="launch-actions"><a href="#exemplo" class="btn priority">Ver um exemplo ${arrow}</a><a href="#precos" class="policy-link">Ver preços</a></div>`}
     </div>
     <img class="dossier" src="/assets/dossier.png" alt="" fetchpriority="high" width="755" height="704">
   </section>
@@ -147,17 +167,18 @@ export function apresentacao(openSignup = false) {
       </div>
     </div>
   </section>
+  ${precos(openSignup)}
   <section class="public-columns wrap questions" id="perguntas">
     <h2>Perguntas frequentes</h2>
     <div>
-      ${openSignup ? `<details><summary>O que inclui a conta gratuita?</summary><div><p>Podes receber e guardar os PDFs, preencher os dados à mão e descarregar o ZIP mensal. Se receberes uma oferta Premium, podes também pedir sugestões ao Gemini quando a leitura estiver disponível. A oferta termina sem cobranças e manténs o teu Arquivo.</p></div></details>` : ""}
       <details><summary>E se a fatura for de dezembro?</summary><div><p>Se a reencaminhares em janeiro, fica na pasta de janeiro. Usamos a data de receção em Lisboa. A data de emissão mantém-se no documento.</p></div></details>
       <details><summary>Tenho de preencher os dados dos PDFs?</summary><div><p>Podes entregar só os originais. Se preencheres os dados à mão, só os registos confirmados entram na folha. Guardar um PDF não o envia à Google. <a class="policy-link" href="/privacidade">Como tratamos os documentos</a></p></div></details>
       <details><summary>O contabilista precisa de uma conta?</summary><div><p>Não. Tu descarregas o ZIP e envias pelo canal habitual. O contabilista pode abrir os PDFs e consultar o índice e a folha de registos em formato CSV.</p></div></details>
+      <details><summary>O que acontece se cancelar o Premium?</summary><div><p>Manténs o Premium até ao fim do período pago. Depois, continuas a ter acesso aos PDFs, ao preenchimento manual e ao ZIP no plano gratuito. Se recebeste o Premium de oferta, não tens de cancelar nada. A oferta termina sem cobranças. <a class="policy-link" href="/reembolsos">Cancelamento e reembolsos</a></p></div></details>
     </div>
   </section>
 </main>
 ${leitor()}
-<footer>${brand}<a href="/privacidade">Privacidade e contactos</a></footer>
+${footer()}
 </body></html>`;
 }

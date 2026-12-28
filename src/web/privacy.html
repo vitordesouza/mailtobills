@@ -1,148 +1,160 @@
-<!doctype html>
-<html lang="pt-PT">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Privacidade e contactos · MailToBills</title>
-    <link rel="icon" href="/assets/postmark.svg" />
-    <link rel="stylesheet" href="/app.css" />
-  </head>
-  <body class="public">
-    <header>
-      <nav class="wrap navigation" aria-label="Principal">
-        <a class="brand" href="/exemplo"
-          ><img
-            src="/assets/postmark.svg"
-            width="24"
-            height="24"
-            alt=""
-          />MailToBills</a
-        >
-        <a class="btn dark" href="/">Entrar no Arquivo</a>
-      </nav>
-    </header>
-    <main class="privacy">
-      <h1>Privacidade no Arquivo</h1>
-      <p>
-        O MailToBills reúne os documentos que envias e ajuda-te a preparar a
-        entrega mensal. A <a href="/exemplo#exemplo">demonstração</a> usa
-        ficheiros fictícios. Os valores que experimentas ficam na página e não
-        são enviados ao servidor.
-      </p>
-      <h2>O que acontece ao email?</h2>
-      <p>
-        Quando reencaminhas uma mensagem, o Resend recebe o email completo,
-        incluindo remetente, destinatários, assunto, corpo e anexos. Isto também
-        acontece com mensagens recusadas pelo Arquivo. Retira primeiro o que não
-        queiras partilhar ou adiciona só o PDF diretamente no Arquivo.
-      </p>
-      <p>
-        Usamos a API de receção do Resend para verificar a origem e obter os
-        PDFs. O Arquivo não guarda o corpo nem o assunto. O Resend também envia
-        os códigos de acesso. O
-        <a href="https://resend.com/security/gdpr">Resend indica</a> 30 dias
-        para emails e registos nos planos Free, Pro e Scale, com condições
-        próprias no Enterprise. Não permite apagar antecipadamente um email
-        recebido. Este prazo é independente da conservação no Arquivo.
-      </p>
-      <h2>Onde ficam os originais?</h2>
-      <p>
-        O acesso ao serviço online passa pela
-        <a
-          href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/"
-          >Cloudflare</a
-        >. Guardamos os PDFs no servidor privado virtual (VPS) da Boomich. Cada
-        conta tem uma pasta e uma base de dados próprias. A administração
-        técnica do servidor tem acesso aos ficheiros.
-      </p>
-      <p>
-        Guardamos o email da conta, os endereços autorizados e de receção, nomes
-        de ficheiros, datas, origem, identificadores derivados das mensagens,
-        resultados da receção, escolhas, sugestões e correções. Servem para
-        controlar o acesso, evitar duplicados, organizar e exportar o mês. O
-        código de acesso dura até dez minutos. O cookie de sessão dura até sete
-        dias e podes terminar a sessão em «Email e conta».
-      </p>
-      <p>
-        Para gerir os acessos, guardamos a data de registo das novas contas.
-        Quando o titular do serviço oferece Premium, guardamos o email e a data
-        da oferta enquanto estiver ativa. O titular pode consultar e retirar
-        estas ofertas. Não pedimos dados de pagamento para receber uma oferta.
-        Retirá-la mantém os teus PDFs e os registos confirmados.
-      </p>
-      <h2 id="leitura">Quem lê os PDFs?</h2>
-      <p>
-        Guardar um anexo não o envia à Google. Podes trabalhar à mão ou guardar
-        só o original. Nas contas autorizadas, ao escolheres «Autorizar e enviar
-        este PDF», enviamos o PDF completo à Google pela API Gemini para sugerir
-        os dados das despesas. Pode incluir informação tua e de terceiros. O
-        pedido não inclui o resto do email. Cada novo envio exige a tua
-        autorização.
-      </p>
-      <p>
-        As sugestões podem conter erros. Conferimos localmente o texto e os
-        códigos QR e guardamos as sugestões para as poderes rever. Registamos o
-        dia e a contagem de tentativas por conta para aplicar os limites de
-        leitura.
-      </p>
-      <p>
-        Pedimos à Google que não guarde esta leitura no
-        <a
-          href="https://ai.google.dev/gemini-api/docs/logs-datasets#request-logging"
-          >histórico do projeto</a
-        >. A
-        <a href="https://ai.google.dev/gemini-api/docs/usage-policies"
-          >Google indica 55 dias</a
-        >
-        de conservação de pedidos, contexto e respostas para detetar abusos e
-        cumprir obrigações legais. Esta conservação é independente do histórico
-        do projeto. Pessoal autorizado pode rever conteúdo sinalizado. Consulta
-        as
-        <a href="https://ai.google.dev/gemini-api/terms">condições da API</a>.
-        Os fornecedores podem tratar dados fora do Espaço Económico Europeu.
-      </p>
-      <h2>O que recebe o contabilista?</h2>
-      <p>
-        Tu descarregas e envias o ZIP. Inclui os PDFs principais e os adicionais
-        que escolheres, um índice com os nomes originais, datas, origem e estado
-        dos documentos (manifest.csv) e uma folha só com os registos confirmados
-        (registos.csv). Os PDFs mantêm todo o conteúdo original, mesmo sem
-        registos. Revê os anexos antes de partilhar. As cópias que descarregas
-        ou envias ficam fora do Arquivo.
-      </p>
-      <h2>Conservação e eliminação</h2>
-      <p>
-        Não há eliminação automática por idade. As contas, os originais e os
-        registos permanecem no servidor até serem eliminados pela administração.
-        Retirar o acesso não apaga os dados. Não existe um botão para apagar a
-        conta. A eliminação no Arquivo não apaga automaticamente cópias que
-        estejam com o Resend, a Google ou o contabilista.
-      </p>
-      <p>
-        A instância online ainda não tem cópias externas automáticas ativas. Há
-        uma cópia local da migração do titular. Está prevista a utilização do
-        Cloudflare R2 na União Europeia para cópias diárias cifradas, sem
-        sessões. A configuração prevê a conservação das
-        últimas 14 cópias. Uma eliminação pode continuar presente em cópias
-        anteriores até à sua rotação. Se as cópias pararem, esse prazo pode
-        prolongar-se.
-      </p>
-      <h2 id="contactos">Contactos e pedidos</h2>
-      <p>
-        Se recebeste um convite, contacta quem te convidou pelo mesmo canal para
-        pedir acesso aos teus dados, uma correção, uma cópia ou a eliminação.
-        Indica o email da conta, sem anexar documentos nem códigos. Também podes
-        <a href="https://www.cnpd.pt/cidadaos/participacoes/"
-          >apresentar uma participação à CNPD</a
-        >.
-      </p>
-      <p>
-        Antes de aceitarmos documentos reais de convidados, falta publicar a
-        identificação e o contacto direto do responsável, os fundamentos do
-        tratamento, as condições de transferência e os prazos definitivos de
-        conservação e eliminação.
-      </p>
-      <p><a href="/exemplo">Voltar ao exemplo</a></p>
-    </main>
-  </body>
-</html>
+<p>
+  O MailToBills reúne os documentos que envias e ajuda-te a preparar a entrega
+  mensal. A <a href="/exemplo#exemplo">demonstração</a> usa ficheiros fictícios.
+  Os valores que experimentas ficam na página e não são enviados ao servidor.
+</p>
+<h2>Quem trata os dados e porquê?</h2>
+<p>
+  A empresa <strong>João Souza e Isis Portolan LDA</strong> (NIF 518326454), que
+  usa o nome comercial <strong>Boomich</strong>, é responsável pelo tratamento
+  dos dados da tua conta no MailToBills e dos teus pedidos de apoio. Podes
+  <a href="#contactos">contactar a equipa</a> para exercer os teus direitos.
+</p>
+<p>
+  Usamos o teu email para criar a conta, confirmar o acesso e prestar o apoio
+  que pedes. Tratamos os dados necessários à execução do serviço que solicitas.
+  Para proteger as contas e evitar abusos, temos interesse legítimo em limitar
+  tentativas de acesso e de leitura e impedir que uma mesma mensagem seja
+  processada várias vezes.
+</p>
+<p>
+  Tu ou a tua organização decidem que documentos profissionais enviar e com quem
+  os partilhar. Quando contêm dados de outras pessoas, verifica se podes usá-los
+  para este fim e se essas pessoas têm a informação necessária. A autorização de
+  leitura de um PDF é uma instrução tua e não substitui a autorização ou outro
+  fundamento legal necessário para tratar esses dados.
+</p>
+<h2>O que acontece ao email?</h2>
+<p>
+  Quando reencaminhas uma mensagem, o Resend recebe o email completo, incluindo
+  remetente, destinatários, assunto, corpo e anexos. Isto também acontece com
+  mensagens recusadas pelo Arquivo. Retira primeiro o que não queiras partilhar
+  ou adiciona só o PDF diretamente no Arquivo.
+</p>
+<p>
+  Usamos a API de receção do Resend para verificar a origem e obter os PDFs. O
+  Arquivo não guarda o corpo nem o assunto. O Resend também envia os códigos de
+  acesso. O
+  <a href="https://resend.com/security/gdpr">Resend indica</a> 30 dias para
+  emails e registos nos planos Free, Pro e Scale, com condições próprias no
+  Enterprise. Não permite apagar antecipadamente um email recebido. Este prazo é
+  independente da conservação no Arquivo.
+</p>
+<h2>Onde ficam os originais?</h2>
+<p>
+  O acesso ao serviço online passa pela
+  <a
+    href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/"
+    >Cloudflare</a
+  >. Guardamos os PDFs no servidor privado virtual (VPS) da Boomich. Cada conta
+  tem uma pasta e uma base de dados próprias. A administração técnica do
+  servidor tem acesso aos ficheiros.
+</p>
+<p>
+  Guardamos o email da conta, os endereços autorizados e de receção, nomes de
+  ficheiros, datas, origem, identificadores derivados das mensagens, resultados
+  da receção, escolhas, sugestões e correções. Servem para controlar o acesso,
+  evitar duplicados, organizar e exportar o mês. O código de acesso dura até dez
+  minutos. O cookie de sessão dura até sete dias e podes terminar a sessão em
+  «Email e conta».
+</p>
+<p>
+  Para gerir os acessos, guardamos a data de registo das novas contas. Quando o
+  titular do serviço oferece Premium, guardamos o email e a data da oferta
+  enquanto estiver ativa. O titular pode consultar e retirar estas ofertas. Não
+  pedimos dados de pagamento para receber uma oferta. Retirá-la mantém os teus
+  PDFs e os registos confirmados.
+</p>
+<h2>O que acontece se subscrever o Premium?</h2>
+<p>
+  Ainda não aceitamos pagamentos. Quando abrirmos as subscrições, o Paddle
+  tratará os dados de compra, cobrança e faturação como revendedor, de acordo
+  com a
+  <a href="https://www.paddle.com/legal/privacy"
+    >política de privacidade do Paddle</a
+  >. Para gerir o acesso ao Premium, associaremos à conta a referência da
+  encomenda, os identificadores da transação, do preço e da subscrição, o valor,
+  o estado da renovação e o período pago. Não precisamos de enviar os teus PDFs
+  ou os dados das despesas ao Paddle.
+</p>
+<h2 id="leitura">Quem lê os PDFs?</h2>
+<p>
+  Guardar um anexo não o envia à Google. Podes trabalhar à mão ou guardar só o
+  original. Nas contas autorizadas, ao escolheres «Autorizar e enviar este PDF»,
+  enviamos o PDF completo à Google pela API Gemini para sugerir os dados das
+  despesas. Pode incluir informação tua e de terceiros. O pedido não inclui o
+  resto do email. Cada novo envio exige a tua autorização.
+</p>
+<p>
+  As sugestões podem conter erros. Conferimos localmente o texto e os códigos QR
+  e guardamos as sugestões para as poderes rever. Registamos o dia e a contagem
+  de tentativas por conta para aplicar os limites de leitura.
+</p>
+<p>
+  Pedimos à Google que não guarde esta leitura no
+  <a href="https://ai.google.dev/gemini-api/docs/logs-datasets#request-logging"
+    >histórico do projeto</a
+  >. A
+  <a href="https://ai.google.dev/gemini-api/docs/usage-policies"
+    >Google indica 55 dias</a
+  >
+  de conservação de pedidos, contexto e respostas para detetar abusos e cumprir
+  obrigações legais. Esta conservação é independente do histórico do projeto.
+  Pessoal autorizado pode rever conteúdo sinalizado. Consulta as
+  <a href="https://ai.google.dev/gemini-api/terms">condições da API</a>. Segundo
+  as condições do serviço pago, a Google não usa os pedidos e respostas para
+  melhorar os seus produtos.
+</p>
+<h2>Onde podem ser tratados os dados?</h2>
+<p>
+  Os fornecedores podem tratar dados fora do Espaço Económico Europeu. O
+  <a href="https://resend.com/security/gdpr">Resend</a> indica que o tratamento
+  principal ocorre nos Estados Unidos e descreve as suas cláusulas
+  contratuais-tipo. A Google pode tratar os pedidos nos países onde opera. Podes
+  consultar as condições de tratamento da
+  <a href="https://business.safety.google/processorterms/">Google</a> e da
+  <a href="https://www.cloudflare.com/cloudflare-customer-dpa/">Cloudflare</a>
+  ou pedir informação sobre as garantias aplicáveis.
+</p>
+<h2>O que recebe o contabilista?</h2>
+<p>
+  Tu descarregas e envias o ZIP. Inclui os PDFs principais e os adicionais que
+  escolheres, um índice com os nomes originais, datas, origem e estado dos
+  documentos (manifest.csv) e uma folha só com os registos confirmados
+  (registos.csv). Os PDFs mantêm todo o conteúdo original, mesmo sem registos.
+  Revê os anexos antes de partilhar. As cópias que descarregas ou envias ficam
+  fora do Arquivo.
+</p>
+<h2>Conservação e eliminação</h2>
+<p>
+  Não há eliminação automática por idade. As contas, os originais e os registos
+  permanecem no servidor até serem eliminados pela administração. Retirar o
+  acesso não apaga os dados. Não existe um botão para apagar a conta. A
+  eliminação no Arquivo não apaga automaticamente cópias que estejam com o
+  Resend, a Google ou o contabilista.
+</p>
+<p>
+  A instância online ainda não tem cópias externas automáticas ativas. Há uma
+  cópia local da migração do titular. Está prevista a utilização do Cloudflare
+  R2 na União Europeia para cópias diárias cifradas, sem sessões. A configuração
+  prevê a conservação das últimas 14 cópias. Uma eliminação pode continuar
+  presente em cópias anteriores até à sua rotação. Se as cópias pararem, esse
+  prazo pode prolongar-se.
+</p>
+<h2 id="contactos">Contactos e direitos</h2>
+<p>
+  Para obter apoio, esclarecer dúvidas de privacidade ou exercer os teus
+  direitos, escreve para
+  <a href="mailto:support@mailtobills.com">support@mailtobills.com</a>. Indica o
+  email da conta e descreve o pedido. Não envies documentos nem códigos de
+  acesso. Podemos pedir que confirmes a tua identidade antes de facultar os
+  dados.
+</p>
+<p>
+  Podes pedir acesso, retificação, eliminação, limitação do tratamento ou
+  portabilidade dos teus dados, quando aplicável. Podes também opor-te ao
+  tratamento baseado em interesse legítimo e
+  <a href="https://www.cnpd.pt/cidadaos/participacoes/"
+    >apresentar uma participação à CNPD</a
+  >.
+</p>

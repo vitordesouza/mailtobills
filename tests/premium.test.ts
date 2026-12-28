@@ -156,10 +156,11 @@ test("owner offers, paid subscriptions and PDF consent are independent, isolated
       "X-Session": /name="arquivo" content="(.*?)"/.exec(html)![1],
     };
   }
-  assert.match(
-    await (await fetch(base + "/exemplo")).text(),
-    /Criar conta gratuita/,
-  );
+  const landing = await (await fetch(base + "/exemplo")).text();
+  assert.match(landing, /Criar conta gratuita/);
+  assert.match(landing, /5,99 €.*mês/);
+  assert.match(landing, /Ainda não aceitamos pagamentos/);
+  assert.doesNotMatch(landing, /por convite|sandbox|checkout/i);
   const admin = await login(owner),
     first = await login(guest),
     second = await login(other);

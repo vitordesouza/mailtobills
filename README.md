@@ -10,7 +10,7 @@ An invoice and a brochure arrive in the same email. A receipt arrives separately
 
 In the demo, choose **Fatura.pdf**, check the €24.90 total and press **Confirmar dados**. Open the ZIP. Both original PDFs appear in `manifest.csv`. Only the invoice has a confirmed row in `registos.csv`. The brochure stays in the archive.
 
-The example uses a fictional Portuguese business and runs without an account. The [private beta](https://app.mailtobills.com/) accepts invited accounts. Paddle payments are limited to local sandbox testing.
+The example uses a fictional Portuguese business and runs without an account. The [app](https://app.mailtobills.com/) accepts invited accounts. The free plan includes manual entry and ZIP export. Premium adds optional assisted reading for €5.99 per month including VAT in Portugal. Subscriptions are not yet on sale. Paddle payments are limited to local sandbox testing.
 
 ## How the archive works
 

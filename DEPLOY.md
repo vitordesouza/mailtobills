@@ -1,6 +1,6 @@
 # Operação do Arquivo
 
-O Dokploy mantém uma instância do Arquivo e o conector Cloudflare na mesma rede privada, sem publicar portas. A página pública em `mailtobills.com` serve apenas a demonstração e os recursos públicos. A aplicação em `app.mailtobills.com` recebe os pedidos autenticados. Os endereços antigos `www` e `arquivo` redirecionam para os respetivos destinos. Os quatro nomes usam o mesmo túnel, com uma última regra de 404.
+O Dokploy mantém uma instância do Arquivo e o conector Cloudflare na mesma rede privada, sem publicar portas. A página pública em `mailtobills.com` serve apenas a apresentação, as políticas e os recursos públicos. A aplicação em `app.mailtobills.com` recebe os pedidos autenticados. Os endereços antigos `www` e `arquivo` redirecionam para os respetivos destinos. Os quatro nomes usam o mesmo túnel, com uma última regra de 404.
 
 O modo alojado exige `MTB_PUBLIC_ORIGIN` com HTTPS, Host correspondente e o protocolo indicado pelo túnel. **Mantém o processo inacessível a ligações diretas**. O cookie é exclusivo do domínio, Secure, HttpOnly e SameSite Strict. Há um processo de aplicação, uma base SQLite por conta e códigos temporários em memória. Pede outro código se o processo reiniciar durante a entrada.
 
@@ -29,13 +29,25 @@ Antes de abrir, dimensionar a receção a cada dois minutos por conta, os limite
 
 Para incluir os primeiros utilizadores, manter os convidados em `MTB_GUESTS` e atribuir a oferta em **Email e conta** após o primeiro acesso. Retirar a autorização antiga de leitura de `MTB_GEMINI_GUESTS` ao migrar cada conta. As permissões são independentes. Retirar uma oferta mantém o arquivo e a conta. Não há conversão automática numa subscrição.
 
+### Preparar a revisão do domínio pelo Paddle
+
+O [Paddle revê o domínio por HTTPS](https://www.paddle.com/help/start/account-verification/what-is-domain-verification). A página de apresentação deve funcionar sem sessão e sem pagamentos ativos. A aprovação do domínio é independente da abertura do registo e da ativação da cobrança.
+
+1. Conferir os dados publicados nos [termos](src/web/terms.html) e na [privacidade](src/web/privacy.html) com a identificação indicada para o Paddle. A prestadora é João Souza e Isis Portolan LDA, NIF 518326454, com o nome comercial Boomich. O contacto para apoio e privacidade é `support@mailtobills.com`.
+2. Rever a informação de privacidade com o responsável, incluindo fundamento jurídico, fornecedores, prazos, transferências e pedidos de eliminação. Validar o texto de [cancelamento e reembolso](src/web/refunds.html) com a [política do Paddle](https://www.paddle.com/legal/refund-policy) e os [termos do comprador](https://www.paddle.com/legal/checkout-buyer-terms). O texto não oferece uma garantia comercial adicional.
+3. Executar `pnpm test` e `pnpm exemplo`. Verificar `output/MailToBills/index.html`, a demonstração, os limites diários e o preço de 5,99 € por mês com IVA incluído. A cópia local não serve para submeter o domínio.
+4. Depois de autorizar e publicar a versão, sem ativar o registo ou as cobranças, verificar numa janela sem sessão os endereços públicos `https://mailtobills.com/`, `/#precos`, `/termos`, `/reembolsos` e `/privacidade#contactos`. Confirmar que «Entrar no Arquivo» abre o domínio da aplicação e que a página de preços informa que as compras estão fechadas.
+5. Na conta live, em **My Account → Settings → Website approval**, indicar o domínio do produto `mailtobills.com` e cada domínio de onde se pretende iniciar a compra, incluindo `app.mailtobills.com` se a compra começar no Arquivo. Para o pagamento alojado há uma [aprovação adicional](https://developer.paddle.com/paddle-js/about/hosted-checkout/). Não submeter ficheiros de clientes.
+
+Ao ativar as vendas, atualizar em conjunto o aviso de disponibilidade nos preços, os termos, a privacidade e os reembolsos. Conferir o preço e a modalidade de imposto no catálogo live. O registo gratuito, por si só, não ativa compras.
+
 ### Paddle em ambiente de teste
 
-O [Paddle](https://developer.paddle.com/get-started/how-paddle-works/saas/) é o revendedor escolhido para o ensaio. A configuração comercial, a aceitação do produto pelo fornecedor e o preço final estão por decidir. O serviço habitual não carrega credenciais de pagamento. O servidor recusa a integração de teste com uma origem pública ou em modo de produção.
+O [Paddle](https://developer.paddle.com/get-started/how-paddle-works/saas/) é o revendedor escolhido para o Premium. A aprovação e a configuração de produção continuam pendentes. O serviço habitual não carrega credenciais de pagamento. O servidor recusa a integração de teste com uma origem pública ou em modo de produção.
 
 **Ensaio sem rede.** `pnpm test` simula a API do Paddle, as notificações, o correio e o Gemini com dados fictícios. Valida o preço mensal em euros, a ligação da transação à conta, a renovação, o cancelamento agendado, o fim do acesso, o reembolso integral e a independência das ofertas. O teste não comprova emissão de faturas, receção de mensagens, impostos nem aceitação pelo fornecedor.
 
-**Catálogo da sandbox.** A conta de teste e a conta live são independentes. Para preparar o catálogo, usar uma chave de teste em `MTB_PADDLE_SANDBOX_KEY` com as [permissões](https://developer.paddle.com/api-reference/about/permissions/) `product.write`, `price.write` e `transaction.read`. As permissões de escrita incluem leitura. O comando recusa chaves live. A simulação usa 5,99 € como hipótese, sem definir o preço de venda.
+**Catálogo da sandbox.** A conta de teste e a conta live são independentes. Para preparar o catálogo, usar uma chave de teste em `MTB_PADDLE_SANDBOX_KEY` com as [permissões](https://developer.paddle.com/api-reference/about/permissions/) `product.write`, `price.write` e `transaction.read`. As permissões de escrita incluem leitura. O comando recusa chaves live. Usar os mesmos 599 cêntimos da página de preços na simulação.
 
 ```sh
 # Consulta o catálogo e pede uma simulação de IVA. Não cria produtos nem preços.
@@ -65,9 +77,9 @@ O utilitário identifica o produto pelo campo `custom_data.mailtobills`, verific
 
 **Antes de cobrar.** O pagamento alojado requer [aprovação adicional para utilização real](https://developer.paddle.com/paddle-js/about/hosted-checkout/). Confirmar a entidade vendedora, a relação com o revendedor, as obrigações contabilísticas próprias, os preços, termos, impostos, reembolsos, cancelamentos e a informação de privacidade sobre o Paddle. Resolver compras abandonadas, definir reconciliação após restauro e alertas de falhas. Preparar e testar separadamente a configuração de produção, com dados e chaves distintos. Não basta trocar a chave da sandbox. A cobrança ao cliente é independente da faturação da API Gemini.
 
-### Contacto para privacidade e convites
+### Contacto de apoio e privacidade
 
-O correio do domínio principal usa o Google Workspace. Antes de abrir os registos, confirmar o acompanhamento de `support@mailtobills.com` e o remetente das respostas. Nunca pedir PDFs ou códigos de acesso por este canal.
+O responsável confirmou que acompanha `support@mailtobills.com` para apoio e privacidade. A publicação do endereço não altera a configuração do correio. Não pedir PDFs nem códigos de acesso. Os pedidos de convite continuam separados.
 
 ### Verificar o Gemini para convidados em Portugal
 
