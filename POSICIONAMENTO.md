@@ -48,7 +48,7 @@ Uma pasta de email também guarda mensagens. O trabalho que o MailToBills resolv
 
 > Podes descarregar os originais sem preencher os dados. Reencaminhar um email para o Arquivo, por si só, não envia os anexos ao Gemini.
 
-Enquanto o registo estiver fechado, usa **Ver um exemplo** e **Entrar no Arquivo**. O contacto para pedidos de acesso está por decidir. Quando o registo estiver aberto, dá prioridade a **Criar conta gratuita** e mantém os dois outros percursos.
+Enquanto o registo estiver fechado, usa **Ver um exemplo** e **Entrar no Arquivo**. O endereço `support@mailtobills.com` destina-se a apoio e privacidade. O canal para pedidos de acesso continua por decidir. Quando o registo estiver aberto, dá prioridade a **Criar conta gratuita** e mantém os dois outros percursos.
 
 ## Um produto para os primeiros utilizadores e para os clientes
 

@@ -36,7 +36,7 @@ export function policyPage(path: string, title: string, content: string) {
 <body class="public">
 ${header("/exemplo")}
 <main class="privacy">
-  <div class="phase">MailToBills &nbsp;/&nbsp; <time datetime="2026-12-27">27 de dezembro de 2026</time></div>
+  <div class="phase">MailToBills &nbsp;/&nbsp; <time datetime="2026-12-28">28 de dezembro de 2026</time></div>
   <h1>${title}</h1>
   ${content}
   <p class="return-link"><a href="/exemplo#precos">Voltar aos preços</a></p>

@@ -33,7 +33,7 @@ Para incluir os primeiros utilizadores, manter os convidados em `MTB_GUESTS` e a
 
 O [Paddle revê o domínio por HTTPS](https://www.paddle.com/help/start/account-verification/what-is-domain-verification). A página de apresentação deve funcionar sem sessão e sem pagamentos ativos. A aprovação do domínio é independente da abertura do registo e da ativação da cobrança.
 
-1. Antes de publicar, confirmar a identidade do prestador nos [termos](src/web/terms.html) e do responsável na [privacidade](src/web/privacy.html), de acordo com o registo no Paddle. Para um empresário em nome individual, o Paddle aceita a marca nos termos. Publicar um canal acompanhado de apoio e privacidade. O canal de convite é provisório.
+1. Conferir os dados publicados nos [termos](src/web/terms.html) e na [privacidade](src/web/privacy.html) com a identificação indicada para o Paddle. A prestadora é João Souza e Isis Portolan LDA, NIF 518326454, com o nome comercial Boomich. O contacto para apoio e privacidade é `support@mailtobills.com`.
 2. Rever a informação de privacidade com o responsável, incluindo fundamento jurídico, fornecedores, prazos, transferências e pedidos de eliminação. Validar o texto de [cancelamento e reembolso](src/web/refunds.html) com a [política do Paddle](https://www.paddle.com/legal/refund-policy) e os [termos do comprador](https://www.paddle.com/legal/checkout-buyer-terms). O texto não oferece uma garantia comercial adicional.
 3. Executar `pnpm test` e `pnpm exemplo`. Verificar `output/MailToBills/index.html`, a demonstração, os limites diários e o preço de 5,99 € por mês com IVA incluído. A cópia local não serve para submeter o domínio.
 4. Depois de autorizar e publicar a versão, sem ativar o registo ou as cobranças, verificar numa janela sem sessão os endereços públicos `https://mailtobills.com/`, `/#precos`, `/termos`, `/reembolsos` e `/privacidade#contactos`. Confirmar que «Entrar no Arquivo» abre o domínio da aplicação e que a página de preços informa que as compras estão fechadas.
@@ -77,9 +77,9 @@ O utilitário identifica o produto pelo campo `custom_data.mailtobills`, verific
 
 **Antes de cobrar.** O pagamento alojado requer [aprovação adicional para utilização real](https://developer.paddle.com/paddle-js/about/hosted-checkout/). Confirmar a entidade vendedora, a relação com o revendedor, as obrigações contabilísticas próprias, os preços, termos, impostos, reembolsos, cancelamentos e a informação de privacidade sobre o Paddle. Resolver compras abandonadas, definir reconciliação após restauro e alertas de falhas. Preparar e testar separadamente a configuração de produção, com dados e chaves distintos. Não basta trocar a chave da sandbox. A cobrança ao cliente é independente da faturação da API Gemini.
 
-### Contacto para privacidade e convites
+### Contacto de apoio e privacidade
 
-O correio do domínio principal usa o Google Workspace. Antes de abrir os registos, confirmar o acompanhamento de `support@mailtobills.com` e o remetente das respostas. Nunca pedir PDFs ou códigos de acesso por este canal.
+O responsável confirmou que acompanha `support@mailtobills.com` para apoio e privacidade. A publicação do endereço não altera a configuração do correio. Não pedir PDFs nem códigos de acesso. Os pedidos de convite continuam separados.
 
 ### Verificar o Gemini para convidados em Portugal
 

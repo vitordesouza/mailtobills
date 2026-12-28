@@ -769,6 +769,8 @@ test("public example uses the real monthly export and leaves login and privacy a
   assert.match(example, /10 tentativas.*50 para o conjunto/);
   assert.match(example, /Ainda não aceitamos pagamentos/);
   assert.doesNotMatch(example, /Criar conta gratuita|sandbox|checkout/i);
+  const contacts = new Set<string>();
+  const operators = new Set<string>();
   for (const [path, title] of [
     ["/termos", "Termos e condições"],
     ["/reembolsos", "Política de reembolso"],
@@ -785,6 +787,16 @@ test("public example uses the real monthly export and leaves login and privacy a
     assert.match(html, /href="\/">Entrar no Arquivo/);
     assert.doesNotMatch(html, /<script|<form|sandbox/i);
     assert.equal((await fetch(base + path, { method: "HEAD" })).status, 200);
+    const contact = /href="mailto:([^"]+)">([^<]+)<\/a>/.exec(html);
+    assert.ok(contact);
+    assert.equal(contact[1], contact[2]);
+    contacts.add(contact[1]);
+    if (path === "/termos" || path === "/privacidade") {
+      const identity = /<strong>([^<]+)<\/strong>\s*\(NIF (\d{9})\)/.exec(html);
+      assert.ok(identity);
+      operators.add(identity[1] + " " + identity[2]);
+      assert.match(html, /nome comercial\s+<strong>[^<]+<\/strong>/);
+    }
     if (path === "/termos") {
       assert.match(html, /5,99 € por mês/);
       assert.match(html, /id="limites"/);
@@ -799,6 +811,8 @@ test("public example uses the real monthly export and leaves login and privacy a
       assert.match(html, /paddle.com\/legal\/privacy/);
     }
   }
+  assert.equal(contacts.size, 1);
+  assert.equal(operators.size, 1);
   assert.doesNotMatch(example, /target="_blank"/);
   for (const id of ["recibo", "fatura", "folheto"]) {
     assert.ok(example.includes(`data-reader="${id}"`));
