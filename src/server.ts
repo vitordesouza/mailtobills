@@ -1,4 +1,4 @@
-import { isPublicPage } from "./public-pages.ts";
+import { isPublicPage, policies } from "./public-pages.ts";
 import { appOrigin, companionSite, publicFiles } from "./public-site.ts";
 import { createServer, type IncomingMessage } from "node:http";
 import { readFileSync } from "node:fs";
@@ -93,7 +93,12 @@ export function application(
     };
     const json = (data: unknown, status = 200) =>
       send("application/json", JSON.stringify(data), status);
-    res.setHeader("Cache-Control", "no-store");
+    // Keep the published support address readable without a CDN decoding script.
+    const policy = policies.has(req.url?.split("?")[0] ?? "");
+    res.setHeader(
+      "Cache-Control",
+      policy ? "no-store, no-transform" : "no-store",
+    );
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
